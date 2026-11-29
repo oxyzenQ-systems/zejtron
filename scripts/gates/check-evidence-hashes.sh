@@ -54,9 +54,9 @@ for required in \
 	"${EVIDENCE_DIR}/03-human-design-contributions/HUMAN-RECORD.md" \
 	"${EVIDENCE_DIR}/04-prompts-and-decisions/DECISIONS.md" \
 	"${EVIDENCE_DIR}/05-source-files/CONVERSION.md" \
-	"${EVIDENCE_DIR}/manifests/BLAKE3SUMS.txt" \
-	"${EVIDENCE_DIR}/manifests/SHA512SUMS.txt" \
-	"${EVIDENCE_DIR}/manifests/SHAKE256-512SUMS.txt" \
+	"${EVIDENCE_DIR}/manifests/BLAKE3SUMS" \
+	"${EVIDENCE_DIR}/manifests/SHA512SUMS" \
+	"${EVIDENCE_DIR}/manifests/SHAKE256-512SUMS" \
 	"${EVIDENCE_DIR}/timeline.md" \
 	"${EVIDENCE_DIR}/README.md" \
 	"${ACTIVE_ASSET}"; do
@@ -75,7 +75,7 @@ echo "  evidence structure: 11 files + the active master present"
 # 2. The BLAKE3 lane. b3sum resolves manifest paths against the
 # current directory, so the check runs from IP-EVIDENCE/, the same
 # base the generator wrote the paths against.
-if (cd "${EVIDENCE_DIR}" && b3sum -c manifests/BLAKE3SUMS.txt >.verify-b3.out 2>&1); then
+if (cd "${EVIDENCE_DIR}" && b3sum -c manifests/BLAKE3SUMS >.verify-b3.out 2>&1); then
 	echo "  BLAKE3 lane: 8/8 files OK"
 else
 	cat "${EVIDENCE_DIR}/.verify-b3.out"
@@ -84,7 +84,7 @@ fi
 rm -f "${EVIDENCE_DIR}/.verify-b3.out"
 
 # 3. The SHA-512 lane.
-if (cd "${EVIDENCE_DIR}" && sha512sum -c --quiet manifests/SHA512SUMS.txt); then
+if (cd "${EVIDENCE_DIR}" && sha512sum -c --quiet manifests/SHA512SUMS); then
 	echo "  SHA-512 lane: 8/8 files OK"
 else
 	fail_line "SHA-512 lane mismatch"
@@ -97,7 +97,7 @@ import sys
 
 failures = 0
 checked = 0
-with open("IP-EVIDENCE/manifests/SHAKE256-512SUMS.txt", encoding="utf-8") as fh:
+with open("IP-EVIDENCE/manifests/SHAKE256-512SUMS", encoding="utf-8") as fh:
 	for line in fh:
 		line = line.rstrip("\n")
 		if not line:

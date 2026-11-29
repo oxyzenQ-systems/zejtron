@@ -8,7 +8,12 @@
 # Regenerates the three evidence manifests under IP-EVIDENCE/manifests/
 # (BLAKE3, SHA-512, SHAKE256 with a 64-byte output) over every evidence
 # file except the manifests themselves - the three lanes exclude each
-# other by design, so no lane's edit ever churns its siblings.
+# other by design, so no lane's edit ever churns its siblings. The
+# manifest names are extensionless on purpose (the SHA256SUMS Unix
+# convention): the repo's .gitignore blanket-ignores *.txt, so a .txt
+# manifest would silently miss every commit and the CI seat would
+# verify nothing - the defect night-art-master-1 caught on the first
+# wholesale CI run.
 #
 # The governance standard (docs/MASTER-ASSET-GOVERNANCE.md, section 5)
 # requires recalculating the manifests whenever an evidence file
@@ -48,17 +53,17 @@ fi
 
 # BLAKE3 lane - the project's primary digest (256-bit default output).
 # shellcheck disable=SC2086
-b3sum ${FILES} > manifests/BLAKE3SUMS.txt
+b3sum ${FILES} > manifests/BLAKE3SUMS
 
 # SHA-512 lane - the SHA-2 family's independent verification view.
 # Intentional word splitting: FILES is the newline-sorted file list.
 # shellcheck disable=SC2086
-sha512sum ${FILES} > manifests/SHA512SUMS.txt
+sha512sum ${FILES} > manifests/SHA512SUMS
 
 # SHAKE256 lane - the SHA-3 XOF view at an explicit 512-bit output
 # (hashlib.shake_256(data).hexdigest(64), the standard's pinned call).
 # shellcheck disable=SC2086
-python3 - ${FILES} > manifests/SHAKE256-512SUMS.txt <<'PYEOF'
+python3 - ${FILES} > manifests/SHAKE256-512SUMS <<'PYEOF'
 import hashlib
 import sys
 
@@ -69,6 +74,6 @@ for path in sys.argv[1:]:
 PYEOF
 
 echo "OK: three lanes regenerated over $(printf '%s\n' "${FILES}" | wc -l) evidence files:"
-echo "  manifests/BLAKE3SUMS.txt"
-echo "  manifests/SHA512SUMS.txt"
-echo "  manifests/SHAKE256-512SUMS.txt"
+echo "  manifests/BLAKE3SUMS"
+echo "  manifests/SHA512SUMS"
+echo "  manifests/SHAKE256-512SUMS"
