@@ -53,17 +53,17 @@ fi
 
 # BLAKE3 lane - the project's primary digest (256-bit default output).
 # shellcheck disable=SC2086
-b3sum ${FILES} > manifests/BLAKE3SUMS
+b3sum ${FILES} >manifests/BLAKE3SUMS
 
 # SHA-512 lane - the SHA-2 family's independent verification view.
 # Intentional word splitting: FILES is the newline-sorted file list.
 # shellcheck disable=SC2086
-sha512sum ${FILES} > manifests/SHA512SUMS
+sha512sum ${FILES} >manifests/SHA512SUMS
 
 # SHAKE256 lane - the SHA-3 XOF view at an explicit 512-bit output
 # (hashlib.shake_256(data).hexdigest(64), the standard's pinned call).
 # shellcheck disable=SC2086
-python3 - ${FILES} > manifests/SHAKE256-512SUMS <<'PYEOF'
+python3 - ${FILES} >manifests/SHAKE256-512SUMS <<'PYEOF'
 import hashlib
 import sys
 

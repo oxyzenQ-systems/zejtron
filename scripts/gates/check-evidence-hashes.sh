@@ -91,7 +91,7 @@ else
 fi
 
 # 4. The SHAKE256 lane (explicit 512-bit output, recomputed per file).
-if python3 - <<'PYEOF'
+if python3 - <<'PYEOF'; then
 import hashlib
 import sys
 
@@ -112,7 +112,6 @@ with open("IP-EVIDENCE/manifests/SHAKE256-512SUMS", encoding="utf-8") as fh:
 print("  SHAKE256 lane: %d/%d files OK" % (checked - failures, checked))
 sys.exit(1 if failures else 0)
 PYEOF
-then
 	:
 else
 	fail_line "SHAKE256 lane mismatch"
