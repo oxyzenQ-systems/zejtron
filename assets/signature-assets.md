@@ -35,7 +35,7 @@ kept in `b3sum -c` format so the check below is the whole protocol.
 | `assets/qr/solana.png` | solana receive-address QR | 595 |
 | `assets/zejtron-demo-doctor.png` | the doctor surface demo capture | 549,752 |
 | `assets/zejtron-demo-why.png` | the why surface demo capture | 471,442 |
-| `assets/zejtron-original-logo-2026.png` | the official logo | 1,436,337 |
+| `assets/zejtron-original-logo-2026.png` | the official logo | 1,253,201 |
 
 The canonical digests, in `b3sum -c` checksum format (paths relative to
 the repository root, byte-for-byte the sidecar):
@@ -48,7 +48,7 @@ dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b  assets/gpg/pin
 bca56b0a454daf06ff2d57fe401719553e28733e73479de2652a0740a9e87d1a  assets/qr/solana.png
 08bc6533734aa4a0f34e995016849f79af5f9bdf11ee43053f645bdecb1edd63  assets/zejtron-demo-doctor.png
 d01fdbd049cf1b49a47d91c3ad793e25e618f5fe4ead01bb408c68e994aee16b  assets/zejtron-demo-why.png
-517a96e06b2276021263a7cbd239c1dac9f828ab1937dd6f05153ecade5cf7d8  assets/zejtron-original-logo-2026.png
+aeba8ddcc80c053c6e6ea9fa589896ac3a7fa6a647013dd054a6fa376b766230  assets/zejtron-original-logo-2026.png
 ```
 
 ## Verify
