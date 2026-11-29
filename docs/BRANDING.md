@@ -57,6 +57,8 @@ exactly as it already was for the sibling name (section 7 below).
 The official logo is located at [`../assets/zejtron-original-logo-2026.png`](../assets/zejtron-original-logo-2026.png).
 Its blake3 signature digest lives in [the asset signature registry](../assets/signature-assets.md) - every image under `assets/`, and the D5 GPG trust anchors under `assets/gpg/`, is pinned there against duplicate, fake, or re-keyed copies.
 
+The master is frozen under the [asset-governance standard](MASTER-ASSET-GOVERNANCE.md): one approved master, immutable for the project's lifetime, with its provenance record and three hash lanes under `../IP-EVIDENCE/` and the freeze enforced by gate-keepers section 22. Usage rules below remain the everyday guidance; identity changes require the owner's documented approval and are, by standard, not expected.
+
 ### 3.2. Usage rules
 
 - **Clear space**: maintain padding equal to at least 25% of the logo height on all sides

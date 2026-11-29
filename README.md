@@ -330,6 +330,7 @@ zejtron writes nothing. Its attack surface is the network lane (`--check-update`
 - [docs/INNOVATIONS.md](docs/INNOVATIONS.md) — the innovation ledger: the named mechanisms behind the tool and where their truth lives
 - [docs/FAQ.md](docs/FAQ.md) — the FAQ: root and privileges, kernel support, where the eBPF objects come from, and the deployment shapes (desktop, server, ultra scale)
 - [docs/BRANDING.md](docs/BRANDING.md) — the brand and color system
+- [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md) — the frozen master identity: the asset-governance standard, the evidence system, and the triple-hash enforcement
 - [docs/RULES.md](docs/RULES.md) — the engineering rules
 - [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/ROADMAP-current.md](docs/ROADMAP-current.md) — direction
 - [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) — release verification

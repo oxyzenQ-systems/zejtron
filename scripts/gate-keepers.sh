@@ -130,6 +130,15 @@
 #        wholesale warning, the CI seat installs the pinned
 #        toolchain)
 #
+#   22.  Evidence hashes (scripts/gates/check-evidence-hashes.sh: the
+#        asset-governance standard's enforcement seat - the IP-EVIDENCE
+#        provenance record verifies under its three hash lanes
+#        (BLAKE3, SHA-512, SHAKE256 at a 64-byte output) and the
+#        frozen master stays byte-identical to the active asset.
+#        b3sum- or python3-absent machines skip with the wholesale
+#        warning; the CI seat installs the pinned tool, so the freeze
+#        is enforced on every push)
+#
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
 # local, never --global), so every future commit on that clone
@@ -638,6 +647,27 @@ if command -v cargo >/dev/null 2>&1; then
 	fi
 else
 	warn_skip "21. package size cap (cargo not installed)"
+fi
+
+# ── 22. Evidence hashes ─────────────────────────────────────────────────────
+header "22. Evidence hashes (IP-EVIDENCE triple-hash + master immutability)"
+# The asset-governance standard's enforcement seat
+# (docs/MASTER-ASSET-GOVERNANCE.md): three independent hash lanes over
+# the provenance record, plus the byte-identity of the frozen master
+# with its active copy. One recipe writes the manifests
+# (scripts/dev/generate-evidence-manifests.sh), so a hand-edited
+# manifest or an edited master byte fails here before it can reach
+# main. The skip contract matches the wholesale rule: b3sum or python3
+# absent locally warns and skips, the CI seat installs the pinned tool
+# so the lane never sleeps on a push.
+if command -v b3sum >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+	if bash scripts/gates/check-evidence-hashes.sh; then
+		pass "22. evidence hashes"
+	else
+		fail "22. evidence hashes"
+	fi
+else
+	warn_skip "22. evidence hashes (b3sum or python3 not installed)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────
