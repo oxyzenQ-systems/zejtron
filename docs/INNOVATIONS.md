@@ -15,8 +15,9 @@ not the ledger - facts told here link to their canonical home and
 are never restated into drift.
 
 One law runs through everything below: **read-only, kernel-truth,
-refusal-with-a-name.** zejtron never writes, never guesses, and
-never fakes: every row carries exactly one provenance tier
+refusal-with-a-name.** zejtron never writes to evidence or host
+state, never guesses, and never fakes: every row carries exactly one
+provenance tier
 (`[observed]`, `[measured]`, `[inferred]`, `[unaccounted]`), every
 degraded lane names itself, and a mechanism that cannot verify
 against the host refuses by name instead of planting a hope. The
