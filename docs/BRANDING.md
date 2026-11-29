@@ -202,8 +202,11 @@ gpg --fingerprint 3EE4A49C78630A16E176DB2B3C9EB25BF0407781   # compare against t
 ```
 
 The full verification procedure (checksums, signatures, expected
-output) lives in [VERIFY_RELEASE.md](VERIFY_RELEASE.md); the release
-page body carries the same fingerprint for every signed release.
+output) lives in [VERIFY_RELEASE.md](VERIFY_RELEASE.md). The release
+page itself is GitHub's default auto-generated notes (the owner's
+low-maintenance choice, night-simple-1): no custom body, so this
+in-repo anchor and the GPG endpoint above are the two standing
+channels for the fingerprint, and every clone carries both.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

@@ -19,18 +19,16 @@
 #   configured - a detached ASCII-armored signature, imported, signed,
 #   and verified inside the build job (the least-privilege placement:
 #   the private key never enters the publishing job's environment).
-# - The release body renders from the ACTUAL dist/ inventory
-#   (night-dragon-3S): the publish job passes the .asc count its
-#   inventory tripwire counted, and the generator emits the GPG
-#   instructions only when signatures really ship - a checksums-only
-#   page names the checksums, never verify commands for assets that
-#   do not exist (the v80.0.0-nightly.2 page advertised .asc files
-#   the pipeline never uploaded).
-# - The release body renders through scripts/release/
-#   generate-release-notes.sh (single source of truth, self-tested
-#   before the body renders), with the asset-inventory tripwire ahead
-#   of the publish step - a green pipeline can never ship an
-#   asset-less release (the sibling's NIGHT-dinner-3 lesson).
+# - The release page is GitHub's DEFAULT release notes
+#   (night-simple-1, the owner's low-maintenance call):
+#   generate_release_notes renders the "What's Changed" list straight
+#   from the tag compare - no custom generator, no candidate filter,
+#   no body pipeline to maintain. The verification instructions live
+#   where they travel with every clone: docs/VERIFY_RELEASE.md and
+#   the in-repo GPG anchor (docs/BRANDING.md section 8).
+# - The asset-inventory tripwire stays ahead of the publish step -
+#   a green pipeline can never ship an asset-less release (the
+#   sibling's NIGHT-dinner-3 lesson).
 # - IMMUTABLE-RELEASE REPOS: the Create Release step runs with
 #   draft: true, and a follow-up "Publish Release (un-draft)" step
 #   flips the draft to published AFTER every asset has uploaded.
@@ -574,7 +572,6 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: |
-            scripts/release
             .github/actions/harden-dns
           persist-credentials: false
 
@@ -602,7 +599,6 @@ jobs:
       # a red pipeline with the precise missing file named, never a
       # silently asset-less release.
       - name: Assert release asset inventory
-        id: inventory
         run: |
           set -euo pipefail
           TARBALLS=$(find dist -maxdepth 1 -type f -name '*.tar.gz' | wc -l)
@@ -629,154 +625,8 @@ jobs:
           if [ "${BROKEN}" -ne 0 ]; then
             exit 1
           fi
-          # The count the release body renders from (night-dragon-3S):
-          # the generator emits the GPG instructions only when this is
-          # nonzero - a checksums-only page never advertises .asc.
-          echo "gpg_sigs=${SIGS}" >> "$GITHUB_OUTPUT"
           echo "dist/ inventory verified: ${TARBALLS} tarballs, ${SIGS} GPG signatures,"
           echo "$(( TARBALLS * 3 )) checksum files"
-
-      - name: Generate release body
-        id: body
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          # The self-binding keeps the job-level TAG env visible to
-          # the shellcheck pass actionlint runs on this script
-          # (without it every ${TAG} read below reads as an
-          # unassigned variable); the disable is the directive for
-          # the no-op assignment.
-          # shellcheck disable=SC2269
-          TAG="${TAG}"
-          IS_PRERELEASE="${{ needs.validate.outputs.prerelease }}"
-
-          # Bounded retry for the API reads below: a just-pushed tag
-          # occasionally answers its first requests with a transient
-          # 5xx. Three attempts, five seconds apart, then the real
-          # error surfaces unchanged.
-          gh_api() {
-            local attempt out
-            for attempt in 1 2 3; do
-              if out=$(gh api "$@"); then
-                printf '%s\n' "$out"
-                return 0
-              fi
-              echo "gh api attempt ${attempt} failed - retrying in 5s" >&2
-              sleep 5
-            done
-            return 1
-          }
-
-          # All tag names via the API - no clone, no local refs. The
-          # previous-changelog boundary: pre-releases diff from the
-          # nearest prior tag; stables skip pre-releases. awk (never
-          # grep) so a zero-match filter is not a failed pipeline
-          # under pipefail. The pre-release detector is the tag SHAPE
-          # alone (night-dragon-2S): a '-' after the patch segment
-          # marks any vX.Y.Z-<suffix> - no hardcoded suffix list to
-          # rot when the owner coins a new channel (the old
-          # dev|nightly|alpha|beta|rc alternation would have diffed a
-          # future vX.Y.Z-example.1 stable against stable).
-          TAGS=$(gh_api --paginate "repos/${GITHUB_REPOSITORY}/tags" --jq '.[].name')
-          if [ "${IS_PRERELEASE}" = "true" ]; then
-            CANDIDATES=$(printf '%s\n' "${TAGS}" \
-              | awk -v cur="${TAG}" '$0 != cur' \
-              | sort -Vr)
-          else
-            CANDIDATES=$(printf '%s\n' "${TAGS}" \
-              | awk -v cur="${TAG}" \
-                '$0 != cur && $0 !~ /^v[0-9]+\.[0-9]+\.[0-9]+-/' \
-              | sort -Vr)
-          fi
-          printf '%s\n' "${CANDIDATES}" > candidates.txt
-
-          # The ancestor walk (night-chasm-1): a candidate is only a
-          # CANDIDATE until the server answers its compare. A history
-          # re-plant can orphan a whole tag era, and the single-candidate
-          # logic above it died on exactly that: the first stable cut of
-          # the re-planted line (v80.5.0) had its newest older stable
-          # boundary (v80.2.2) across the chasm - "No common ancestor
-          # between v80.2.2 and v80.5.0 (HTTP 404)", three retries, a red
-          # pipeline, no release. The walk tries the candidates newest
-          # first; a 404 is the server's definitive answer (it will not
-          # change, so it takes no retries), any other failure retries
-          # like the transient lane and then falls to the next older
-          # candidate. The newest older tag is remembered either way:
-          # a successful compare makes it the rendered boundary, an
-          # exhausted walk makes it the named boundary on the generator's
-          # honest no-comparable-ancestor line - never "Initial release."
-          # on a page the repo's own tag list contradicts.
-          NOMINAL_PREV=$(head -n 1 candidates.txt)
-          COMPARE_JSON=""
-          PREV_TAG=""
-          while IFS= read -r CANDIDATE; do
-            [ -z "${CANDIDATE}" ] && continue
-            attempt=1
-            while :; do
-              if OUT=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${CANDIDATE}...${TAG}" 2>compare.err); then
-                printf '%s\n' "${OUT}" > compare.json
-                PREV_TAG="${CANDIDATE}"
-                COMPARE_JSON="compare.json"
-                break 2
-              fi
-              CODE=$(sed -n 's/.*HTTP \([0-9][0-9][0-9]\)).*/\1/p' compare.err | tail -1)
-              if [ "${CODE}" = "404" ]; then
-                echo "note: ${CANDIDATE} shares no common ancestor with ${TAG}" \
-                  "(a disconnected tag era) - the walk falls to the next older tag" >&2
-                break
-              fi
-              if [ "${attempt}" -ge 3 ]; then
-                echo "note: ${CANDIDATE} compare failed after ${attempt} attempts" \
-                  "(HTTP ${CODE:-unknown}) - the walk falls to the next older tag" >&2
-                break
-              fi
-              echo "gh api attempt ${attempt} failed - retrying in 5s" >&2
-              attempt=$((attempt + 1))
-              sleep 5
-            done
-          done < candidates.txt
-          rm -f compare.err candidates.txt
-          if [ -z "${PREV_TAG}" ]; then
-            PREV_TAG="${NOMINAL_PREV}"
-          fi
-
-          # The family release-page style, one implementation in the
-          # tree: scripts/release/generate-release-notes.sh (its header
-          # carries the design notes; --self-test pins the classifier
-          # battery and the body shape, rootless). The battery runs
-          # first - milliseconds, and a drifted classifier fails the
-          # pipeline BEFORE a broken body publishes, not after.
-          scripts/release/generate-release-notes.sh --self-test
-
-          scripts/release/generate-release-notes.sh \
-            --tag "${TAG}" \
-            --prerelease "${IS_PRERELEASE}" \
-            --compare-json "${COMPARE_JSON}" \
-            --prev-tag "${PREV_TAG}" \
-            --gpg-sigs "${{ steps.inventory.outputs.gpg_sigs }}" \
-            > release-body.md
-
-          # Release title: the bare tag name (the family convention) -
-          # GitHub's own Pre-release badge marks the channel in the
-          # releases list, and the body's WARNING callout carries the
-          # expectation-setting text.
-          echo "title=${TAG}" >> "$GITHUB_OUTPUT"
-
-          echo "=== Release body ==="
-          cat release-body.md
-
-          # Platform tripwire: GitHub silently truncates a stored
-          # release body over ~125,000 characters. The generator owns
-          # the policy budget and refuses over-budget bodies itself;
-          # this check is the independent guard on the exact file the
-          # publish step uploads.
-          BODY_BYTES=$(wc -c < release-body.md | tr -d ' ')
-          if [ "${BODY_BYTES}" -gt 124000 ]; then
-            echo "::error::Release body is ${BODY_BYTES} bytes - over the 124,000-byte platform cap."
-            echo "Refusing to publish a body GitHub would silently truncate."
-            exit 1
-          fi
 
       # IMMUTABLE-RELEASE FIX: create as a DRAFT. GitHub's immutable-
       # release feature locks assets the moment the release becomes
@@ -791,8 +641,8 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3, SHA pin
         with:
           tag_name: ${{ needs.validate.outputs.tag }}
-          name: ${{ steps.body.outputs.title }}
-          body_path: release-body.md
+          name: ${{ needs.validate.outputs.tag }}
+          generate_release_notes: true
           files: dist/*
           # Seatbelt: an unmatched `files:` glob FAILS the release
           # instead of logging the warning that ships asset-less
