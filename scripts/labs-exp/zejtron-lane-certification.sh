@@ -23,16 +23,24 @@
 #   1. write  (vfs_writev)      - touch names the wrote (writev) row,
 #                                 tier [observed], actor named;
 #   2. write  (why --raw)       - exactly one op=write (writev) record;
-#   3. rename (vfs_rename)      - exactly one renamed row, mv named;
-#   4. unlink (vfs_unlink)      - exactly one unlinked row, rm named;
+#   3. rename (vfs_rename)      - the why ledger's exactly-one renamed
+#                                 row, mv named (touch refuses a
+#                                 renamed-away path by its own law -
+#                                 the vanished stat is the honesty,
+#                                 why anchors on the inode);
+#   4. unlink (vfs_unlink)      - the why ledger's exactly-one unlinked
+#                                 row, rm named;
 #   5. socket (inet_sock_set_state) - the JSON changes block carries
 #                                 the listened and closed rows for the
 #                                 canary port with the process named
 #                                 and ring_drops typed, and the text
-#                                 lane renders the [observed] rows.
+#                                 lane renders the [event] rows (the
+#                                 port surface's own provenance tag).
 #
-# ~26 checks; the last line is always "CERT-BATTERY: PASS|FAIL (...)"
-# so the verdict relays without parsing prose.
+# ~25 checks; the last line is always "CERT-BATTERY: PASS|FAIL (...)"
+# so the verdict relays without parsing prose. A failed socket assert
+# dumps its evidence (the captured events, the canary's stderr) so a
+# CI failure answers WHY instead of repeating a mystery.
 #
 # Root is the law here (the same law zejtron-forensic-proof.sh
 # carries): the event lane reads the root-pinned maps under
@@ -230,21 +238,26 @@ else
 fi
 
 echo
-echo "${UX_BRAND}-- 3. the rename proof (vfs_rename, the touch ledger) --${UX_RESET}"
+echo "${UX_BRAND}-- 3. the rename proof (vfs_rename, the why ledger) --${UX_RESET}"
+# why, not touch: the ledger keys to the inode, but touch renders the
+# path's CURRENT stat rows too - a renamed-away path is a vanished
+# stat at drain time and touch refuses (exit 1, its own honesty law).
+# why anchors at the window's open and drains the inode's events, the
+# shape the forensic proof pins.
 rn_a="$SCRATCH/cert-rename-a.txt"
 rn_b="$SCRATCH/cert-rename-b.txt"
 echo move-me >"$rn_a"
-run_window "$SCRATCH/rn.out" "$SCRATCH/rn.err" 30 "$BIN" touch "$rn_a" --since 10s
-rn_touch=$!
+run_window "$SCRATCH/rn.out" "$SCRATCH/rn.err" 30 "$BIN" why "$rn_a" --since 10s
+rn_why=$!
 sleep 2
 mv -v "$rn_a" "$rn_b" >/dev/null
-wait "$rn_touch"
+wait "$rn_why"
 rn_rc=$?
 rn_out=$(cat "$SCRATCH/rn.out")
 if [[ "$rn_rc" -eq 0 ]]; then
-	pass "exit=0 : the touch window survives the rename"
+	pass "exit=0 : the why window survives the rename"
 else
-	fail "exit=$rn_rc (want 0) : the touch window survives the rename"
+	fail "exit=$rn_rc (want 0) : the why window survives the rename"
 fi
 rn_rows=$(grep -c " renamed " "$SCRATCH/rn.out" || true)
 if [[ "$rn_rows" -eq 1 ]]; then
@@ -257,27 +270,27 @@ if [[ "$rn_out" == *"[observed]"* ]]; then
 else
 	fail "[observed] tier missing : the kernel saw the rename"
 fi
-if [[ "$rn_out" == *"mv"* ]]; then
-	pass "actor named : mv rides the row"
+if [[ "$rn_out" == *"mv (pid"* ]]; then
+	pass "actor named : mv with its pid"
 else
-	fail "actor name missing : mv rides the row"
+	fail "actor name missing : mv with its pid"
 fi
 
 echo
-echo "${UX_BRAND}-- 4. the unlink proof (vfs_unlink, the touch ledger) --${UX_RESET}"
+echo "${UX_BRAND}-- 4. the unlink proof (vfs_unlink, the why ledger) --${UX_RESET}"
 un_file="$SCRATCH/cert-unlink.txt"
 echo evidence >"$un_file"
-run_window "$SCRATCH/un.out" "$SCRATCH/un.err" 30 "$BIN" touch "$un_file" --since 10s
-un_touch=$!
+run_window "$SCRATCH/un.out" "$SCRATCH/un.err" 30 "$BIN" why "$un_file" --since 10s
+un_why=$!
 sleep 2
 rm -v "$un_file" >/dev/null
-wait "$un_touch"
+wait "$un_why"
 un_rc=$?
 un_out=$(cat "$SCRATCH/un.out")
 if [[ "$un_rc" -eq 0 ]]; then
-	pass "exit=0 : the touch window survives the unlink"
+	pass "exit=0 : the why window survives the unlink"
 else
-	fail "exit=$un_rc (want 0) : the touch window survives the unlink"
+	fail "exit=$un_rc (want 0) : the why window survives the unlink"
 fi
 un_rows=$(grep -c " unlinked " "$SCRATCH/un.out" || true)
 if [[ "$un_rows" -eq 1 ]]; then
@@ -290,10 +303,10 @@ if [[ "$un_out" == *"[observed]"* ]]; then
 else
 	fail "[observed] tier missing : the kernel saw the unlink"
 fi
-if [[ "$un_out" == *"rm"* ]]; then
-	pass "actor named : rm rides the row"
+if [[ "$un_out" == *"rm (pid"* ]]; then
+	pass "actor named : rm with its pid"
 else
-	fail "actor name missing : rm rides the row"
+	fail "actor name missing : rm with its pid"
 fi
 
 # The socket canary: bind port 0 (the kernel hands a free port - no
@@ -301,8 +314,9 @@ fi
 # out, close. The bind fires listened inside the window; the close
 # fires closed; both are the lane's own inet_sock_set_state rows.
 spawn_listener() {
-	# spawn_listener <port-file>
-	local port_file=$1
+	# spawn_listener <port-file> <err-file>: the stderr rides a file
+	# (never /dev/null) - a failed canary is diagnosable, not silent.
+	local port_file=$1 err_file=$2
 	python3 -c 'import socket, sys
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 s.bind(("127.0.0.1", 0))
@@ -315,7 +329,7 @@ try:
 except OSError:
     pass
 s.close()
-' >"$port_file" 2>/dev/null &
+' >"$port_file" 2>"$err_file" &
 }
 
 wait_for_port() {
@@ -347,12 +361,29 @@ except OSError:
 ' "$port" 2>/dev/null || true
 }
 
+dump_socket_evidence() {
+	# dump_socket_evidence <json-out> <listener-err> <canary>: the
+	# honest failure mode - a failed socket assert dumps the captured
+	# events, the canary's own stderr, and the canary port, so the
+	# next CI run answers WHY instead of repeating the mystery.
+	local json_out=$1 listen_err=$2 canary=$3
+	echo "${UX_GREY}cert: socket evidence (canary=${canary:-none}):${UX_RESET}"
+	echo "${UX_GREY}cert: listener stderr: $(tr '\n' ';' <"$listen_err" 2>/dev/null || echo "(empty)")${UX_RESET}"
+	if [[ -s "$json_out" ]]; then
+		echo "${UX_GREY}cert: captured events (jq -c, first 1800 bytes):${UX_RESET}"
+		jq -c '.changes.events' "$json_out" 2>/dev/null | head -c 1800 || true
+		echo
+		echo "${UX_GREY}cert: changes summary:${UX_RESET}"
+		jq -c '{mode, available: .changes.available, reason: .changes.reason, events_len: (.changes.events | length), ring_drops: .changes.ring_drops}' "$json_out" 2>/dev/null || true
+	fi
+}
+
 echo
 echo "${UX_BRAND}-- 5. the socket proof (inet_sock_set_state, the JSON lane) --${UX_RESET}"
 run_window "$SCRATCH/pj.out" "$SCRATCH/pj.err" 30 "$BIN" port --tcp --events-only --since 10s --print-json
 pj_port=$!
 sleep 2
-spawn_listener "$SCRATCH/pj.port"
+spawn_listener "$SCRATCH/pj.port" "$SCRATCH/pj.listen.err"
 pj_listener=$!
 pj_canary=$(wait_for_port "$SCRATCH/pj.port")
 run_client "$pj_canary"
@@ -379,11 +410,13 @@ if [[ -s "$SCRATCH/pj.out" && -n "$pj_canary" ]] && jq -e --arg port "$pj_canary
 	pass "listened row for the canary port : inet_sock_set_state saw the bind"
 else
 	fail "listened row for the canary port missing : inet_sock_set_state saw the bind"
+	dump_socket_evidence "$SCRATCH/pj.out" "$SCRATCH/pj.listen.err" "$pj_canary"
 fi
 if [[ -s "$SCRATCH/pj.out" && -n "$pj_canary" ]] && jq -e --arg port "$pj_canary" '[.changes.events[] | select(.kind == "closed" and .port == ($port | number))] | length >= 1' "$SCRATCH/pj.out" >/dev/null 2>&1; then
 	pass "closed row for the canary port : the teardown is named"
 else
 	fail "closed row for the canary port missing : the teardown is named"
+	dump_socket_evidence "$SCRATCH/pj.out" "$SCRATCH/pj.listen.err" "$pj_canary"
 fi
 if [[ -s "$SCRATCH/pj.out" ]] && jq -e '[.changes.events[] | select(.kind == "listened")][0].process != null' "$SCRATCH/pj.out" >/dev/null 2>&1; then
 	pass "the listened row names its process : the actor is typed"
@@ -402,11 +435,15 @@ else
 fi
 
 echo
-echo "${UX_BRAND}-- 6. the socket proof (the text lane's [observed] rows) --${UX_RESET}"
+echo "${UX_BRAND}-- 6. the socket proof (the text lane's [event] rows) --${UX_RESET}"
+# The port surface's provenance tag is [event] (the phase-3 minimal
+# ledger: [snapshot] for the state rows, [event] for the recorded
+# transitions) - the file lanes' [observed] vocabulary is the Evidence
+# Ledger's own, not this surface's. The row tag is the assertion.
 run_window "$SCRATCH/pt.out" "$SCRATCH/pt.err" 30 "$BIN" port --tcp --events-only --since 10s
 pt_port=$!
 sleep 2
-spawn_listener "$SCRATCH/pt.port"
+spawn_listener "$SCRATCH/pt.port" "$SCRATCH/pt.listen.err"
 pt_listener=$!
 pt_canary=$(wait_for_port "$SCRATCH/pt.port")
 run_client "$pt_canary"
@@ -420,15 +457,17 @@ if [[ "$pt_rc" -eq 0 && -n "$pt_canary" ]]; then
 else
 	fail "exit=$pt_rc canary=${pt_canary:-none} : the text window survives the socket lifecycle"
 fi
-if [[ "$pt_out" == *"[observed]"* ]]; then
-	pass "[observed] tier on the socket rows : the lane names its evidence"
+if [[ "$pt_out" == *"[event]"* ]]; then
+	pass "[event] tag on the socket rows : the lane names its evidence"
 else
-	fail "[observed] tier missing on the socket rows : the lane names its evidence"
+	fail "[event] tag missing on the socket rows : the lane names its evidence"
 fi
 if [[ -n "$pt_canary" && "$pt_out" == *"$pt_canary"* ]]; then
 	pass "the canary port rides the rows : the window saw the lifecycle"
 else
 	fail "the canary port missing from the rows : the window saw the lifecycle"
+	echo "${UX_GREY}cert: the captured text window (head):${UX_RESET}"
+	head -c 1500 "$SCRATCH/pt.out" 2>/dev/null || true
 fi
 
 if [[ "$was_attached" -eq 0 ]]; then
