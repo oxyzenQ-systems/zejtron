@@ -34,7 +34,10 @@
 //! names - so they ride as `verdict.lines`; everything a machine
 //! wants to filter on (percentages, bytes, pids, states) is a typed
 //! field beside it. One line, byte-deterministic: pure functions of
-//! their sample, no clock reads, no map iteration.
+//! their sample, no clock reads, no map iteration. And plain bytes
+//! only (night-lts-p0, audit R-1): no tier wrapper routes into this
+//! lane - the text renderer owns the paint, the JSON stays jq-ready
+//! whatever color capability stdout carries.
 
 use std::fmt::Write as _;
 

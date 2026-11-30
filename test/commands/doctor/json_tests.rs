@@ -240,6 +240,53 @@ fn the_readiness_user_names_the_unprivileged_class() {
     assert!(line.contains("\"user\":{\"uid\":1000,\"class\":\"unprivileged\"}"));
 }
 
+// ── night-lts-p0, audit R-1: paint never rides the JSON lane ─────
+
+/// The readiness report's `tracefs` field, verbatim between its
+/// quotes - the exact bytes the lane serializes.
+fn tracefs_json_value(line: &str) -> &str {
+    const KEY: &str = "\"tracefs\":\"";
+    let start = line
+        .find(KEY)
+        .expect("the readiness report carries the tracefs fact")
+        + KEY.len();
+    line[start..]
+        .split('"')
+        .next()
+        .expect("the closing quote follows")
+}
+
+#[test]
+fn the_tracefs_field_serializes_the_plain_fact_never_paint() {
+    // Audit R-1 (night-lts-p0): on a color terminal the readiness
+    // JSON serialized the TEXT row's painted token - ANSI escapes
+    // inside the tracefs field, a jq pipeline parsing invisible
+    // bytes. The JSON lane speaks the plain fact; the tiers live in
+    // the text renderer alone.
+    let line = readiness_prefix();
+    let value = tracefs_json_value(&line);
+    assert!(
+        value.starts_with("present (") || value.starts_with("absent ("),
+        "the field is the plain verdict token with its detail: {value:?}"
+    );
+    assert!(
+        !value.contains('\x1b'),
+        "no ANSI escape rides the JSON field: {value:?}"
+    );
+}
+
+#[test]
+fn no_escape_byte_rides_the_readiness_document() {
+    // The document-level law the R-1 bug broke: every byte the
+    // readiness JSON emits is jq-clean - zero escape sequences
+    // anywhere in the document, whatever the host answers.
+    let line = readiness_prefix();
+    assert!(
+        !line.contains('\x1b'),
+        "the readiness JSON is plain bytes end to end: {line}"
+    );
+}
+
 // ── ram ──────────────────────────────────────────────────────────
 
 #[test]

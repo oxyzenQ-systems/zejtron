@@ -190,3 +190,43 @@ fn tracefs_row_names_both_states_with_their_verdicts() {
         "absent (attach mounts it under CAP_SYS_ADMIN)"
     );
 }
+
+#[test]
+fn tracefs_json_fact_is_plain_bytes_in_both_states() {
+    // night-lts-p0 (audit R-1): the JSON lane serializes the plain
+    // fact, never the text row's painted token - on a color terminal
+    // the old shape leaked the ANSI escapes into doctor --print-json's
+    // tracefs field and a jq pipeline parsed invisible bytes. Pinned
+    // exactly in both states, with the escape-byte law on top: the
+    // fact's construction routes through no tier wrapper, so the
+    // bytes stay plain whatever capability stdout carries.
+    let mounted = tracefs_fact(ebpf::mounts::TracefsState::Mounted(
+        ebpf::mounts::TRACEFS_PRIMARY,
+    ));
+    assert_eq!(mounted, "present (/sys/kernel/tracing)");
+    let fallback = tracefs_fact(ebpf::mounts::TracefsState::Mounted(
+        ebpf::mounts::TRACEFS_FALLBACK,
+    ));
+    assert_eq!(fallback, "present (/sys/kernel/debug/tracing)");
+    let absent = tracefs_fact(ebpf::mounts::TracefsState::Absent);
+    assert_eq!(absent, "absent (attach mounts it under CAP_SYS_ADMIN)");
+    for fact in [mounted, fallback, absent] {
+        assert!(
+            !fact.contains('\x1b'),
+            "the JSON fact never carries an escape byte: {fact:?}"
+        );
+    }
+}
+
+#[test]
+fn tracefs_row_and_fact_speak_one_truth() {
+    // night-lts-p0: both surfaces read the same plain parts, so they
+    // cannot drift - the row is the fact with the token painted (the
+    // test build renders Mono, the hermeticity law, so the row's
+    // bytes are the fact's bytes here; on a color terminal only the
+    // token gains its tiers).
+    let state = ebpf::mounts::TracefsState::Mounted(ebpf::mounts::TRACEFS_PRIMARY);
+    assert_eq!(tracefs_row(state), tracefs_fact(state));
+    let absent = ebpf::mounts::TracefsState::Absent;
+    assert_eq!(tracefs_row(absent), tracefs_fact(absent));
+}

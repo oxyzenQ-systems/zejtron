@@ -968,6 +968,20 @@ v11.0.0
 
 ### Fixed
 
+- **fix: the doctor JSON lane speaks plain bytes - no ANSI escape rides
+  the readiness report (night-lts-p0, audit R-1).** On a color terminal,
+  `zejtron doctor --print-json` serialized the TEXT renderer's painted
+  Tracefs token into the `tracefs` field: the value arrived carrying the
+  full ANSI escape sequence before the token, and a jq pipeline parsed
+  invisible bytes - the jq-ready contract the lane promises, broken by
+  the one field that borrowed the text row's renderer. The fix is the
+  lane's own law made structural: the [eBPF] section's Tracefs builders
+  speak plain parts (token plus detail, one source), the text renderer
+  paints the token alone, and the JSON lane serializes the plain fact -
+  paint lives in the renderer, never in the data. Pinned from both
+  seats: the fact's exact bytes in every tracefs state with the
+  escape-byte law on top, the serialized field's plain-token shape, and
+  the document-level zero-escape pin on the readiness JSON.
 - **docs: the README's rendered-showcase links resolve everywhere
   (night-cafe-mclaren-5).** crates.io renders the README's HTML and
   serves nothing else from the tarball, so every repository-relative

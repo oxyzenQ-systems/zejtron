@@ -70,8 +70,13 @@ pub(super) struct EbpfFactsJson {
     pub btf: &'static str,
     pub lockdown: &'static str,
     pub caps: String,
-    /// The Tracefs row's verdict token: `present (<seat>)` or
-    /// `absent (...)` (night-improve-61).
+    /// The Tracefs row's fact, PLAIN bytes: `present (<seat>)` or
+    /// `absent (...)` (night-improve-61). Paint never rides the JSON
+    /// lane (night-lts-p0, audit R-1): the text row's painted token
+    /// leaked its ANSI escapes into `doctor --print-json` on a color
+    /// terminal, and a jq pipeline then parsed invisible bytes. The
+    /// tiers live in the text renderer alone ([`tracefs_row`]); this
+    /// field speaks [`tracefs_fact`].
     pub tracefs: String,
     /// The lane verdict's base word: `live` or `snapshot`.
     pub lane: &'static str,
@@ -119,7 +124,7 @@ pub(super) fn facts_json() -> EbpfFactsJson {
         },
         lockdown: facts.lockdown.label(),
         caps: facts.caps_label(),
-        tracefs: tracefs_row(ebpf::mounts::tracefs_state()),
+        tracefs: tracefs_fact(ebpf::mounts::tracefs_state()),
         lane,
         lane_attached,
         lane_detail,
@@ -168,6 +173,21 @@ fn btf_row(present: bool) -> String {
     }
 }
 
+/// The Tracefs row's plain parts (night-lts-p0, audit R-1): the
+/// verdict token and its parenthetical detail, unpainted - the one
+/// source both surfaces speak, so they cannot drift. The text lane
+/// paints the token ([`tracefs_row`]); the JSON lane serializes the
+/// plain halves ([`tracefs_fact`]) - paint lives in the renderer,
+/// never in the data a jq pipeline parses.
+fn tracefs_parts(state: ebpf::mounts::TracefsState) -> (&'static str, String) {
+    match state {
+        ebpf::mounts::TracefsState::Mounted(seat) => ("present", seat.to_owned()),
+        ebpf::mounts::TracefsState::Absent => {
+            ("absent", "attach mounts it under CAP_SYS_ADMIN".to_owned())
+        }
+    }
+}
+
 /// The Tracefs row (night-improve-61): the mount the tracepoint
 /// attaches resolve through, probed by statfs magic at the two
 /// seats aya walks. Present is the affirmative verdict (bold green)
@@ -175,15 +195,21 @@ fn btf_row(present: bool) -> String {
 /// the remedy - a privileged attach mounts it (the ensure pair in
 /// the loader), an unprivileged one refuses with the command.
 fn tracefs_row(state: ebpf::mounts::TracefsState) -> String {
-    match state {
-        ebpf::mounts::TracefsState::Mounted(seat) => {
-            format!("{} ({seat})", crate::output::ok_bold_out("present"))
-        }
-        ebpf::mounts::TracefsState::Absent => format!(
-            "{} (attach mounts it under CAP_SYS_ADMIN)",
-            crate::output::warn_bold_out("absent")
-        ),
-    }
+    let (token, detail) = tracefs_parts(state);
+    let painted = if token == "present" {
+        crate::output::ok_bold_out(token)
+    } else {
+        crate::output::warn_bold_out(token)
+    };
+    format!("{painted} ({detail})")
+}
+
+/// The JSON lane's Tracefs fact (night-lts-p0, audit R-1): the same
+/// verdict the text row paints, held as the plain bytes - no escape
+/// sequence can ride them, whatever color capability stdout carries.
+fn tracefs_fact(state: ebpf::mounts::TracefsState) -> String {
+    let (token, detail) = tracefs_parts(state);
+    format!("{token} ({detail})")
 }
 
 /// The Lane row from the verdict. The attached shape carries the live
