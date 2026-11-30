@@ -171,6 +171,25 @@ the swap.
 
 ## How to verify
 
+### The one command (night-lts-p0)
+
+All of the lanes below - the three hash files, the GPG signature
+against the pinned maintainer key, and a smoke run of the artifact -
+in one command:
+
+```bash
+bash scripts/release/verify-release.sh vX.Y.Z
+bash scripts/release/verify-release.sh vX.Y.Z linux-amd64-v4-musl
+```
+
+The script fetches the release assets and the TAG's own pinned key,
+verifies BLAKE3 + SHA-512 + SHAKE256, asserts the GPG VALIDSIG
+fingerprint equals the pinned record (a good signature from a foreign
+key is a FAIL), and runs `zejtron -V` from the tarball. Exit 0 is the
+verdict; the last line is always `VERIFY-RELEASE: PASS|FAIL`. The
+per-lane commands below stay for the reader who wants each lane by
+hand.
+
 All three commands print `<filename>: OK` on success (or `FAILED` on
 mismatch). No manual hash comparison needed.
 

@@ -60,6 +60,28 @@ v11.0.0
 
 ### Added
 
+- **release: the third-party release verification is one command
+  (night-lts-p0, the audit's R-9 residual).** The reproducible chain
+  already lived in CI (two independent runners, byte identity on every
+  push) and the hash sidecars already ship per tag - what the audit
+  named missing was the consumer-side single command. New
+  scripts/release/verify-release.sh takes a tag (and an optional
+  platform), fetches the release assets and the TAG's own pinned
+  maintainer key, and verifies everything a remote consumer can
+  without rebuilding: the key's fingerprint against the pinned FPR
+  record (the tag's copy AND the local checkout's copy must agree - a
+  silent re-key is a named FAIL), the BLAKE3, SHA-512, and SHAKE256
+  lanes, the detached GPG signature with the VALIDSIG primary
+  fingerprint asserted equal to the pin (a good signature from a
+  foreign key is a FAIL, not a pass), and a smoke run of the
+  tarball's binary (the ./ prefix is load-bearing - a bare name rides
+  PATH and answers 127, the exact bug the live run caught and fixed).
+  The last line is always VERIFY-RELEASE: PASS|FAIL and the exit code
+  is the verdict. Verified live against the v80.6.3 release, both
+  shipped shapes. The v1/v2 baseline variant the audit also floated
+  stays a release-policy decision - night-badass-1 ships musl v3/v4
+  only, the v1 lane is local dev - so it rides the report as the
+  documented residual, not a silent change of the release matrix.
 - **ci: the cross-verb JSON and exit-code contract rides supermassive
   (night-lts-p0, audit R-3, and the net for the R-1 class).** The
   automation contract lands as its own surface, json-contract, run on
