@@ -31,11 +31,13 @@
 #   4. unlink (vfs_unlink)      - the why ledger's exactly-one unlinked
 #                                 row, rm named;
 #   5. socket (inet_sock_set_state) - the JSON changes block carries
-#                                 the listened and closed rows for the
-#                                 canary port with the process named
-#                                 and ring_drops typed, and the text
-#                                 lane renders the [event] rows (the
-#                                 port surface's own provenance tag).
+#                                 the listened and left-listen rows for
+#                                 the canary port (the TCP listener's
+#                                 own enter/leave vocabulary) with the
+#                                 process named and ring_drops typed,
+#                                 and the text lane renders the [event]
+#                                 rows (the port surface's own
+#                                 provenance tag).
 #
 # ~25 checks; the last line is always "CERT-BATTERY: PASS|FAIL (...)"
 # so the verdict relays without parsing prose. A failed socket assert
@@ -406,16 +408,16 @@ if [[ -s "$SCRATCH/pj.out" ]] && jq -e '.mode == "live" and .changes.available =
 else
 	fail "mode live + changes available missing : the window ran"
 fi
-if [[ -s "$SCRATCH/pj.out" && -n "$pj_canary" ]] && jq -e --arg port "$pj_canary" '[.changes.events[] | select(.kind == "listened" and .port == ($port | number))] | length >= 1' "$SCRATCH/pj.out" >/dev/null 2>&1; then
+if [[ -s "$SCRATCH/pj.out" && -n "$pj_canary" ]] && jq -e --arg port "$pj_canary" '[.changes.events[] | select(.kind == "listened" and .port == ($port | tonumber))] | length >= 1' "$SCRATCH/pj.out" >/dev/null 2>&1; then
 	pass "listened row for the canary port : inet_sock_set_state saw the bind"
 else
 	fail "listened row for the canary port missing : inet_sock_set_state saw the bind"
 	dump_socket_evidence "$SCRATCH/pj.out" "$SCRATCH/pj.listen.err" "$pj_canary"
 fi
-if [[ -s "$SCRATCH/pj.out" && -n "$pj_canary" ]] && jq -e --arg port "$pj_canary" '[.changes.events[] | select(.kind == "closed" and .port == ($port | number))] | length >= 1' "$SCRATCH/pj.out" >/dev/null 2>&1; then
-	pass "closed row for the canary port : the teardown is named"
+if [[ -s "$SCRATCH/pj.out" && -n "$pj_canary" ]] && jq -e --arg port "$pj_canary" '[.changes.events[] | select(.kind == "left-listen" and .port == ($port | tonumber))] | length >= 1' "$SCRATCH/pj.out" >/dev/null 2>&1; then
+	pass "left-listen row for the canary port : the teardown is named (the TCP listener's exit)"
 else
-	fail "closed row for the canary port missing : the teardown is named"
+	fail "left-listen row for the canary port missing : the teardown is named (the TCP listener's exit)"
 	dump_socket_evidence "$SCRATCH/pj.out" "$SCRATCH/pj.listen.err" "$pj_canary"
 fi
 if [[ -s "$SCRATCH/pj.out" ]] && jq -e '[.changes.events[] | select(.kind == "listened")][0].process != null' "$SCRATCH/pj.out" >/dev/null 2>&1; then

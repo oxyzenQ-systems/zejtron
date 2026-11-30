@@ -178,8 +178,9 @@ proof rides its own canary):
 4. `rm` inside the window: the why ledger's exactly one `unlinked`
    row, `rm` named;
 5. a port-0 listener binds, serves one connection, and closes inside
-   the port window: the JSON `changes` block carries the `listened`
-   and `closed` rows for the canary port with the process typed and
+   the port window: the JSON `changes` block carries the `listened` and
+   `left-listen` rows for the canary port (the TCP listener's own
+   enter/leave vocabulary) with the process typed and
    `ring_drops` a typed number (zero included - the honest census),
    and the text lane renders the `[event]` rows naming the port (the
    port surface's own provenance tag).
