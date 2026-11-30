@@ -218,6 +218,52 @@ adopts the resolver (swap the hardcoded address for a resolver call -
 no new machinery), and a new address family gets its own
 `repos-for-ci/*.txt` catalog file.
 
+## The ship credential (night-simple-2)
+
+The field report (2026-11-30, the sibling's Sunday lane): the job
+token's identity (`github-actions[bot]`) cannot enter any ruleset
+bypass list, so every push it made to `main` was evaluated as the bot
+and rejected - first through the pull-request gate (run 46364076567),
+then as a remote-rejected direct push even under a dispatch by the
+very user the bypass names (run 46376783688 - the ruleset evaluates
+the push identity, not the dispatch actor). zejtron's own commit job
+carried the same latent shape: it pushed with the job token, and the
+wall had simply never been hit - the last scheduled pass shipped
+nothing (the lockfiles were current, the commit job skipped), so the
+first Sunday with real dependency drift would have burned the whole
+lane and died red on the push, not on the maintenance.
+
+The shipped fix keeps the rulesets untouched and scopes the write to
+the one job that ships:
+
+- the commit job checks out with the owner's repo-scoped fine-grained
+  PAT (the `MAINTENANCE_PAT` secret) with a `github.token` fallback so
+  the checkout itself never depends on the secret; the push is then
+  evaluated as the quality ruleset's always-bypass user
+  (`User: oxyzenQ`, `bypass_mode: always`) - direct to `main`, no pull
+  request, every rule still binding every other actor;
+- the validate job gains a preflight step (skipped by the scan-only
+  dispatch) that fails fast - eleven seconds in the field report
+  (run 46457677707) - and loud when the secret is missing or dead,
+  naming the exact repair in the error, never a cryptic 403 after the
+  eBPF bootstrap, the sweep and the wholesale check suite;
+- the commit author stays the built-in bot identity; only the push's
+  credential carries the owner's identity, and the lane's own gates
+  (the strict diff allow-list, the wholesale check suite, the
+  AXP1-ZnQ verdict) all run on the exact tree being pushed.
+
+The token's scope is the supply-chain guard itself: Contents read and
+write plus Metadata read on this repository only. A dependency update
+that somehow carried workflow edits would be rejected by GitHub (a
+token without the workflows scope cannot push `.github/workflows/`
+changes), so the lane can move exactly what the strict diff
+allow-list names - lockfiles, the prebuilt lane, the address catalog -
+and nothing else.
+
+The recovery ritual when the preflight names the secret: Settings >
+Secrets and variables > Actions, land or refresh `MAINTENANCE_PAT`,
+then dispatch the lane again - the preflight re-answers in seconds.
+
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
