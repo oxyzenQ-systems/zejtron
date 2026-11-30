@@ -14,7 +14,12 @@
 #   root        - the live eBPF forensic pair: create -> write ->
 #                 unlink -> "who deleted this file?"; create ->
 #                 rename -> the renamed row. One attach, the
-#                 single-publish law counted, one detach.
+#                 single-publish law counted, one detach. The lane
+#                 certification battery rides beside it (night-lts-p0,
+#                 audit R-2): the whole probe estate - writev, rename,
+#                 unlink, and a socket lifecycle - fired on canaries
+#                 the battery itself generates, each caught with its
+#                 [observed] tier and the typed drop census.
 #   non-root    - the same estate minus the privileged leg, and the
 #                 refusal direction asserted: the attach MUST refuse
 #                 naming its reason, never fake a success.
@@ -107,6 +112,18 @@ jobs:
           sudo --preserve-env=PATH \
             ./scripts/netrunner/critical-sim.sh \
             --bin "$PWD/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zejtron"
+
+      - name: Run the lane certification battery as root
+        # The audit's R-2 seat (night-lts-p0): the positive capture
+        # proven continuously - every probe family fires on a canary
+        # the battery generates, each drain asserts its [observed]
+        # tier, its single-publish law, and the typed drop census.
+        # The battery's exit code is the verdict; the last line is
+        # CERT-BATTERY: PASS|FAIL.
+        run: |
+          sudo --preserve-env=PATH \
+            ./scripts/labs-exp/zejtron-lane-certification.sh \
+            "$PWD/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zejtron"
 
   non-root-native:
     # The non-root leg: the same estate, and the refusal direction is

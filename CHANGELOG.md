@@ -60,6 +60,26 @@ v11.0.0
 
 ### Added
 
+- **labs: the lane certification battery - every probe family fires on
+  a canary the battery itself generates (night-lts-p0, audit R-2).**
+  The audit's positive-evidence gap closes as one command:
+  scripts/labs-exp/zejtron-lane-certification.sh attaches (idempotent,
+  leave-as-found), then drives live capture windows, each with its own
+  canary so no proof rides a drained ring - a python3 writer fires one
+  writev and stays alive (touch must name the wrote (writev) row with
+  its [observed] tier and the actor; why --raw must drain exactly one
+  op=write (writev)), mv renames inside its window (exactly one
+  renamed row, mv named), rm unlinks inside its window (exactly one
+  unlinked row, rm named), and a port-0 listener binds, serves one
+  connection, and closes inside the port window (the JSON changes
+  block must carry the listened and closed rows for the canary port
+  with the process typed, ring_drops a typed number - zero included -
+  and changes.unaccounted present; the text lane must render the
+  [observed] socket rows naming the port). The last line is always
+  CERT-BATTERY: PASS|FAIL and the exit code carries it; the
+  netrunner-C77 root leg burns the battery on every push beside the
+  critical simulation - the certification is continuous, not a
+  one-off dump.
 - **ci: the registry tarball's byte size is measured against the
   crates.io upload cap (night-cafe-mclaren-5).** The sibling estate
   lost a publish to the registry's hard answer - cosmostrix

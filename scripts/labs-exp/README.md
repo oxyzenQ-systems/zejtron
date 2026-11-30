@@ -157,6 +157,43 @@ UX lab carries): a discovered binary built from another commit is a
 named refusal - rebuild first, or set ZEJTRON_ALLOW_STALE=1 to
 prove the old binary on purpose.
 
+## zejtron-lane-certification.sh
+
+The synthetic event certification battery (night-lts-p0, the audit's
+R-2 answer, one command): the lane's POSITIVE capture proven on THIS
+host. The forensic proof above shows the unlink/rename pair through
+`why`; this battery extends the contract to the whole probe estate
+with canaries the battery itself generates, each inside its own live
+capture window (a window consumes the ring it drained, so every
+proof rides its own canary):
+
+1. a python3 writer fires one writev and stays alive: `touch` must
+   carry exactly one `wrote (writev)` row with its `[observed]` tier
+   and the actor named;
+2. `why --raw` must drain exactly one `op=write (writev)` record;
+3. `mv` inside the window: exactly one `renamed` row, `mv` named;
+4. `rm` inside the window: exactly one `unlinked` row, `rm` named;
+5. a port-0 listener binds, serves one connection, and closes inside
+   the port window: the JSON `changes` block carries the `listened`
+   and `closed` rows for the canary port with the process typed and
+   `ring_drops` a typed number (zero included - the honest census),
+   and the text lane renders the `[observed]` socket rows naming the
+   port.
+
+~26 checks; the last line is always `CERT-BATTERY: PASS|FAIL (...)`
+so the verdict relays without parsing prose. Root is the law (the
+same refusal shape as the forensic proof), the kernel floor is 5.15,
+and leave-as-found holds: probes already recording stay attached, a
+probe the lab attached itself is detached after. The netrunner-C77
+root leg burns this battery on every push beside the critical
+simulation - the certification is continuous, not a one-off dump.
+
+### Run
+
+```sh
+sudo scripts/labs-exp/zejtron-lane-certification.sh
+```
+
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
