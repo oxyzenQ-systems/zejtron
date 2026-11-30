@@ -60,6 +60,29 @@ v11.0.0
 
 ### Added
 
+- **ci: the cross-verb JSON and exit-code contract rides supermassive
+  (night-lts-p0, audit R-3, and the net for the R-1 class).** The
+  automation contract lands as its own surface, json-contract, run on
+  every leg against the real binary: each verb's --print-json runs
+  once under FORCED COLOR (CLICOLOR_FORCE over a 256-color TERM), and
+  the assertions hold the whole envelope at once - exit 0, silent
+  stderr, one pure JSON line, a typed object, the ledger_version where
+  the verb's shape carries one today (the audit's R-4 divergence is
+  named in the gate, not papered over: doctor, doctor-ram, holds,
+  touch, and why are ledgered; path, recent, port, proc, and net are
+  not, and the harmonization is the P2 wave's job) - and zero ANSI
+  escape bytes, the regression net for the exact bug the audit caught
+  (the doctor tracefs paint): a painter that ever routes into a JSON
+  lane again fails the leg on the ESC grep. sig keeps its pinned
+  pairing (an unsigned dev HEAD is a named stderr refusal with exit 1;
+  the JSON purity holds either way). The exit-code ladder lands as one
+  table beside it: the guard refusals with the codes the surfaces
+  pinned - usage errors 2 (path no-arg, the port conflict, the ranged
+  limit, the depth floor), runtime refusals 1 (invalid port named,
+  invalid duration named, the symptom vocabulary, the missing path
+  family) - so an automation author diffs this one file. The
+  supermassive README's surface census rides honest again: twenty-two
+  surfaces, every one named.
 - **labs: the lane certification battery - every probe family fires on
   a canary the battery itself generates (night-lts-p0, audit R-2).**
   The audit's positive-evidence gap closes as one command:

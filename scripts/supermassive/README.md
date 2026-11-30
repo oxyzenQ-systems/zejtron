@@ -13,12 +13,13 @@ and zylaxion's supermassive suites): not a gimmick — the proof.
 
 ## What "end to end depth" means here
 
-For every one of the eighteen surfaces (path, recent, port, proc,
+For every one of the twenty-two surfaces (path, recent, port, proc,
 holds, touch, why, net, doctor, `doctor --symptom ram`,
 `doctor --symptom cpu`, `doctor --symptom disk`,
 `doctor --symptom network`, `doctor --symptom gpu`, `-h/--help`,
-`-V/--version`, the realtime storm, and the server incident
-simulation):
+`-V/--version`, the loading lane, the realtime storm, the loss
+certificate, the camera cost, the server incident simulation, and the
+cross-verb JSON + exit-code contract):
 
 1. **Real invocation.** The actual compiled binary, called by the
    suite. Assertions pin exit codes, not just "it ran".

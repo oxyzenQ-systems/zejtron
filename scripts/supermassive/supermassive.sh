@@ -214,7 +214,7 @@ fi
 
 ALL_SURFACES=(path recent port proc holds touch why net doctor doctor-ram
 	doctor-cpu doctor-disk doctor-network doctor-gpu help version loading
-	storm loss-certificate camera-cost simulation)
+	storm loss-certificate camera-cost simulation json-contract)
 
 # The documented-flag manifest. Every documented flag of every
 # surface; the runner reports any flag no surface exercised as
@@ -297,6 +297,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/surfaces/storm.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/surfaces/loss-certificate.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/surfaces/camera-cost.sh"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/surfaces/simulation.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/surfaces/json-contract.sh"
 
 for surface in "${run_surfaces[@]}"; do
 	sm_surface_begin "$surface"
