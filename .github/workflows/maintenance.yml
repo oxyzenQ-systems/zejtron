@@ -59,6 +59,40 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
+      # night-simple-2: fail fast and loud when the ship credential is
+      # missing or dead - a Sunday morning must never burn the whole
+      # eBPF bootstrap, the sweep and the wholesale check suite just to
+      # die on an empty secret or an expired token with a cryptic push
+      # 403. The scan-only dispatch ships nothing and skips this step.
+      # 200 = the PAT answers; 401 = expired or revoked - regenerate
+      # and re-land the secret; anything else = a scope problem, named
+      # in the error with the exact repair.
+      - name: Preflight the ship credential (MAINTENANCE_PAT)
+        if: inputs.scan_only != true
+        env:
+          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+        run: |
+          if [ -z "$MAINTENANCE_PAT" ]; then
+            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
+            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
+            echo "::error::the Sunday lane ships nothing"
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $MAINTENANCE_PAT" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
+          if [ "$code" = "401" ]; then
+            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
+            echo "::error::and update the MAINTENANCE_PAT secret"
+            exit 1
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
+            echo "::error::endpoint - check its scope and expiry"
+            exit 1
+          fi
+          echo "preflight: the ship credential answers (HTTP ${code})"
+
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
       - name: Install Rust
@@ -279,6 +313,15 @@ jobs:
         with:
           ref: ${{ env.DEFAULT_BRANCH }}
           fetch-depth: 0
+          # night-simple-2: the push rides the owner's own repo-scoped
+          # PAT (the quality ruleset's always-bypass user), not the job
+          # token - the ruleset evaluates the push's identity, and the
+          # built-in github-actions[bot] cannot enter a ruleset bypass
+          # list at all. The || fallback keeps the checkout itself
+          # green when the secret is not landed yet; the validate
+          # job's preflight makes a ship lane without it fail fast and
+          # loud instead of red after the whole lane.
+          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
 
       # night-zen-1 hotfix law, widened by night-zen-2 and
       # night-learning-into-darkness-1: the artifacts land OUTSIDE the
@@ -362,4 +405,18 @@ jobs:
           # rebase onto the fetched tip first.
           git fetch origin "${DEFAULT_BRANCH}"
           git rebase "origin/${DEFAULT_BRANCH}"
+          # night-simple-2: the push rides the owner's own repo-scoped
+          # PAT (checked out above), so the push is evaluated as the
+          # quality ruleset's always-bypass user - direct to main, no
+          # PR, while every rule still binds every other actor. The
+          # built-in bot identity cannot enter a bypass list at all:
+          # the sibling's run 46364076567 died on the PR gate and run
+          # 46376783688 was remote-rejected as github-actions[bot]
+          # even under a dispatch by the very user the bypass names -
+          # the ruleset evaluates the push identity, not the dispatch
+          # actor. This lane's own gates (the strict diff allow-list,
+          # the wholesale check suite, the AXP1-ZnQ verdict) all ran
+          # above on the exact tree being pushed. The commit author
+          # below stays the built-in bot identity: only the push's
+          # credential carries the owner's identity.
           git push origin "HEAD:${DEFAULT_BRANCH}"
