@@ -140,6 +140,7 @@ fn the_trace_ladder_names_each_class_present() {
                 EvidenceKind::Runs {
                     cmd: Some("/usr/bin/sshd".to_owned()),
                     unit: Some("sshd".to_owned()),
+                    container: None,
                 },
                 EvidenceActor::recorded(Some("sshd".to_owned()), Some(7), None),
                 Provenance::Measured,

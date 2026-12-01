@@ -34,7 +34,7 @@ block, a two-line verdict - every row carrying exactly one
 provenance tag, the tag being the truth about the source. The render
 shape is locked and byte-deterministic; piped output carries zero
 escape bytes; timestamps render UTC by the civil clock only. The
-typed JSON lane (`--print-json`, `ledger_version: 4`) hand-writes
+typed JSON lane (`--print-json`, `ledger_version: 5`) hand-writes
 its serializer to keep the runtime graph at three crates. The
 canonical spec (the block grammar, the tier definitions, the frozen
 v3) lives in [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md); the four-tier

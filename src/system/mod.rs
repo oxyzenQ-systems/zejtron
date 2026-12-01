@@ -317,6 +317,77 @@ pub fn read_systemd_unit(proc_root: &Path, pid: u32) -> Option<String> {
     extract_systemd_unit(path)
 }
 
+/// True when the component is exactly 64 hex characters - the
+/// container id shape the cgroupfs drivers use as the path component
+/// itself (`/docker/<id>`, v1 and v2 alike).
+fn is_container_hex_id(component: &str) -> bool {
+    component.len() == 64 && component.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// The container attribution parsed from a cgroup PATH (the pure
+/// half; [`read_container_attribution`] is the /proc half): the
+/// runtime word (one of the closed vocabulary the parser answers
+/// with) and the container id it names, `None` when the path names
+/// no container.
+///
+/// The signatures, walked in reverse like [`extract_systemd_unit`]
+/// (the container's own scope is the last meaningful component):
+/// the systemd-driver scopes (`docker-<id>.scope`,
+/// `cri-containerd-<id>.scope`, `crio-<id>.scope`,
+/// `libpod-<id>.scope`, the runtime named by the scope's own
+/// prefix, the kubepods ancestry riding the path but never faking a
+/// runtime word), the LXC payload scope (`lxc.payload.<name>.scope`,
+/// where the payload NAME is the id, not a hex id), and the cgroupfs
+/// driver's bare 64-hex component (`/docker/<id>`). A process on a
+/// plain host cgroup (a systemd service, a login shell, a kernel
+/// thread) answers `None` (the absence is the honest answer, not a
+/// missed container).
+pub fn extract_container_attribution(cgroup_path: &str) -> Option<(&'static str, String)> {
+    for component in cgroup_path.split('/').rev() {
+        // The scope forms: strip the known prefix, require the
+        // `.scope` suffix, require a non-empty remainder as the id.
+        for (prefix, runtime) in [
+            ("docker-", "docker"),
+            ("cri-containerd-", "containerd"),
+            ("crio-", "cri-o"),
+            ("libpod-", "podman"),
+        ] {
+            if let Some(id) = component
+                .strip_prefix(prefix)
+                .filter(|rest| rest.ends_with(".scope") && rest.len() > ".scope".len())
+            {
+                return Some((runtime, id[..id.len() - ".scope".len()].to_owned()));
+            }
+        }
+        // The LXC payload scope: `lxc.payload.<name>.scope` - the
+        // payload name rides where a hex id would, unvalidated by
+        // design (an LXC container is named, not hashed).
+        if let Some(name) = component
+            .strip_prefix("lxc.payload.")
+            .filter(|rest| rest.ends_with(".scope") && rest.len() > ".scope".len())
+        {
+            return Some(("lxc", name[..name.len() - ".scope".len()].to_owned()));
+        }
+        // The cgroupfs form: the container id IS the component.
+        if is_container_hex_id(component) {
+            return Some(("docker", component.to_owned()));
+        }
+    }
+    None
+}
+
+/// Read `/proc/<pid>/cgroup` and extract the container attribution:
+/// the runtime word and the container id, `None` when the pid is
+/// unreadable or its cgroup names no container. The same line
+/// discipline [`read_systemd_unit`] rides: the last non-empty line,
+/// everything after its last colon.
+pub fn read_container_attribution(proc_root: &Path, pid: u32) -> Option<(&'static str, String)> {
+    let cgroup = fs::read_to_string(proc_root.join(pid.to_string()).join("cgroup")).ok()?;
+    let last = cgroup.lines().rev().find(|l| !l.trim().is_empty())?;
+    let path = last.rsplit_once(':').map(|(_, p)| p).unwrap_or(last);
+    extract_container_attribution(path)
+}
+
 #[cfg(test)]
 #[path = "../../test/system/system_tests.rs"]
 mod tests;

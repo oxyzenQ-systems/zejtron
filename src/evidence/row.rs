@@ -216,14 +216,20 @@ pub enum EvidenceKind {
         path: Option<String>,
     },
     /// `runs <cmd> (unit <unit>)` / `runs under unit <unit>` /
-    /// `runs <cmd>` - the enrichment row: the systemd unit from the
-    /// cgroup and the fresh cmdline, each part present only when the
-    /// read saw it.
+    /// `runs <cmd>` / `runs <cmd> (container <runtime> <id>)` - the
+    /// enrichment row: the systemd unit from the cgroup, the fresh
+    /// cmdline, and (v5, night-lts-p1) the container attribution when
+    /// the cgroup names one, each part present only when the read saw
+    /// it.
     Runs {
         /// The process cmdline, when fresh (cmd == name adds nothing).
         cmd: Option<String>,
         /// The systemd unit, when the cgroup named one.
         unit: Option<String>,
+        /// The container attribution (the runtime word and the
+        /// container id), when the cgroup named one - the typed pair
+        /// the parser answers with, never a guessed label.
+        container: Option<(&'static str, String)>,
     },
     /// `opened` - the kernel's own open record (the vfs_open probe).
     Opened,
@@ -304,15 +310,30 @@ impl EvidenceKind {
                 Some(path) => format!("cwd {path}"),
                 None => "cwd (unreadable)".to_owned(),
             },
-            Self::Runs { cmd, unit } => match (cmd, unit) {
-                (Some(cmd), Some(unit)) => format!("runs {cmd} (unit {unit})"),
-                (None, Some(unit)) => format!("runs under unit {unit}"),
-                (Some(cmd), None) => format!("runs {cmd}"),
-                // Unreachable by construction (the enrichment builder
-                // never emits an empty runs row); the plain word is
-                // the honest degradation, never a panic.
-                (None, None) => "runs".to_owned(),
-            },
+            Self::Runs {
+                cmd,
+                unit,
+                container,
+            } => {
+                // The base phrase is the pre-v5 shape, byte-identical
+                // when no container fact exists (the old renders never
+                // change); the container parenthetical appends only
+                // when the cgroup named one.
+                let base = match (cmd, unit) {
+                    (Some(cmd), Some(unit)) => format!("runs {cmd} (unit {unit})"),
+                    (None, Some(unit)) => format!("runs under unit {unit}"),
+                    (Some(cmd), None) => format!("runs {cmd}"),
+                    // Unreachable by construction (the enrichment
+                    // builder never emits an empty runs row); the
+                    // plain word is the honest degradation, never a
+                    // panic.
+                    (None, None) => "runs".to_owned(),
+                };
+                match container {
+                    Some((runtime, id)) => format!("{base} (container {runtime} {id})"),
+                    None => base,
+                }
+            }
             Self::Opened => "opened".to_owned(),
             Self::Wrote { via } => match via {
                 Some(family) => format!("wrote ({family})"),

@@ -212,3 +212,111 @@ fn extract_systemd_unit_returns_none_for_kernel_threads() {
     assert_eq!(extract_systemd_unit("0::/user.slice"), None);
     assert_eq!(extract_systemd_unit(""), None);
 }
+
+// ── night-lts-p1: the container attribution parser (the audit's R-7)
+// ── the runtime vocabulary and the id, from the cgroup path alone.
+
+#[test]
+fn container_attribution_names_the_scope_prefixed_runtimes() {
+    // The systemd-driver scopes: the runtime word rides the scope's
+    // own prefix, the id the remainder.
+    assert_eq!(
+        extract_container_attribution(
+            "0::/system.slice/docker-11d0e5f2aabbccddeeff0011223344556677889900aabbccddeeff0011223344.scope"
+        ),
+        Some((
+            "docker",
+            "11d0e5f2aabbccddeeff0011223344556677889900aabbccddeeff0011223344".to_owned()
+        ))
+    );
+    assert_eq!(
+        extract_container_attribution(
+            "0::/kubepods.slice/kubepods-besteffort.slice/kubepods-besteffort-pod9f2b_.slice/cri-containerd-abc123.scope"
+        ),
+        Some(("containerd", "abc123".to_owned()))
+    );
+    assert_eq!(
+        extract_container_attribution("0::/system.slice/crio-abc123.scope"),
+        Some(("cri-o", "abc123".to_owned()))
+    );
+    assert_eq!(
+        extract_container_attribution(
+            "0::/user.slice/user-1000.slice/user@1000.service/libpod-abc123.scope"
+        ),
+        Some(("podman", "abc123".to_owned()))
+    );
+}
+
+#[test]
+fn container_attribution_names_the_lxc_payload() {
+    // The LXC payload scope: the NAME is the id, not a hex id.
+    assert_eq!(
+        extract_container_attribution("0::/lxc.payload.web1.scope"),
+        Some(("lxc", "web1".to_owned()))
+    );
+}
+
+#[test]
+fn container_attribution_names_the_cgroupfs_hex_component() {
+    // The cgroupfs driver: the 64-hex id IS the path component.
+    let id = "11d0e5f2aabbccddeeff0011223344556677889900aabbccddeeff0011223344";
+    assert_eq!(
+        extract_container_attribution(&format!("0::/docker/{id}")),
+        Some(("docker", id.to_owned()))
+    );
+}
+
+#[test]
+fn container_attribution_refuses_the_plain_host_cgroup() {
+    // A systemd service, a login shell, the root cgroup: no container
+    // named, None is the honest answer.
+    assert_eq!(
+        extract_container_attribution("0::/system.slice/nginx.service"),
+        None
+    );
+    assert_eq!(
+        extract_container_attribution(
+            "0::/user.slice/user-1000.slice/user@1000.service/app.slice/dbus.service"
+        ),
+        None
+    );
+    assert_eq!(extract_container_attribution("0::/"), None);
+    assert_eq!(extract_container_attribution(""), None);
+    // A scope with an empty id (the suffix only) is refused too.
+    assert_eq!(extract_container_attribution("0::/docker-.scope"), None);
+    // A 63-hex component is not a container id - the shape law.
+    assert_eq!(
+        extract_container_attribution(
+            "0::/docker/11d0e5f2aabbccddeeff0011223344556677889900aabbccddeeff001122334"
+        ),
+        None
+    );
+}
+
+#[test]
+fn container_attribution_reads_the_proc_line() {
+    // The /proc half takes the last line's path after the last colon.
+    let dir = std::env::temp_dir().join("zejtron-container-attribution-test");
+    let _ = std::fs::remove_dir_all(&dir);
+    let proc_dir = dir.join("4242");
+    std::fs::create_dir_all(&proc_dir).unwrap();
+    std::fs::write(
+        proc_dir.join("cgroup"),
+        "0::/init.scope\n11:blkio:/docker\n0::/system.slice/docker-abc123.scope\n",
+    )
+    .unwrap();
+    assert_eq!(
+        read_container_attribution(&dir, 4242),
+        Some(("docker", "abc123".to_owned()))
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn container_attribution_absent_pid_is_none_not_a_guess() {
+    let dir = std::env::temp_dir().join("zejtron-container-attribution-missing");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    assert_eq!(read_container_attribution(&dir, 999999), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}

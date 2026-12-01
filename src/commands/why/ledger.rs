@@ -31,7 +31,7 @@ use super::super::touch::{self, FileMeta, TouchInfo};
 use super::raw::raw_section;
 use super::verdict::{path_cannot_line, path_supports_line, port_cannot_line, port_supports_line};
 use crate::commands::lane::{self, LaneQuery, OpFilter, device_token_from_stat};
-use crate::system::{read_cmdline, read_systemd_unit};
+use crate::system::{read_cmdline, read_container_attribution, read_systemd_unit};
 
 /// Build the synthesis report for a path target.
 pub fn build_path_report(
@@ -338,46 +338,32 @@ fn push_holder_rows(rows: &mut Vec<EvidenceRow>, holder: &Holder, scan_instant: 
     }
 }
 
-/// The enrichment rows: the systemd unit (from the cgroup) and the
-/// cmdline - the old synthesis's cross-reference, as rows. Emitted
-/// when either fact is present and new (cmd == name adds nothing).
+/// The enrichment rows: the systemd unit (from the cgroup), the
+/// fresh cmdline, and (v5, night-lts-p1) the container attribution
+/// when the cgroup names one - the old synthesis's cross-reference,
+/// as rows. Emitted when any fact is present and new (cmd == name
+/// adds nothing).
 fn push_enrichment_rows(rows: &mut Vec<EvidenceRow>, holder: &Holder, scan_instant: i64) {
     let unit = read_systemd_unit(Path::new("/proc"), holder.pid);
     let cmdline = read_cmdline(Path::new("/proc"), holder.pid);
+    let container = read_container_attribution(Path::new("/proc"), holder.pid);
     let actor = EvidenceActor::process(&holder.name, holder.pid, &holder.user);
     let cmd_fresh = cmdline
         .as_deref()
         .is_some_and(|cmd| !cmd.is_empty() && cmd != holder.name);
-    match (&unit, cmd_fresh) {
-        (None, false) => {}
-        (Some(unit), true) => rows.push(EvidenceRow::new(
-            Some(scan_instant),
-            EvidenceKind::Runs {
-                cmd: Some(cmdline.unwrap_or_default()),
-                unit: Some(unit.clone()),
-            },
-            actor,
-            Provenance::Measured,
-        )),
-        (Some(unit), false) => rows.push(EvidenceRow::new(
-            Some(scan_instant),
-            EvidenceKind::Runs {
-                cmd: None,
-                unit: Some(unit.clone()),
-            },
-            actor,
-            Provenance::Measured,
-        )),
-        (None, true) => rows.push(EvidenceRow::new(
-            Some(scan_instant),
-            EvidenceKind::Runs {
-                cmd: Some(cmdline.unwrap_or_default()),
-                unit: None,
-            },
-            actor,
-            Provenance::Measured,
-        )),
+    if unit.is_none() && container.is_none() && !cmd_fresh {
+        return;
     }
+    rows.push(EvidenceRow::new(
+        Some(scan_instant),
+        EvidenceKind::Runs {
+            cmd: if cmd_fresh { cmdline } else { None },
+            unit,
+            container,
+        },
+        actor,
+        Provenance::Measured,
+    ));
 }
 
 /// The metadata half (the touch rows), reused for the synthesis.

@@ -115,8 +115,17 @@ fn the_typed_actions_serialize_their_raw_fields_at_the_row_root() {
             super::super::row::EvidenceKind::Runs {
                 cmd: None,
                 unit: Some("sshd".to_owned()),
+                container: None,
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"sshd\",\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"sshd\",\"container\":null,\"actor\":null,\"provenance\":\"measured\"}",
+        ),
+        (
+            super::super::row::EvidenceKind::Runs {
+                cmd: None,
+                unit: Some("docker-abc123.scope".to_owned()),
+                container: Some(("docker", "abc123".to_owned())),
+            },
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"docker-abc123.scope\",\"container\":{\"runtime\":\"docker\",\"id\":\"abc123\"},\"actor\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Cwd { path: None },
@@ -233,8 +242,21 @@ fn every_kind_word_has_one_text_phrase_and_one_json_object() {
     let runs = super::super::row::EvidenceKind::Runs {
         cmd: Some("/usr/sbin/sshd".to_owned()),
         unit: Some("sshd".to_owned()),
+        container: None,
     };
     assert_eq!(runs.phrase(), "runs /usr/sbin/sshd (unit sshd)");
+    // The v5 container parenthetical (night-lts-p1, the audit's R-7):
+    // appended only when the cgroup named one, the pre-v5 renders
+    // byte-identical when none.
+    let containerized = super::super::row::EvidenceKind::Runs {
+        cmd: None,
+        unit: Some("docker-abc123.scope".to_owned()),
+        container: Some(("docker", "abc123".to_owned())),
+    };
+    assert_eq!(
+        containerized.phrase(),
+        "runs under unit docker-abc123.scope (container docker abc123)"
+    );
     // The off-path write truths (night-frontier-Z7, D4): the via
     // qualifier names the silent path, and the splice-out record's
     // kind token IS the whole fact.
@@ -289,11 +311,12 @@ fn the_report_serializes_one_deterministic_line() {
         "the JSON lane is one line, got {json}"
     );
     // The full byte pin: the same report, the same bytes, forever.
-    // ledger_version 4 = the uniform changes dialect (available /
-    // events / unaccounted) - the empty-window law.
+    // ledger_version 5 = the typed runs-row container object (v5,
+    // the audit's R-7); the changes dialect (available / events /
+    // unaccounted) is the empty-window law since v4.
     assert_eq!(
         json,
-        "{\"ledger_version\":4,\"subject\":\"/etc/resolv.conf\",\"mode\":\"snapshot\",\
+        "{\"ledger_version\":5,\"subject\":\"/etc/resolv.conf\",\"mode\":\"snapshot\",\
 \"lane\":\"journal fallback\",\"window\":\"10s\",\"measured\":[{\"unix_secs\":1760463767,\
 \"timestamp_utc\":\"2025-10-14 17:42:47 (UTC)\",\"kind\":\"type\",\
 \"file_type\":\"file\",\"actor\":\

@@ -13,7 +13,7 @@
 //! render.rs's text grammar field for field:
 //!
 //! ```json
-//! {"ledger_version":4,"subject":"/etc/resolv.conf","mode":"snapshot",
+//! {"ledger_version":5,"subject":"/etc/resolv.conf","mode":"snapshot",
 //!  "lane":"journal fallback","window":"10s","measured":[...],
 //!  "changes":{"available":true,"events":[...],"unaccounted":0},
 //!  "unaccounted":[{"count":1,"category":"opens","reason":"..."}],
@@ -82,20 +82,23 @@ use super::row::{EvidenceActor, EvidenceKind, EvidenceRow};
 use super::{EvidenceReport, Mode};
 
 /// The one version number the automation lane can pin against: the
-/// Evidence Ledger Specification this module mirrors. v4 (the
-/// empty-window law) renamed the changes block to the port lane's
-/// uniform dialect - `unavailable` became `available` (inverted),
-/// `rows` became `events`, and the per-window attribution count
-/// `unaccounted` joined the block - so one jq script iterates
-/// `.changes.events[]` across every event-window command (`why`,
-/// `port --since`, `holds --since`, `touch --since`); v3
-/// (night-badass-6) flattened the row - the typed evidence fields
-/// moved from the nested `action` object to the row root - and
-/// typed the actor (the name/pid/user object, null for pure
-/// state); v2 (night-badass-5) had typed the action, v1 was the
-/// string phrase. Every one of those changes is a breaking event,
-/// named by the version.
-const LEDGER_VERSION: u32 = 4;
+/// Evidence Ledger Specification this module mirrors. v5
+/// (night-lts-p1, the audit's R-7) grew the runs row a typed
+/// `container` object (the runtime word and the container id the
+/// cgroup names, null when none), the only delta, additive and
+/// null-valued for every pre-v5 render; v4 (the empty-window law)
+/// renamed the changes block to the port lane's uniform dialect
+/// (`unavailable` became `available` inverted, `rows` became
+/// `events`, and the per-window attribution count `unaccounted`
+/// joined the block) so one jq script iterates `.changes.events[]`
+/// across every event-window command (`why`, `port --since`, `holds
+/// --since`, `touch --since`); v3 (night-badass-6) flattened the row
+/// (the typed evidence fields moved from the nested `action` object
+/// to the row root) and typed the actor (the name/pid/user object,
+/// null for pure state); v2 (night-badass-5) had typed the action,
+/// v1 was the string phrase. Every one of those changes is a
+/// breaking event, named by the version.
+const LEDGER_VERSION: u32 = 5;
 
 /// Serialize the report to one line of JSON. Pure function of its
 /// input: no clock reads, no environment reads, no map iteration -
@@ -279,7 +282,11 @@ fn write_kind_fields(out: &mut String, kind: &EvidenceKind) {
                 None => out.push_str("null"),
             }
         }
-        K::Runs { cmd, unit } => {
+        K::Runs {
+            cmd,
+            unit,
+            container,
+        } => {
             out.push_str(",\"cmd\":");
             match cmd {
                 Some(cmd) => write_string(out, cmd),
@@ -288,6 +295,17 @@ fn write_kind_fields(out: &mut String, kind: &EvidenceKind) {
             out.push_str(",\"unit\":");
             match unit {
                 Some(unit) => write_string(out, unit),
+                None => out.push_str("null"),
+            }
+            out.push_str(",\"container\":");
+            match container {
+                Some((runtime, id)) => {
+                    out.push_str("{\"runtime\":");
+                    write_string(out, runtime);
+                    out.push_str(",\"id\":");
+                    write_string(out, id);
+                    out.push('}');
+                }
                 None => out.push_str("null"),
             }
         }

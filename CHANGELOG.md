@@ -60,6 +60,31 @@ v11.0.0
 
 ### Added
 
+- **evidence: the runs row names the container - the enrichment
+  attribution goes Tetragon-class, read-only (night-lts-p1, the
+  audit's R-7; the Evidence Ledger Specification's v5).** A holder
+  running inside a container used to surface only its cgroup's
+  systemd scope name; the operator read a hex scope and guessed the
+  runtime. The enrichment now answers it typed: a closed runtime
+  vocabulary (docker, containerd, cri-o, podman, lxc) parsed from
+  the cgroup path alone - the systemd-driver scopes by their own
+  prefix (`docker-<id>.scope`, `cri-containerd-<id>.scope`,
+  `crio-<id>.scope`, `libpod-<id>.scope`), the LXC payload scope by
+  name, and the cgroupfs drivers by the bare 64-hex component - so
+  the runs row grows `container: {"runtime": ..., "id": ...}`, null
+  when the cgroup names no container. The runtime word is the
+  scope's own prefix, never faked from a kubepods ancestry; the
+  plain host cgroups (services, shells, kernel threads) answer
+  `None` - the absence is the honest answer. Read-only by
+  construction: one `/proc/<pid>/cgroup` read per enriched holder,
+  the same line discipline the systemd-unit enrichment rides; the
+  parser is pure and unit-pinned across all five runtimes, the
+  refusal shapes, and the missing pid. The delta is additive and
+  null-valued for every pre-v5 render, which is exactly why it is
+  a named specification event: `ledger_version` rides `5`, the
+  spec's field map and the v4 archive (frozen) document it, and the
+  json-contract gate pins the evidence family at 5.
+
 - **ci: the JSON wire contract is uniform - every `--print-json`
   line now opens with a typed `ledger_version` (night-lts-p1, the
   audit's R-4 harmonization).** The P0 gate named the divergence

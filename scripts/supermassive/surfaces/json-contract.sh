@@ -56,10 +56,10 @@ surface_json_contract() {
         # first field is the typed ledger_version, and each family pins its
         # own value here - the ledger reports ride the ledger spec's
         # versions (the doctor's readiness envelope 2, the evidence
-        # reports 4), the per-surface envelopes their own wire-contract
+        # reports 5), the per-surface envelopes their own wire-contract
         # stamps (1). A value drift, a paint leak, or an unversioned new
         # verb fails the leg.
-        local -a ledgered=(doctor:2 doctor-ram:2 holds:4 touch:4 why:4 path:1 recent:1 port:1 proc:1 net:1)
+        local -a ledgered=(doctor:2 doctor-ram:2 holds:5 touch:5 why:5 path:1 recent:1 port:1 proc:1 net:1)
         local is_ledgered=false
         local ledgered_entry ledgered_verb ledger_version
         for i in "${!verbs[@]}"; do

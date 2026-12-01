@@ -235,10 +235,12 @@ crates.
 
 Field map:
 
-- `ledger_version` - `4`, the specification version this report
+- `ledger_version` - `5`, the specification version this report
   conforms to (v1 carried `1`; v2 typed the action; v3 flattened
   the row and typed the actor; v4 unified the changes block with
-  the port lane's dialect).
+  the port lane's dialect; v5 grew the runs row a typed `container`
+  object - the audit's R-7, the only delta, null for every
+  non-containerized render).
 - `subject`, `window` - the header and mode line's window label,
   the same tokens the text block carries.
 - `mode` - the base word: `live`, `snapshot`, or `mixed`.
@@ -275,8 +277,13 @@ Field map:
   - `held` - `{"via": "fd 3 (rw)"}` (the holds evidence label).
   - `cwd` - `{"path": "..." | null}` (null = unreadable, the
     named boundary).
-  - `runs` - `{"cmd": "..." | null, "unit": "..." | null}` (the
-    enrichment halves, each present only when read).
+  - `runs` - `{"cmd": "..." | null, "unit": "..." | null,
+    "container": {"runtime": "docker" | "containerd" | "cri-o" |
+    "podman" | "lxc", "id": "..."} | null}` (the enrichment
+    halves, each present only when read; the container object is
+    the cgroup's runtime attribution, null when the cgroup names
+    no container - the kubepods ancestry rides the unit and path,
+    the runtime word stays the scope's own prefix).
   - `opened` - no payload (the kernel's own open record).
   - `wrote` - `{"via": "writev" | "mmap (dirty page)" | "mmap (memory-backed page)" | "splice (into)" | "io_uring (async)" | null}` (the silent-write family; null = the family the camera could not name).
   - `journal-mention` - no payload (the log lane's weakest hit).
@@ -334,7 +341,7 @@ The per-surface envelopes version their own wire contracts - the
 stamp is `1` at the harmonization and bumps only on a breaking
 shape change - while the ledger reports keep riding the ledger
 spec's own versions (`why`/`holds`/`touch` carry the Evidence Ledger
-spec's `4`; the doctor's readiness envelope carries its own `2`). A
+spec's `5`; the doctor's readiness envelope carries its own `2`). A
 `ledger_version` is a family-scoped counter: compare it only within
 the same envelope family, never across them.
 
@@ -374,6 +381,19 @@ the same envelope family, never across them.
   state, mtu, mac, ipv4, ipv6, the eight counters),
   `arp_neighbors`, `routes`, `default_route`, `resolver` - every
   fact the /proc read could not answer rides as `null`.
+
+### v4 archive (Frozen)
+
+Evidence Ledger Specification v4 (Frozen) is the pre-v5 contract,
+citable verbatim: identical to this document except section 5,
+where v4's runs row was `{"cmd": "..." | null, "unit": "..." | null}`
+- v5 (night-lts-p1, the audit's R-7) grew the row the typed
+`container` object (the runtime word and the container id the
+cgroup names, `null` when none), the only delta, additive and
+null-valued for every non-containerized render. `ledger_version`
+was `4`. The row shape's other fields, the changes dialect, the
+text grammar (section 2), the tier vocabulary (section 1), and the
+four laws (section 3) are byte-identical between v4 and v5.
 
 ### v3 archive (Frozen)
 
