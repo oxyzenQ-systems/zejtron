@@ -408,7 +408,7 @@ carried one blob twice would prove nothing. The moving kernels stay
 locked live on the witness legs; the corpus freezes the dialects
 themselves, and the witness lane re-digests the frozen GA/mainline
 packages on every push so the freeze cannot drift from the boots. The
-provenance of every file lives in [corpus/README.md](corpus/README.md);
+provenance of every file lives in [corpus/README.md](../corpus/README.md);
 the certificate pins are `test/evidence/certificate_tests.rs` and
 `test/ebpf/btf_corpus_tests.rs`, `test/corpus/proc_corpus_tests.rs`.
 
