@@ -38,6 +38,8 @@ carries the disclaimer and yields to it.
 | [Z11-GREEN-BASELINE-2026-11-25.md](Z11-GREEN-BASELINE-2026-11-25.md) | The green-baseline record (2026-11-25): the first all-green Z11 detonation on the host's own kernel - the refusal-to-fix timeline, the five legs, the run transcript. |
 | [ARC-GEMS-AUDIT-2026-11-26.md](ARC-GEMS-AUDIT-2026-11-26.md) | The depth architecture audit record (night-arc-gems-1): every runtime claim re-verified against the built binary, the bottleneck question answered by measurement (scale audit: 4x-33x inside budget), the zero-lock read path, the write-op census, and the stay-at-peak verdict. |
 | [MCLAREN-DEPTH-AUDIT-2026-11-27.md](MCLAREN-DEPTH-AUDIT-2026-11-27.md) | The depth master audit record (night-cafe-mclaren-2): the kernel-side engine read end to end (offsets-as-data, bounded walks, the honesty maps), the counted layering graph and its one pure-function cross edge, the parser depth, the proof and determinism instruments re-run live, and the complete-works-not-gimmick verdict. |
+| [NIGHT-FOCUS-2-HONESTY-AUDIT-2026-11-29.md](NIGHT-FOCUS-2-HONESTY-AUDIT-2026-11-29.md) | The pre-LTS honesty audit record (night-focus-2): the claims that held under adversarial re-verification, the findings fixed in the same pass, and the real weaknesses stated with their mitigations. |
+| [NIGHT-ZEN-LTS-Z-AUDIT-2026-12-01.md](NIGHT-ZEN-LTS-Z-AUDIT-2026-12-01.md) | The depth-hardening and all-infra audit record (night-zen-lts-Z): the five mandated sweeps (stability, hygiene, optimization, security, LTS stability) with their evidence, the three code fixes and the claim-wording alignment that landed from them, and the peak-with-a-reason verdicts. |
 
 ## Site-local (inside the trees they govern)
 
