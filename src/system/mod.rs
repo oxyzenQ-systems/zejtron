@@ -312,14 +312,30 @@ pub fn extract_systemd_unit(cgroup: &str) -> Option<String> {
     None
 }
 
+/// The one `/proc/<pid>/cgroup` line discipline every enrichment
+/// reader rides: read the file, take the last non-empty line (the
+/// unified v2 line on a v2 host), and hand the path after the last
+/// colon to the caller's extractor. ONE copy on purpose - the
+/// discipline lives here and every reader below inherits it, so a
+/// future line-choice decision cannot drift between readers (the
+/// same drift class the ledger version pins bit in the night-lts-p1
+/// wave).
+fn read_last_cgroup_path(proc_root: &Path, pid: u32) -> Option<String> {
+    let cgroup = fs::read_to_string(proc_root.join(pid.to_string()).join("cgroup")).ok()?;
+    let last = cgroup.lines().rev().find(|l| !l.trim().is_empty())?;
+    // Format: `0::/system.slice/nginx.service` - take everything
+    // after the last `:`; a colon-less line rides whole.
+    Some(
+        last.rsplit_once(':')
+            .map(|(_, p)| p)
+            .unwrap_or(last)
+            .to_owned(),
+    )
+}
+
 /// Read `/proc/<pid>/cgroup` and extract the systemd unit name.
 pub fn read_systemd_unit(proc_root: &Path, pid: u32) -> Option<String> {
-    let cgroup = fs::read_to_string(proc_root.join(pid.to_string()).join("cgroup")).ok()?;
-    // Take the last non-empty line (usually the unified v2 line)
-    let last = cgroup.lines().rev().find(|l| !l.trim().is_empty())?;
-    // Format: `0::/system.slice/nginx.service` — take everything after the last `:`
-    let path = last.rsplit_once(':').map(|(_, p)| p).unwrap_or(last);
-    extract_systemd_unit(path)
+    extract_systemd_unit(&read_last_cgroup_path(proc_root, pid)?)
 }
 
 /// True when the component is exactly 64 hex characters - the
@@ -395,14 +411,11 @@ pub fn extract_container_attribution(cgroup_path: &str) -> Option<(&'static str,
 
 /// Read `/proc/<pid>/cgroup` and extract the container attribution:
 /// the runtime word and the container id, `None` when the pid is
-/// unreadable or its cgroup names no container. The same line
-/// discipline [`read_systemd_unit`] rides: the last non-empty line,
-/// everything after its last colon.
+/// unreadable or its cgroup names no container. Rides the one
+/// [`read_last_cgroup_path`] line discipline, like
+/// [`read_systemd_unit`].
 pub fn read_container_attribution(proc_root: &Path, pid: u32) -> Option<(&'static str, String)> {
-    let cgroup = fs::read_to_string(proc_root.join(pid.to_string()).join("cgroup")).ok()?;
-    let last = cgroup.lines().rev().find(|l| !l.trim().is_empty())?;
-    let path = last.rsplit_once(':').map(|(_, p)| p).unwrap_or(last);
-    extract_container_attribution(path)
+    extract_container_attribution(&read_last_cgroup_path(proc_root, pid)?)
 }
 
 #[cfg(test)]
