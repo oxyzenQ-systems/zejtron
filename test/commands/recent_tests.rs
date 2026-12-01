@@ -236,10 +236,7 @@ fn json_files_empty_selection_is_an_empty_array() {
     let out = super::files_json(&base, &[], &users);
     // The honest empty: the selection ran and found nothing - the
     // same verdict the text's "no modified files found" renders.
-    assert_eq!(
-        out,
-        "{\"ledger_version\":1,\"path\":\".\",\"files\":[]}"
-    );
+    assert_eq!(out, "{\"ledger_version\":1,\"path\":\".\",\"files\":[]}");
 }
 
 #[test]
