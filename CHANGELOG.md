@@ -1075,6 +1075,27 @@ v11.0.0
 
 ### Fixed
 
+- **fix: the cgroup-sourced enrichment strings exit through the
+  terminal-safety neutralizer (night-zen-lts-Z, the CWE-150 law the
+  neutralizer's own docstring already named).** The enrichment strings
+  `why` renders - the systemd unit and (v5) the container attribution's
+  id - were the only hostile-sourced strings that reached a rendered
+  row without `sanitize_display`: the process name, the cmdline, the
+  cwd, the audit comm, and the status Name all ride the neutralizer,
+  and the docstring has claimed cgroup units since the night-total-lts-3
+  pass, but the unit and container extractors returned the raw bytes.
+  A delegated cgroup directory can carry any byte but NUL and `/`, so
+  a scope name with an ANSI escape could ride `/proc/<pid>/cgroup` into
+  the `runs` row's text phrase and onto the IR operator's terminal -
+  the exact forgery class the tool's own law exists to refuse. The fix
+  is the law made total: the unit extractor and the container
+  attribution's id exit through `sanitize_display` at the read
+  boundary, honest names byte-identical, hostile control bytes visible
+  as printable escapes (the JSON lane carries the same neutralized
+  form the cmdline already rides). Pinned by the hostile-name tests on
+  both extractors; the Evidence Ledger Specification's `runs` row
+  documents the law.
+
 - **fix: the doctor JSON lane speaks plain bytes - no ANSI escape rides
   the readiness report (night-lts-p0, audit R-1).** On a color terminal,
   `zejtron doctor --print-json` serialized the TEXT renderer's painted

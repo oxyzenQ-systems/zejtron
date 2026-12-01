@@ -283,7 +283,15 @@ Field map:
     halves, each present only when read; the container object is
     the cgroup's runtime attribution, null when the cgroup names
     no container - the kubepods ancestry rides the unit and path,
-    the runtime word stays the scope's own prefix).
+    the runtime word stays the scope's own prefix). The
+    cgroup-sourced strings (the unit, the container id) are
+    hostile-sourced bytes - a delegated cgroup directory can carry
+    any byte but NUL and `/` - and exit through the terminal-safety
+    neutralizer at the read boundary, the same law the process name
+    and the cmdline carry; honest names ride byte-identical, and a
+    hostile control byte renders as its printable escape form
+    (law 3's zero-escape guarantee extends to the kernel-supplied
+    names).
   - `opened` - no payload (the kernel's own open record).
   - `wrote` - `{"via": "writev" | "mmap (dirty page)" | "mmap (memory-backed page)" | "splice (into)" | "io_uring (async)" | null}` (the silent-write family; null = the family the camera could not name).
   - `journal-mention` - no payload (the log lane's weakest hit).

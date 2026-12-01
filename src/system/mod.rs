@@ -300,7 +300,12 @@ pub fn extract_systemd_unit(cgroup: &str) -> Option<String> {
     for component in cgroup.split('/').rev() {
         for suffix in &suffixes {
             if component.ends_with(suffix) && component.len() > suffix.len() {
-                return Some(component.to_owned());
+                // The terminal-safety neutralizer at the exit (the
+                // CWE-150 law): a delegated cgroup directory can
+                // carry any byte but NUL and '/', and an escape that
+                // survives into the terminal can forge the evidence
+                // stream. Honest names come back byte-identical.
+                return Some(sanitize_display(component));
             }
         }
     }
@@ -356,21 +361,33 @@ pub fn extract_container_attribution(cgroup_path: &str) -> Option<(&'static str,
                 .strip_prefix(prefix)
                 .filter(|rest| rest.ends_with(".scope") && rest.len() > ".scope".len())
             {
-                return Some((runtime, id[..id.len() - ".scope".len()].to_owned()));
+                // The terminal-safety neutralizer at the exit (the
+                // CWE-150 law): the id's bytes are cgroup-name bytes
+                // a delegated creator controls, and the hex shape
+                // alone does not guarantee honesty on the scope
+                // forms. Honest ids come back byte-identical.
+                return Some((runtime, sanitize_display(&id[..id.len() - ".scope".len()])));
             }
         }
         // The LXC payload scope: `lxc.payload.<name>.scope` - the
         // payload name rides where a hex id would, unvalidated by
-        // design (an LXC container is named, not hashed).
+        // design (an LXC container is named, not hashed) - exactly
+        // the surface the neutralizer exists for.
         if let Some(name) = component
             .strip_prefix("lxc.payload.")
             .filter(|rest| rest.ends_with(".scope") && rest.len() > ".scope".len())
         {
-            return Some(("lxc", name[..name.len() - ".scope".len()].to_owned()));
+            return Some((
+                "lxc",
+                sanitize_display(&name[..name.len() - ".scope".len()]),
+            ));
         }
-        // The cgroupfs form: the container id IS the component.
+        // The cgroupfs form: the container id IS the component. The
+        // 64-hex guard already pins the byte vocabulary to ASCII hex,
+        // and the neutralizer keeps the law total - honest ids are
+        // byte-identical, so this is a no-op on the guarded shape.
         if is_container_hex_id(component) {
-            return Some(("docker", component.to_owned()));
+            return Some(("docker", sanitize_display(component)));
         }
     }
     None

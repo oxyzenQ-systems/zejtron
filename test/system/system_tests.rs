@@ -293,6 +293,49 @@ fn container_attribution_refuses_the_plain_host_cgroup() {
     );
 }
 
+// ── night-zen-lts-Z: the cgroup-sourced enrichment strings are
+// ── hostile-sourced and exit through the terminal-safety neutralizer
+// ── (the CWE-150 law sanitize_display's own docstring names; the
+// ── kernel serves cgroup directory bytes a delegated creator
+// ── controls, and an escape that survives into the terminal can
+// ── forge the evidence stream).
+
+#[test]
+fn extract_systemd_unit_neutralizes_the_hostile_cgroup_name() {
+    // A delegated cgroup directory can carry any byte but NUL and
+    // '/': the ESC byte rides the unit name raw without the
+    // neutralizer. The neutral form renders it as the six printable
+    // characters, the hostile byte visible without reaching the
+    // terminal as a control.
+    assert_eq!(
+        extract_systemd_unit("0::/system.slice/evil\u{1b}[31m.service"),
+        Some("evil\\u{1b}[31m.service".to_owned())
+    );
+    // Honest unit names come back byte-identical (the law's
+    // identity guarantee).
+    assert_eq!(
+        extract_systemd_unit("0::/system.slice/nginx.service"),
+        Some("nginx.service".to_owned())
+    );
+}
+
+#[test]
+fn container_attribution_neutralizes_the_hostile_id() {
+    // The LXC payload name is not shape-validated by design (a
+    // named container, not a hash) - exactly the surface a hostile
+    // name can ride.
+    assert_eq!(
+        extract_container_attribution("0::/lxc.payload.we\u{1b}b1.scope"),
+        Some(("lxc", "we\\u{1b}b1".to_owned()))
+    );
+    // The hex form is shape-guarded ASCII, and stays byte-identical.
+    let id = "11d0e5f2aabbccddeeff0011223344556677889900aabbccddeeff0011223344";
+    assert_eq!(
+        extract_container_attribution(&format!("0::/docker/{id}")),
+        Some(("docker", id.to_owned()))
+    );
+}
+
 #[test]
 fn container_attribution_reads_the_proc_line() {
     // The /proc half takes the last line's path after the last colon.
