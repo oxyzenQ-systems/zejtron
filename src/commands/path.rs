@@ -408,8 +408,11 @@ fn try_dpkg(path: &Path) -> Option<String> {
 }
 
 fn try_rpm(path: &Path) -> Option<String> {
+    // The path operand rides after `--` (the data-not-options law the
+    // dpkg backend already rides): an operand that begins with `-` is
+    // data, never a popt option.
     let output = Command::new("rpm")
-        .args(["-qf", "--queryformat", "%{NAME}"])
+        .args(["-qf", "--queryformat", "%{NAME}", "--"])
         .arg(path)
         .output()
         .ok()?;
@@ -426,8 +429,11 @@ fn try_rpm(path: &Path) -> Option<String> {
 }
 
 fn try_apk(path: &Path) -> Option<String> {
+    // The path operand rides after `--` (the data-not-options law the
+    // dpkg backend already rides): an operand that begins with `-` is
+    // data, never an option.
     let output = Command::new("apk")
-        .args(["info", "--who-owns", "--quiet"])
+        .args(["info", "--who-owns", "--quiet", "--"])
         .arg(path)
         .output()
         .ok()?;
