@@ -179,6 +179,43 @@ The lane's whole life, boot to boot:
    section labeled "last 30s" really watched the last 30s - and
    the command prints its Evidence Ledger section and exits.
 
+**The scripted drain loop (night-lts-p1, the audit's R-8).** The
+lazy camera's consumption contract for automation is the batch,
+not a feed: poll a draining verb (`why --print-json`,
+`port --print-json`, `touch --print-json`, or any snapshot verb) on
+a loop - a cron tick, a systemd timer, a plain `while true; do
+zejtron port --print-json; sleep 30; done` - and each invocation is
+one deterministic batch. The guarantees a scripted consumer holds:
+
+- **One pure JSON line per invocation.** The family's
+  `ledger_version` is the first field, the bytes are
+  byte-deterministic for the same report, and zero ANSI escape
+  bytes reach the wire even on a color-forced terminal - so a poll
+  loop can pipe each line straight into `jq` and diff two polls
+  byte for byte.
+- **Continuity without a daemon.** The consumer position lives in
+  the kernel map, so drain N+1 sees exactly what accumulated since
+  drain N: no gap between polls, no double-read. A missed poll's
+  records stay in the rings, bounded by each ring's own capacity -
+  the lazy camera buffers inside the kernel, not inside a process.
+- **The cap is named, never silent.** A drain is a window-shaped
+  bound, not a log: when a ring saturates between two drains, the
+  drop census (`ring_drops`, the port lane's JSON) counts what
+  overflowed - a saturated ring is a named absence in the same
+  line, not a silent gap.
+- **The exit ladder is the loop's control flow.** 0 clean, 1
+  runtime refusal (the lane refused, named on stderr), 2 usage
+  error - the same table the supermassive json-contract gate pins,
+  so a poll script branches on the exit code and diffs the JSON on
+  success only.
+
+There is deliberately no NDJSON streaming mode and no follow mode:
+a stream needs a resident process, and the resident process is the
+one thing the lazy camera refuses to be. The one-line-per-invocation
+batch IS the stream; every consumer language gets it with one
+`jq` per line, and the deterministic bytes make the whole loop
+replayable.
+
 4. **Optional detach.** `sudo zejtron doctor --detach` unpins
    everything (links first, so an interrupted cleanup leaves a
    detached probe, never a half-attached one) and removes the pin
