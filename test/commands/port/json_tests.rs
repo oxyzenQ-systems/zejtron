@@ -99,9 +99,8 @@ fn json_snapshot_shape_pins_the_two_truths() {
         None,
         None,
     );
-    // The subject pins the asked port; the mode is the honest
-    // snapshot; the versioned envelope's stamp is the first field
-    // (night-lts-p1, the audit's R-4).
+    // The subject pins the asked port, the mode is the honest
+    // snapshot, and the versioned stamp is the first field (R-4).
     assert!(out.starts_with("{\"ledger_version\":1,\"subject\":\":9999\""));
     assert!(out.contains("\"mode\":\"snapshot\""));
     assert!(out.contains("\"window\":\"60s\""));
