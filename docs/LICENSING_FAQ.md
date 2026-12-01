@@ -72,11 +72,15 @@ pull request works too.
 
 ## How do I pay?
 
-Crypto, USD-pegged: Solana (SOL / USDT-SPL), Ethereum (ETH / USDT /
-USDC), or Bitcoin (Taproot). You send the cryptocurrency equivalent of
-the USD price at purchase time; the rate is verified via CoinGecko or
-CoinMarketCap. Send the transaction hash to the licensing email and
-the owner verifies it on-chain. Full instructions and QR codes:
+Payment is arranged privately by email: send a licensing inquiry to
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) naming your tier and
+term, and the owner replies with the payment instructions. No public
+payment addresses are published in this repository. Warning: the
+crypto receive addresses that older revisions of this project
+displayed (Solana, Ethereum, Bitcoin) are withdrawn — the wallet was
+deleted and has zero owner — so never send funds to them, however
+small. Voluntary support (not a license payment) goes through
+[Ko-fi](https://ko-fi.com/rezky). Full terms:
 [COMMERCIAL_LICENSE.md § Payment](../COMMERCIAL_LICENSE.md#5-payment).
 
 ## Do I need a license for hobby use?

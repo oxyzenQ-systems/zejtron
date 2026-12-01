@@ -1009,6 +1009,23 @@ v11.0.0
 
 ### Changed
 
+- **support: every public crypto receive address is withdrawn - Ko-fi
+  and the licensing email become the only channels
+  (night-business-1).** The README's Support section, the commercial
+  license's Payment and Verification sections, and the licensing
+  FAQ's payment answer carried Solana, Ethereum, and Bitcoin receive
+  addresses (plus the three QR codes under assets/qr/) doubling as
+  donation and license-payment routes. All of them leave the project
+  at once: the wallet behind the addresses was deleted and has zero
+  owner, so funds sent to an address from an older revision are
+  unrecoverable - each reader-facing document now says so explicitly
+  instead of silently dropping the section. The channels that remain
+  are the two that need no address pinning: Ko-fi for voluntary
+  support, and oxyzenQ@proton.me for business, licensing, and private
+  crypto arrangements. assets/qr/ is gone with its three PNGs, and
+  the asset registry (signature-assets.md) plus the signature.b3sum
+  sidecar dropped the three digest lines in the same change; the
+  changelog's older mentions of the QR codes stay as history.
 - **scripts(dev): the version bump rides the mirror census - every
   Cargo.toml is autodetected, none is remembered by hand.**
   version-to.sh carried a hardcoded bump list (the root pair, the

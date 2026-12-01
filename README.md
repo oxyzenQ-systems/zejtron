@@ -349,21 +349,24 @@ Each archive ships SHA-512, BLAKE3, and SHAKE256 checksums, plus a detached GPG 
 
 ## Support
 
-Built and maintained independently by **rezky_nightky (oxyzenQ)**. If this project sharpened your incident work, you can support maintenance via Ko-fi or crypto:
-
-- **Solana** — `SOL` / `USDT` (SPL): `88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM`
-- **Ethereum** — `ETH` / `USDT` / `USDC` (ERC-20): `0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D`
-- **Bitcoin** — `BTC` (Taproot, P2TR, `bc1p`-prefixed): `bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze`
+Built and maintained independently by **rezky_nightky (oxyzenQ)**. If this project sharpened your incident work, you can support maintenance on Ko-fi:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/zejtron/main/assets/qr/solana.png" alt="Solana receive address QR code" width="140">
-  &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/oxyzenQ/zejtron/main/assets/qr/ethereum.png" alt="Ethereum receive address QR code" width="140">
-  &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/oxyzenQ/zejtron/main/assets/qr/bitcoin.png" alt="Bitcoin receive address QR code" width="140">
+  <a href="https://ko-fi.com/rezky">
+    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  </a>
 </p>
 
 Support is optional. The project remains open-source.
+
+### Public policy
+
+- **Ko-fi** for financial support: [ko-fi.com/rezky](https://ko-fi.com/rezky).
+- **Proton Mail** for business and communication: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — project purchase, licensing, collaboration, and inquiries.
+- **No public crypto donation address.** Crypto donation or license-payment arrangements are handled privately over email.
+- Personal wallets remain separate from project infrastructure.
+
+> **Warning — withdrawn crypto addresses.** Earlier revisions of this project published crypto receive addresses (Solana, Ethereum, Bitcoin) as donation and license-payment routes. Every one of them is withdrawn as of 2026-12-01: the wallet behind them was deleted and has zero owner. Never send funds — however small — to any crypto address you saw in an older revision of this README or the license documents; funds sent there are unrecoverable. Any address still circulating as zejtron's is not ours. For crypto donation or license purchase, contact [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) instead.
 
 ## Intellectual Property & Trademark
 
@@ -393,7 +396,7 @@ The Personal tier (Free, AGPL-3.0) still covers hobby, learning, and open-source
 
 **Unauthorized use is theft.** Taking this code without contacting the owner and paying the license is prohibited. The honest paths are two: comply with AGPL-3.0-only, or buy the tier your use matches.
 
-Payment is USD-pegged crypto (Solana / Ethereum / Bitcoin). Licensing contact: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). Questions: [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md).
+Payment is arranged privately by email after the licensing inquiry. Licensing contact: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). Questions: [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md).
 
 ## License
 

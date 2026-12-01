@@ -8,7 +8,7 @@
 Every image under `assets/` - and the D5 GPG trust anchors under
 `assets/gpg/` - carries a blake3 (b3sum) signature digest in this
 registry. The digest pins the exact bytes of the brand surface - the
-logo, the demo captures, the donation QR codes - so a duplicated,
+logo and the demo captures - so a duplicated,
 edited, or re-encoded copy can never pass as the original asset in
 the LTS lifetime of the project, and the same run pins the
 maintainer key itself: a swapped or re-keyed
@@ -21,7 +21,12 @@ The image digests were computed with the pinned `b3sum` 1.8.7 (the
 Gate-keepers CI lane installs the same); the two `assets/gpg/`
 trust anchors joined the signed set on 2026-11-23 as the
 night-netrunner-Z1 follow-up, same tool, same tracked-bytes rule.
-The machine-readable sidecar is [signature.b3sum](signature.b3sum),
+The three donation QR codes that joined the original signed set were
+withdrawn on 2026-12-01 (the owner retired every public crypto
+receive address); their digest lines left the registry and the
+sidecar in the same change - the removal is a decision, named where
+the bytes are pinned. The machine-readable sidecar is
+[signature.b3sum](signature.b3sum),
 kept in `b3sum -c` format so the check below is the whole protocol.
 
 ## The registry
@@ -30,9 +35,6 @@ kept in `b3sum -c` format so the check below is the whole protocol.
 |---|---|---|
 | `assets/gpg/maintainer-47A50AEF4B65AAC2.asc` | the pinned maintainer public key - the D5 verifier's import | 4,918 |
 | `assets/gpg/pinned-maintainer-fpr.txt` | the pinned primary fingerprint - build and runtime read the same bytes | 40 |
-| `assets/qr/bitcoin.png` | bitcoin receive-address QR | 575 |
-| `assets/qr/ethereum.png` | ethereum receive-address QR | 591 |
-| `assets/qr/solana.png` | solana receive-address QR | 595 |
 | `assets/zejtron-demo-doctor.png` | the doctor surface demo capture | 549,752 |
 | `assets/zejtron-demo-why.png` | the why surface demo capture | 471,442 |
 | `assets/zejtron-original-logo-2026.png` | the official logo | 1,253,201 |
@@ -43,9 +45,6 @@ the repository root, byte-for-byte the sidecar):
 ```text
 639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77  assets/gpg/maintainer-47A50AEF4B65AAC2.asc
 dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b  assets/gpg/pinned-maintainer-fpr.txt
-09ec09fcdc4815e23373cb266bb120aa4e1af140fb9d598e117d05478a791b47  assets/qr/bitcoin.png
-4eb520de0fe258d2c82ba07ccba8d9e48bafc63904d022a83cc42b59d1ed2ac7  assets/qr/ethereum.png
-bca56b0a454daf06ff2d57fe401719553e28733e73479de2652a0740a9e87d1a  assets/qr/solana.png
 08bc6533734aa4a0f34e995016849f79af5f9bdf11ee43053f645bdecb1edd63  assets/zejtron-demo-doctor.png
 d01fdbd049cf1b49a47d91c3ad793e25e618f5fe4ead01bb408c68e994aee16b  assets/zejtron-demo-why.png
 aeba8ddcc80c053c6e6ea9fa589896ac3a7fa6a647013dd054a6fa376b766230  assets/zejtron-original-logo-2026.png

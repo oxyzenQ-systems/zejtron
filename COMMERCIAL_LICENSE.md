@@ -60,8 +60,8 @@ The following uses are fully covered by AGPL-3.0-only and cost nothing:
 
 ## 3. Pricing
 
-Prices are pegged to USD, payable in cryptocurrency (see
-[Payment](#5-payment) below). Tiers are self-declared by the buyer in
+Prices are pegged to USD. Payment is arranged privately by email
+(see [Payment](#5-payment) below). Tiers are self-declared by the buyer in
 good faith — pick the tier that honestly matches your situation; nobody
 audits you, but misrepresenting revenue to underpay is a breach of the
 license terms.
@@ -258,59 +258,33 @@ The **OEM / Redistribution** tier additionally grants:
 
 ## 5. Payment
 
-Payment is **USD-pegged, paid in crypto**: send the cryptocurrency
-equivalent of the USD price at purchase time. The exchange rate is
-taken from CoinGecko or CoinMarketCap at the moment of the transaction
-agreement. These are owner-verified receive addresses — the same
-addresses that passed offline cryptographic verification described in
-the [README](README.md#crypto-donations) (EIP-55 mixed-case checksum
-for Ethereum, bech32m witness-v1 for Taproot, base58-to-32-byte
-ed25519 key for Solana).
+Payment is **USD-pegged, arranged privately by email**: send the
+licensing inquiry first, and the owner replies with the payment
+instructions for your tier and term. No public payment addresses are
+published anywhere in this repository.
 
-**Always double-check the address on screen before sending.** Network
-mismatches — for example, sending USDT-ERC20 to a Solana address, or
-BTC to a non-Taproot address — permanently lose funds.
+**Voluntary support** (not a license payment) goes through
+[Ko-fi](https://ko-fi.com/rezky).
 
-### Solana (SOL / USDT-SPL)
-
-```text
-88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM
-```
-
-![Solana payment address QR code](assets/qr/solana.png)
-
-### Ethereum (ETH / USDT-ERC20 / USDC-ERC20)
-
-```text
-0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D
-```
-
-![Ethereum payment address QR code](assets/qr/ethereum.png)
-
-### Bitcoin (BTC, Taproot P2TR)
-
-```text
-bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze
-```
-
-![Bitcoin payment address QR code](assets/qr/bitcoin.png)
-
-These addresses double as the project's voluntary donation addresses;
-commercial payments are distinguished by the licensing inquiry that
-accompanies them, not by a different address.
+> **Deprecated addresses.** Revisions of this repository before
+> 2026-12-01 published crypto receive addresses (Solana, Ethereum,
+> Bitcoin) as payment and donation routes. Every one of them is
+> withdrawn — the wallet behind them was deleted and has zero owner.
+> Never send funds, however small, to any address from an older
+> revision of these documents; funds sent there are unrecoverable.
+> If you want to pay in crypto, say so in your licensing email and
+> the owner will provide the current route privately.
 
 ## 6. Verification Process
 
 1. **Send a licensing inquiry** to [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
    (or open a GitHub issue at [@oxyzenQ](https://github.com/oxyzenQ))
    naming your chosen tier and term.
-2. **Pay** the USD-pegged amount in crypto to the address above for
-   your chosen network.
-3. **Submit the transaction hash** by replying to the inquiry thread.
-4. **Owner verifies the transaction on-chain** — amount, address, and
-   confirmations.
-5. **License PDF issued within 48 hours** of verification, sent to
-   your inquiry email.
+2. **Receive the payment instructions** — the owner confirms the
+   tier, the term, and the payment route in the reply.
+3. **Complete the payment** per those instructions.
+4. **License PDF issued within 48 hours** of payment confirmation,
+   sent to your inquiry email.
 
 The license PDF names the licensee, the tier, the term, and the grant
 scope. Keep it; it is the proof of your commercial rights.
