@@ -128,7 +128,7 @@ the correct move.
   safety). `unsafe` census: four sites, each carrying a SAFETY note
   (the SIGPIPE reset, `clock_gettime`, the netlink socket pair). The
   update lane's parsing is fail-closed end to end (non-UTF-8,
-  malformed split, bad status, unparseable tag, hostile tag - all
+  malformed split, bad status, unparsable tag, hostile tag - all
   named errors, `unwrap_or(0)` keeps the status parse panic-free).
   The journalctl regex escaper was read line by line: complete.
 
