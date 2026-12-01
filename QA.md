@@ -18,8 +18,12 @@ pacman database on Arch), what holds a port or file (`holds`, `port`),
 who touched a path (`touch`, `why`), what the process tree looks like
 for a user (`proc`), what changed recently (`recent`), the network
 context (`net`), and host readiness (`doctor`). One binary, no config
-files, no daemons, read-only by design - the claim is literal: zejtron
-writes nothing. The tagline is the contract: "Boring and serious."
+files, no daemons, read-only by design - zejtron writes nothing
+beyond the one disclosed exception: the camera's attach-verification
+scratch (a tracked, self-removing file in the tool's own
+process-named temp directory - the whole write surface, named in the
+README's Read-only section). The tagline is the contract: "Boring
+and serious."
 
 ## Q2 - Is zejtron suitable for a crates.io release?
 

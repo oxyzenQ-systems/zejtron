@@ -109,7 +109,7 @@ Five tools, five dialects, one investigation. zejtron answers the same questions
 
 ### Intended Environments and Users
 
-**Servers — production hosts and containers.** The primary ground. One statically linked binary. No daemon, no background agent, no writes to disk. Drop it, run it, read the evidence. Deterministic UTC output survives production use: two runs print the same bytes, so a report can be diffed, attached to a post-mortem, or filed as a compliance record.
+**Servers — production hosts and containers.** The primary ground. One statically linked binary. No daemon, no background agent, no writes beyond the camera's own disclosed scratch (the attach verification's process-named temp file, removed before the run continues — the whole write surface, named in the Read-only section above). Drop it, run it, read the evidence. Deterministic UTC output survives production use: two runs print the same bytes, so a report can be diffed, attached to a post-mortem, or filed as a compliance record.
 
 **Desktops — developer workstations.** The same binary answers local questions: which process holds port 3000, what last modified that config, where the RAM went. Runs, prints, exits.
 
@@ -321,7 +321,7 @@ PRs ride the DCO: every commit carries a `Signed-off-by:` line (the [CLA](CLA.md
 
 ## Security
 
-zejtron writes nothing. Its attack surface is the network lane (`--check-update`), which refuses root and verifies tags fail-closed. Report vulnerabilities per [SECURITY.md](SECURITY.md).
+zejtron writes nothing beyond the one disclosed exception (the camera's attach-verification scratch in its own process-named temp directory, removed before the run continues — see the Read-only section). Its attack surface is the network lane (`--check-update`), which refuses root and verifies tags fail-closed. Report vulnerabilities per [SECURITY.md](SECURITY.md).
 
 ## Documentation
 

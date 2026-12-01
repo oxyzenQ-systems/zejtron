@@ -118,9 +118,12 @@ Only when you ask it to: `--check-update` is the one network call
 (it shells out to `curl` against the GitHub release feed), and it
 never runs implicitly. Everything else reads the local host —
 `/proc`, `/sys`, the audit log, optional `journalctl` — and prints
-to stdout. No daemon, no background agent, no writes to disk, no
-telemetry, no config files. While that one fetch runs, the wait
-narrates itself on stderr - a grey DNA helix (two braille strands
+to stdout. No daemon, no background agent, no telemetry, no config
+files; the only write anywhere is the camera's attach-verification
+scratch in its own process-named temp directory, removed before the
+run continues (the whole write surface, named in the README's
+Read-only section). While that one fetch runs, the wait narrates
+itself on stderr - a grey DNA helix (two braille strands
 running the same sweep in opposite directions), degrading
 automatically to the rotating ASCII dash on a NO_COLOR or non-Unicode
 terminal, and drawing nothing at all when the answer lands inside
