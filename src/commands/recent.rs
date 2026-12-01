@@ -386,6 +386,11 @@ fn human_size(bytes: u64) -> String {
 /// timestamps are unix seconds (the ledger's own convention), and an
 /// owner the passwd read cannot name rides the raw uid text - the
 /// same fallback [`uid_to_user`] renders.
+///
+/// The envelope is versioned (night-lts-p1, the audit's R-4
+/// harmonization): `ledger_version` is the first field of every
+/// `--print-json` line, here `1` - this shape's own wire-contract
+/// version, bumped only on a breaking shape change.
 pub(crate) fn files_json(
     base: &Path,
     files: &[RecentFile],
@@ -393,7 +398,7 @@ pub(crate) fn files_json(
 ) -> String {
     use crate::evidence::json::{write_array, write_string};
     let mut out = String::with_capacity(256 * files.len().max(1));
-    out.push_str("{\"path\":");
+    out.push_str("{\"ledger_version\":1,\"path\":");
     write_string(&mut out, &base.display().to_string());
     out.push_str(",\"files\":");
     write_array(&mut out, files.len(), |out, index| {

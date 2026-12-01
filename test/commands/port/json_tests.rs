@@ -100,8 +100,9 @@ fn json_snapshot_shape_pins_the_two_truths() {
         None,
     );
     // The subject pins the asked port; the mode is the honest
-    // snapshot; the ports array carries the owner typed.
-    assert!(out.starts_with("{\"subject\":\":9999\""));
+    // snapshot; the versioned envelope's stamp is the first field
+    // (night-lts-p1, the audit's R-4).
+    assert!(out.starts_with("{\"ledger_version\":1,\"subject\":\":9999\""));
     assert!(out.contains("\"mode\":\"snapshot\""));
     assert!(out.contains("\"window\":\"60s\""));
     assert!(out.contains(
@@ -131,7 +132,7 @@ fn json_snapshot_without_a_port_filter_has_a_null_subject() {
         None,
         None,
     );
-    assert!(out.starts_with("{\"subject\":null"));
+    assert!(out.starts_with("{\"ledger_version\":1,\"subject\":null"));
 }
 
 #[test]

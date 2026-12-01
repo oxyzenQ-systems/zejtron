@@ -191,8 +191,10 @@ fn json_report_mirrors_the_model() {
         }),
     };
     let out = super::json::report_json(&report);
-    // The scalars and the arrays all ride the struct's own field names.
-    assert!(out.starts_with("{\"interfaces\":["));
+    // The scalars and the arrays all ride the struct's own field names;
+    // the versioned envelope's stamp is the first field (night-lts-p1,
+    // the audit's R-4).
+    assert!(out.starts_with("{\"ledger_version\":1,\"interfaces\":["));
     assert!(out.contains("\"name\":\"eth0\""));
     assert!(out.contains("\"state\":\"up\""));
     assert!(out.contains("\"mtu\":1500"));

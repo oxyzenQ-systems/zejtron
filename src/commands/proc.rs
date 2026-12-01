@@ -329,10 +329,15 @@ fn snapshot_json(subject: &Subject, view: &ViewOptions) -> Result<String, String
 /// the memory and thread counters, the fresh cmdline or null), and
 /// the unreadable-status count - the same honesty the text note
 /// renders, as a number the automation lane can gate on.
+///
+/// The envelope is versioned (night-lts-p1, the audit's R-4
+/// harmonization): `ledger_version` is the first field of every
+/// `--print-json` line, here `1` - this shape's own wire-contract
+/// version, bumped only on a breaking shape change.
 fn processes_json(subject: &Subject, processes: &[Process], unreadable_statuses: usize) -> String {
     use crate::evidence::json::{write_array, write_opt_string, write_string};
     let mut out = String::with_capacity(160 * processes.len().max(1));
-    out.push_str("{\"subject\":");
+    out.push_str("{\"ledger_version\":1,\"subject\":");
     write_string(&mut out, &subject.label());
     out.push_str(",\"processes\":");
     write_array(&mut out, processes.len(), |out, index| {

@@ -141,8 +141,9 @@ fn json_resolution_carries_the_active_match_and_duplicates() {
     ];
     let out = super::path_json("sh", &matches, &|_| Some("bash (pacman)".to_owned()));
     // The active match first, the duplicates after, the queried
-    // command pinned as the subject.
-    assert!(out.starts_with("{\"command\":\"sh\""));
+    // command pinned as the subject; the versioned envelope's stamp
+    // is the first field (night-lts-p1, the audit's R-4).
+    assert!(out.starts_with("{\"ledger_version\":1,\"command\":\"sh\""));
     assert!(out.contains("\"found\":true"));
     assert!(out.contains("\"active\":{\"path\":\"/usr/bin/sh\""));
     assert!(out.contains("\"executable\":true"));
@@ -161,7 +162,7 @@ fn json_resolution_not_found_is_typed_absence() {
     // renders: found false, no active match, no duplicates.
     assert_eq!(
         out,
-        "{\"command\":\"nope\",\"found\":false,\"active\":null,\"duplicates\":[]}"
+        "{\"ledger_version\":1,\"command\":\"nope\",\"found\":false,\"active\":null,\"duplicates\":[]}"
     );
 }
 

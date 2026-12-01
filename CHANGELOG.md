@@ -60,6 +60,23 @@ v11.0.0
 
 ### Added
 
+- **ci: the JSON wire contract is uniform - every `--print-json`
+  line now opens with a typed `ledger_version` (night-lts-p1, the
+  audit's R-4 harmonization).** The P0 gate named the divergence
+  instead of papering over it; this wave closes it. The five
+  per-surface envelopes (`path`, `recent`, `port`, `proc`, `net`)
+  join the ledgered four: the field is the FIRST field of the line,
+  the version stamp of that shape's own wire contract, `1` at the
+  harmonization, bumped only on a breaking shape change. The ledger
+  reports keep riding the ledger spec's own versions - the evidence
+  reports (`why`, `holds`, `touch`) carry `4`, the doctor's
+  readiness envelope its own `2` - so a `ledger_version` is a
+  family-scoped counter, never compared across families. The
+  json-contract gate now pins the VALUE per verb (a drift, a paint
+  leak, or an unversioned new verb fails the leg), the per-surface
+  tests pin the stamp as the first field, and the spec's per-surface
+  section documents the family-scoped law.
+
 - **release: the third-party release verification is one command
   (night-lts-p0, the audit's R-9 residual).** The reproducible chain
   already lived in CI (two independent runners, byte identity on every

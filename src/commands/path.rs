@@ -90,6 +90,11 @@ pub fn format_path_report(command: &str, matches: &[PathMatch]) -> String {
 /// truncates at three hops - the JSON wire carries what the kernel
 /// answered), and a package no backend named is JSON null - the
 /// text's "unknown" word is a display verdict, not a fact.
+///
+/// The envelope is versioned (night-lts-p1, the audit's R-4
+/// harmonization): `ledger_version` is the first field of every
+/// `--print-json` line, here `1` - this shape's own wire-contract
+/// version, bumped only on a breaking shape change.
 pub(crate) fn path_json(
     command: &str,
     matches: &[PathMatch],
@@ -122,7 +127,7 @@ pub(crate) fn path_json(
     }
 
     let mut out = String::with_capacity(256);
-    out.push_str("{\"command\":");
+    out.push_str("{\"ledger_version\":1,\"command\":");
     write_string(&mut out, command);
     out.push_str(",\"found\":");
     out.push_str(if matches.is_empty() { "false" } else { "true" });

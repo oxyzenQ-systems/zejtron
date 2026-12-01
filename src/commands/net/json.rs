@@ -20,7 +20,11 @@ use crate::evidence::json::{write_array, write_opt_string, write_opt_u64, write_
 /// pins, same as the ledger's own writer.
 pub(super) fn report_json(report: &NetReport) -> String {
     let mut out = String::with_capacity(1024);
-    out.push_str("{\"interfaces\":");
+    // The envelope's version stamp (night-lts-p1, the audit's R-4
+    // harmonization): `ledger_version` is the first field of every
+    // `--print-json` line; this shape's own wire-contract version
+    // starts at `1`, bumped only on a breaking shape change.
+    out.push_str("{\"ledger_version\":1,\"interfaces\":");
     write_array(&mut out, report.interfaces.len(), |out, index| {
         interface_json(out, &report.interfaces[index]);
     });

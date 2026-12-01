@@ -323,11 +323,20 @@ always.
 
 ### The per-surface JSON lanes (night-badass-9/10)
 
-`path`, `recent`, `port`, `proc`, and `net` are not ledger reports,
-so their JSON carries no `ledger_version` - each speaks its own
-typed schema, the same selection the text renders, serialized by
-the same shared writers (the escaped string, the array grammar, the
-typed-absence nulls):
+`path`, `recent`, `port`, `proc`, and `net` are not ledger reports -
+each speaks its own typed schema, the same selection the text
+renders, serialized by the same shared writers (the escaped string,
+the array grammar, the typed-absence nulls). Since night-lts-p1 (the
+audit's R-4 harmonization) every one of them is versioned: the
+`ledger_version` field is the FIRST field of every `--print-json`
+line in the tool, one name an automation author can jq everywhere.
+The per-surface envelopes version their own wire contracts - the
+stamp is `1` at the harmonization and bumps only on a breaking
+shape change - while the ledger reports keep riding the ledger
+spec's own versions (`why`/`holds`/`touch` carry the Evidence Ledger
+spec's `4`; the doctor's readiness envelope carries its own `2`). A
+`ledger_version` is a family-scoped counter: compare it only within
+the same envelope family, never across them.
 
 - `path` - `{"command": "...", "found": <bool>, "active":
   <match | null>, "duplicates": [<match>]}`, where a match is

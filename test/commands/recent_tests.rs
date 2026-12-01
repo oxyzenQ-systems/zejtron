@@ -216,8 +216,9 @@ fn json_files_carry_the_typed_rows() {
     let users = std::collections::HashMap::from([(1000u32, "rezky".to_owned())]);
     let out = super::files_json(&base, &files, &users);
     // The relative path the text renders, the unix-second timestamps,
-    // and the resolved owner - all typed, one line.
-    assert!(out.starts_with("{\"path\":\"/tmp/recent-json\""));
+    // and the resolved owner - all typed, one line; the versioned
+    // envelope's stamp is the first field (night-lts-p1, the R-4).
+    assert!(out.starts_with("{\"ledger_version\":1,\"path\":\"/tmp/recent-json\""));
     assert!(out.contains("\"path\":\"src/main.rs\""));
     assert!(out.contains("\"mtime_unix_secs\":1761270000"));
     assert!(out.contains("\"changed_unix_secs\":1761270000"));
@@ -235,7 +236,10 @@ fn json_files_empty_selection_is_an_empty_array() {
     let out = super::files_json(&base, &[], &users);
     // The honest empty: the selection ran and found nothing - the
     // same verdict the text's "no modified files found" renders.
-    assert_eq!(out, "{\"path\":\".\",\"files\":[]}");
+    assert_eq!(
+        out,
+        "{\"ledger_version\":1,\"path\":\".\",\"files\":[]}"
+    );
 }
 
 #[test]

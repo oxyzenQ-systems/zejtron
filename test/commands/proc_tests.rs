@@ -342,8 +342,10 @@ fn json_processes_carry_the_typed_rows() {
     report.processes[0].cmdline = Some("bash -l".to_owned());
     let out = super::processes_json(&subject(), &report.processes, 2);
     // The subject's own label, the typed rows in pid order, the fresh
-    // cmdline, and the unreadable count the text note renders.
-    assert!(out.starts_with("{\"subject\":\"rezky uid=1000\""));
+    // cmdline, and the unreadable count the text note renders; the
+    // versioned envelope's stamp is the first field (night-lts-p1,
+    // the audit's R-4).
+    assert!(out.starts_with("{\"ledger_version\":1,\"subject\":\"rezky uid=1000\""));
     assert!(out.contains("\"pid\":20,\"ppid\":1,\"comm\":\"bash\""));
     assert!(out.contains("\"cmdline\":\"bash -l\""));
     assert!(out.contains("\"cmdline\":null"));
@@ -360,7 +362,7 @@ fn json_processes_empty_scan_is_an_empty_array() {
     // The honest empty: the scan ran and saw nothing for this uid.
     assert_eq!(
         out,
-        "{\"subject\":\"rezky uid=1000\",\"processes\":[],\"unreadable_statuses\":0}"
+        "{\"ledger_version\":1,\"subject\":\"rezky uid=1000\",\"processes\":[],\"unreadable_statuses\":0}"
     );
 }
 
@@ -369,7 +371,7 @@ fn json_whole_table_subject_carries_the_all_users_label() {
     // night-open-target-1: the target-less invocation's JSON subject
     // names the whole-table scan the header line renders.
     let out = super::processes_json(&Subject::All, &[], 0);
-    assert!(out.starts_with("{\"subject\":\"all users\""));
+    assert!(out.starts_with("{\"ledger_version\":1,\"subject\":\"all users\""));
 }
 
 #[test]

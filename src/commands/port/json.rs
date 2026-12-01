@@ -151,7 +151,11 @@ pub(super) fn port_report_json_with_exits(
     let sleep =
         crate::info::clock::material_sleep_ns(pre_gap, crate::info::clock::boottime_gap_ns());
     let mut out = String::with_capacity(512);
-    out.push_str("{\"subject\":");
+    // The envelope's version stamp (night-lts-p1, the audit's R-4
+    // harmonization): `ledger_version` is the first field of every
+    // `--print-json` line; this shape's own wire-contract version
+    // starts at `1`, bumped only on a breaking shape change.
+    out.push_str("{\"ledger_version\":1,\"subject\":");
     match options.port {
         Some(port) => {
             let _ = write!(out, "\":{port}\"");
