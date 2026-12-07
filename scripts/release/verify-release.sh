@@ -124,7 +124,7 @@ fail() {
 # ── 1. the pinned key, read from the tag's own tree ────────────────
 BASE_RAW="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${TAG}"
 fetch "${BASE_RAW}/assets/gpg/pinned-maintainer-fpr.txt" "pinned-fpr.txt"
-fetch "${BASE_RAW}/assets/gpg/maintainer-47A50AEF4B65AAC2.asc" "pinned-key.asc"
+fetch "${BASE_RAW}/assets/gpg/maintainer-9877FF11433117A3.asc" "pinned-key.asc"
 [[ -s "pinned-fpr.txt" && -s "pinned-key.asc" ]] ||
 	die "the tag's pinned key assets are empty - refusing to verify against nothing"
 PINNED_FPR=$(tr -d '[:space:]' <"pinned-fpr.txt")

@@ -12,7 +12,7 @@ logo and the demo captures - so a duplicated,
 edited, or re-encoded copy can never pass as the original asset in
 the LTS lifetime of the project, and the same run pins the
 maintainer key itself: a swapped or re-keyed
-`maintainer-47A50AEF4B65AAC2.asc` fails by name before it can vouch
+`maintainer-9877FF11433117A3.asc` fails by name before it can vouch
 for anything. The contract is the same one
 `ebpf-prebuilt/manifest.toml` applies to the staged eBPF object: the
 bytes are the pin.
@@ -21,6 +21,14 @@ The image digests were computed with the pinned `b3sum` 1.8.7 (the
 Gate-keepers CI lane installs the same); the two `assets/gpg/`
 trust anchors joined the signed set on 2026-11-23 as the
 night-netrunner-Z1 follow-up, same tool, same tracked-bytes rule.
+Both anchor lines were REWRITTEN on 2026-12-07
+(night-cyber-blade-1, the LTS key rotation): the maintainer moved
+to the new certify-only primary
+`42A3798A67CAA831A6B3A9269877FF11433117A3` whose release signing
+rides the SIGN-CI subkey `FE651912005874A7`; the retired
+`maintainer-47A50AEF4B65AAC2.asc` left the registry and the
+sidecar in the same change - the rotation is a decision, named
+where the bytes are pinned.
 The three donation QR codes that joined the original signed set were
 withdrawn on 2026-12-01 (the owner retired every public crypto
 receive address); their digest lines left the registry and the
@@ -33,7 +41,7 @@ kept in `b3sum -c` format so the check below is the whole protocol.
 
 | Asset | Role | Size (bytes) |
 |---|---|---|
-| `assets/gpg/maintainer-47A50AEF4B65AAC2.asc` | the pinned maintainer public key - the D5 verifier's import | 4,918 |
+| `assets/gpg/maintainer-9877FF11433117A3.asc` | the pinned maintainer public key - the D5 verifier's import | 2,264 |
 | `assets/gpg/pinned-maintainer-fpr.txt` | the pinned primary fingerprint - build and runtime read the same bytes | 40 |
 | `assets/zejtron-demo-doctor.png` | the doctor surface demo capture | 549,752 |
 | `assets/zejtron-demo-why.png` | the why surface demo capture | 471,442 |
@@ -43,8 +51,8 @@ The canonical digests, in `b3sum -c` checksum format (paths relative to
 the repository root, byte-for-byte the sidecar):
 
 ```text
-639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77  assets/gpg/maintainer-47A50AEF4B65AAC2.asc
-dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b  assets/gpg/pinned-maintainer-fpr.txt
+f299880f9ddfdc01c72593ded89051b81b0f3c0e3328ff340dc0451a7e61893c  assets/gpg/maintainer-9877FF11433117A3.asc
+82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f  assets/gpg/pinned-maintainer-fpr.txt
 08bc6533734aa4a0f34e995016849f79af5f9bdf11ee43053f645bdecb1edd63  assets/zejtron-demo-doctor.png
 d01fdbd049cf1b49a47d91c3ad793e25e618f5fe4ead01bb408c68e994aee16b  assets/zejtron-demo-why.png
 aeba8ddcc80c053c6e6ea9fa589896ac3a7fa6a647013dd054a6fa376b766230  assets/zejtron-original-logo-2026.png

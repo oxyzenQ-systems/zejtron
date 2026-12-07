@@ -112,7 +112,7 @@ jobs:
             docs/DEPENDENCY_AUDIT.md docs/LICENSING_FAQ.md \
             src/main.rs src/info/clock.rs src/info/mod.rs \
             ebpf-prebuilt/zejtron-ebpf.o ebpf-prebuilt/manifest.toml \
-            assets/gpg/maintainer-47A50AEF4B65AAC2.asc \
+            assets/gpg/maintainer-9877FF11433117A3.asc \
             assets/gpg/pinned-maintainer-fpr.txt; do
             if ! grep -qx "${required}" <<<"${LIST}"; then
               echo "::error::ship-set missing required entry: ${required}"

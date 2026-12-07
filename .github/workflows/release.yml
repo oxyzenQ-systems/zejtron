@@ -15,10 +15,13 @@
 #   the same tokens live in .cargo/config.toml's arch-baseline
 #   aliases so a local alias build reproduces the release tier.
 # - Every tarball ships with SHA-512 + BLAKE3 + SHAKE256
-#   (quantum-resistant) checksums, and - when the GPG secrets are
-#   configured - a detached ASCII-armored signature, imported, signed,
-#   and verified inside the build job (the least-privilege placement:
-#   the private key never enters the publishing job's environment).
+#   (quantum-resistant) checksums, and - when the GPG_SUBKEY_SEC
+#   secret is configured - a detached ASCII-armored signature made
+#   by the pinned SIGN-CI subkey in an ISOLATED signing job (the
+#   trust boundary split: the build jobs never see a signing secret,
+#   the signing job never holds a publish token, and the signature
+#   is verified against the repo's own tracked public certificate
+#   before the release job publishes anything).
 # - The release page is GitHub's DEFAULT release notes
 #   (night-simple-1, the owner's low-maintenance call):
 #   generate_release_notes renders the "What's Changed" list straight
@@ -423,138 +426,322 @@ jobs:
           ls -lh
 
       # =========================================================================
-      # Detached ASCII-armored GPG signatures for every release tarball.
-      #
-      # Placement: signing runs HERE, in the build job, which holds no
-      # `contents: write` token (top-level default is read). The private
-      # key therefore never enters the environment of the job that
-      # publishes the GitHub release - least privilege for the most
-      # sensitive secret in the pipeline.
-      #
-      # Contract: when the GPG_PRIVATE_KEY secret is not configured,
-      # both steps no-op and the release ships checksums-only - no
-      # release is ever blocked on signing configuration.
-      #
-      # Passphrase confinement: the passphrase NEVER enters
-      # GITHUB_ENV. The import step keeps it in step-scoped env +
-      # stdin (--passphrase-fd 0, never a command line), the sign
-      # step re-reads it from secrets directly in its own step env,
-      # and the only value that crosses steps is GPG_KEY_ID - a
-      # public key id, not a secret.
+      # night-cyber-blade-1: the detached GPG signing that lived here
+      # moved to the ISOLATED `sign` job below (BUILD -> ARTIFACT ->
+      # VALIDATE -> ISOLATED SIGNING -> VERIFY -> PUBLISH). The build
+      # job holds no signing secret of any kind: the matrix compiles,
+      # packages, and uploads, and the signature work happens on a
+      # separate ephemeral runner with its own trust boundary.
       # =========================================================================
-      - name: Import GPG signing key
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -z "${GPG_PRIVATE_KEY}" ]; then
-            echo "GPG_PRIVATE_KEY secret not configured - skipping GPG signing"
-            exit 0
-          fi
-          # Import the armored private key. --batch + --yes prevents
-          # interactive prompts. --pinentry-mode loopback allows
-          # passwordless import for keys without passphrase protection.
-          # With a passphrase, it arrives via --passphrase-fd 0 (stdin)
-          # so it never appears in a process listing or command line.
-          if [ -n "${GPG_PASSPHRASE}" ]; then
-            echo "${GPG_PASSPHRASE}" | gpg --import --batch --yes \
-              --pinentry-mode loopback \
-              --passphrase-fd 0 \
-              <(echo "${GPG_PRIVATE_KEY}")
-          else
-            echo "${GPG_PRIVATE_KEY}" | gpg --import --batch --yes \
-              --pinentry-mode loopback
-          fi
-          # Show what was imported (key IDs only, no secrets). Extract
-          # the signing-capable key id: ssb/sec rows whose capability
-          # field carries S, with the any-secret fallback for gpg
-          # versions that populate the field differently.
-          gpg --list-secret-keys --with-colons || true
-          KEY_ID="$(gpg --list-secret-keys --with-colons \
-            | awk -F: '/^(ssb|sec):/ && $12 ~ /S/ {print $5; exit}')"
-          if [ -z "${KEY_ID}" ]; then
-            KEY_ID="$(gpg --list-secret-keys --with-colons \
-              | awk -F: '/^(ssb|sec):/ {print $5; exit}')"
-          fi
-          if [ -z "${KEY_ID}" ]; then
-            echo "::error::Failed to import GPG secret key (no signing-capable key found)"
-            echo "::error::gpg --list-secret-keys output:"
-            gpg --list-secret-keys 2>&1 || true
-            exit 1
-          fi
-          echo "GPG_KEY_ID=${KEY_ID}" >> "$GITHUB_ENV"
-          echo "Imported GPG signing key: ${KEY_ID}"
-
-      - name: Sign artifacts (detached GPG signatures)
-        if: env.GPG_KEY_ID != ''
-        env:
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd dist
-          # Sign every .tar.gz with a detached ASCII-armored signature.
-          # Idempotent: skip files that already have an .asc sibling so
-          # workflow re-runs never re-sign (stable artifact bytes).
-          # Passphrase (if any) flows via --passphrase-fd 0 from stdin -
-          # never via the command line.
-          find . -type f -name '*.tar.gz' -print0 \
-            | while IFS= read -r -d '' artifact; do
-                if [ -f "${artifact}.asc" ]; then
-                  echo "  (existing sig) ${artifact}.asc"
-                  continue
-                fi
-                echo "  signing ${artifact}"
-                if [ -n "${GPG_PASSPHRASE}" ]; then
-                  echo "${GPG_PASSPHRASE}" | gpg --batch --yes --detach-sign --armor \
-                      --local-user "${GPG_KEY_ID}" \
-                      --pinentry-mode loopback \
-                      --passphrase-fd 0 \
-                      --output "${artifact}.asc" "${artifact}"
-                else
-                  gpg --batch --yes --detach-sign --armor \
-                      --local-user "${GPG_KEY_ID}" \
-                      --pinentry-mode loopback \
-                      --output "${artifact}.asc" "${artifact}"
-                fi
-              done
-          # Tripwire: every tarball must have an .asc sibling, and every
-          # signature must verify against the imported key BEFORE
-          # upload. A release never ships a broken or missing signature
-          # once signing is configured.
-          TARBALLS=$(find . -type f -name '*.tar.gz' | wc -l)
-          SIGS=$(find . -type f -name '*.tar.gz.asc' | wc -l)
-          if [ "${TARBALLS}" -ne "${SIGS}" ]; then
-            echo "::error::Signature coverage broken: ${TARBALLS} tarballs, ${SIGS} signatures"
-            exit 1
-          fi
-          find . -type f -name '*.tar.gz' -print0 \
-            | while IFS= read -r -d '' artifact; do
-                echo "  verifying ${artifact}.asc"
-                gpg --batch --verify "${artifact}.asc" "${artifact}" 2>&1 \
-                  | grep -q "Good signature" \
-                  || { echo "::error::gpg --verify failed for ${artifact}"; exit 1; }
-              done
-          echo "--- Signed artifacts ---"
-          find . -name '*.asc' -print | sort
-          echo "--- All signatures verified ---"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, SHA pin
         with:
-          # One artifact per platform; the release job merges the two
-          # by pattern (merge-multiple) so GPG signing stays in the
-          # build-class jobs while the matrix scales.
+          # One artifact per platform; the sign job merges the two
+          # by pattern (merge-multiple) and stamps the signatures -
+          # the matrix scales without renaming anything downstream.
           name: release-artifacts-${{ matrix.platform }}
+          path: dist/*
+          retention-days: 1
+
+  # =========================================================================
+  # ISOLATED SIGNING (night-cyber-blade-1): the detached GPG signing
+  # lives in its own ephemeral job - BUILD -> ARTIFACT -> VALIDATE ->
+  # ISOLATED SIGNING -> VERIFY -> PUBLISH. The trust boundary the
+  # split draws:
+  #
+  # - The build jobs never see a signing secret: GPG_SUBKEY_SEC and
+  #   GPG_SUBKEY_PW are referenced ONLY by this job. A compromised
+  #   build job cannot sign anything; the most it can do is produce
+  #   artifacts, which this job validates before it signs.
+  # - This job never publishes: it holds the signing secrets and a
+  #   read-only token; the release job holds the write token and no
+  #   signing secret.
+  # - The pinned signer is the SIGN-CI subkey
+  #   04A4E2E83F008DB5EDD3E3C8FE651912005874A7 (long id
+  #   FE651912005874A7, Ed25519, expires 2029-12-05) of the
+  #   certify-only primary 42A3798A67CAA831A6B3A9269877FF11433117A3
+  #   (docs/BRANDING.md section 8, assets/gpg/pinned-maintainer-fpr.txt)
+  #   - selected BY FULL FINGERPRINT, never by automatic key scan.
+  # - The verification half imports the repo's own tracked public
+  #   certificate (assets/gpg/maintainer-9877FF11433117A3.asc) into a
+  #   SEPARATE clean keyring: the signature must verify against the
+  #   public anchor, and the VALIDSIG status line must name BOTH the
+  #   pinned subkey (gpg >= 2.3 reports the signing subkey's
+  #   fingerprint first - the pinned ubuntu-24.04 image carries
+  #   2.4.4) and the pinned primary (its trailing field).
+  # - Temporary GNUPGHOMEs under RUNNER_TEMP, 0700, removed by the
+  #   EXIT trap - nothing signing-related survives the job (the
+  #   GitHub-hosted runner is ephemeral to begin with; the trap is
+  #   the belt to its suspenders).
+  # - The passphrase rides stdin (--passphrase-fd 0) and step-scoped
+  #   env only - never a command line, never GITHUB_ENV.
+  #
+  # Contract (the estate's documented choice): when the GPG_SUBKEY_SEC
+  # secret is not configured, the job no-ops and the release ships
+  # checksums-only - no release is ever blocked on signing
+  # configuration. Once configured, signing is all-or-nothing: every
+  # tarball gets an .asc sibling, and a missing or unverifiable
+  # signature fails here, before the publish lane can ship it.
+  #
+  # Residual risk (named, not hidden): a fully compromised BUILD job
+  # controls both the tarballs and the checksum files, so checksum
+  # re-verification cannot catch it - this job would faithfully sign
+  # attacker bytes. The mitigations that stay outside this lane: the
+  # build jobs run the full check-all gate on the same tree, the
+  # artifact download is bound to this workflow run, and the D5 lane
+  # verifies the tag's commit signature against the pinned key at
+  # build time. Independent artifact review happens in the PR that
+  # the release tag is cut from.
+  # =========================================================================
+  sign:
+    name: Isolated signing (SIGN-CI subkey)
+    runs-on: ubuntu-24.04
+    needs: [validate, build]
+    # A wedge-detector cap (docs/RULES.md): signing is seconds of work
+    # on already-built artifacts; the cap catches a wedged runner, not
+    # real signing latency.
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    # The protected release environment seat: attach GPG_SUBKEY_SEC /
+    # GPG_SUBKEY_PW as `release` environment secrets (repo-level
+    # secrets reach this job unchanged - both shapes work). Protecting
+    # the environment later needs no workflow change.
+    environment: release
+    env:
+      TAG: ${{ needs.validate.outputs.tag }}
+    steps:
+      - name: Checkout (the tracked public certificate)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
+        with:
+          sparse-checkout: |
+            .github/actions/harden-dns
+            assets/gpg
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, SHA pin
+        with:
+          pattern: release-artifacts-*
+          merge-multiple: true
+          path: dist
+
+      # Validate the trust boundary BEFORE any signing secret is read:
+      # the repository (this lane signs for oxyzenQ-systems/zejtron
+      # only), the workflow lane (a tag push, or the tag-ref dispatch
+      # recovery lane), the strict tag shape (the validate job's own
+      # regex), the artifact inventory, and the checksum provenance.
+      # actions/download-artifact only sees THIS workflow run's
+      # artifacts, which is the primary binding; the SHA-512 and
+      # SHAKE256 lanes re-verify on the spot (the b3sum lane rides
+      # the build lane's pinned producer and the consumer procedure
+      # in docs/VERIFY_RELEASE.md).
+      - name: Validate the signing boundary
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REPOSITORY}" != "oxyzenQ-systems/zejtron" ]; then
+            echo "::error::refusing to sign outside oxyzenQ-systems/zejtron (got ${GITHUB_REPOSITORY})"
+            exit 1
+          fi
+          case "${GITHUB_EVENT_NAME}" in
+            push) ;;
+            workflow_dispatch)
+              if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+                echo "::error::the dispatch signing lane only runs on a tag ref"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::unexpected event ${GITHUB_EVENT_NAME} on the signing lane"
+              exit 1
+              ;;
+          esac
+          if ! printf '%s' "${GITHUB_REF_NAME}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+            echo "::error::ref ${GITHUB_REF_NAME} is not a strict release tag"
+            exit 1
+          fi
+          cd dist
+          TARBALLS=$(find . -maxdepth 1 -type f -name '*.tar.gz' | wc -l)
+          if [ "${TARBALLS}" -ne 2 ]; then
+            echo "::error::expected the 2 matrix tarballs, found ${TARBALLS}"
+            find . -maxdepth 1 -type f -print || true
+            exit 1
+          fi
+          for f in ./*.tar.gz; do
+            for suffix in sha512sum b3sum shake256; do
+              if [ ! -f "${f}.${suffix}" ]; then
+                echo "::error::missing checksum sibling ${f}.${suffix}"
+                exit 1
+              fi
+            done
+          done
+          # SHA-512 (coreutils) and SHAKE256 (python stdlib - the same
+          # producer the build lane used) re-verified here.
+          for s in ./*.tar.gz.sha512sum; do sha512sum -c "${s}"; done
+          python3 - "$PWD" <<'PY'
+          import hashlib, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          for line in sorted(root.glob("*.tar.gz.shake256")):
+              digest, _, name = line.read_text().partition("  ")
+              data = (root / name.strip()).read_bytes()
+              if hashlib.shake_256(data).hexdigest(64) != digest:
+                  raise SystemExit(f"SHAKE256 mismatch: {name.strip()}")
+              print(f"SHAKE256 OK: {name.strip()}")
+          PY
+          echo "boundary validated: ${GITHUB_REPOSITORY} @ ${GITHUB_REF_NAME} (${TARBALLS} tarballs, hashes verified)"
+
+      # The pinned SIGN-CI subkey: import into a throwaway keyring,
+      # sign every tarball, verify every signature against the
+      # tracked public certificate. All shapes probe-verified on
+      # gpg 2.4.7 (the VALIDSIG subkey-first field, the passphrase
+      # via fd 0, the subkey-only export's sec#/ssb listing).
+      - name: Sign artifacts (detached GPG signatures, SIGN-CI subkey)
+        env:
+          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${GPG_SUBKEY_SEC}" ]; then
+            echo "GPG_SUBKEY_SEC secret not configured - skipping GPG signing (the release ships checksums-only)"
+            exit 0
+          fi
+
+          # The pinned signer and its primary - both public values
+          # (docs/BRANDING.md section 8); the pin file is the same
+          # single source build/gpg.rs reads, cross-checked here so
+          # the lane and the D5 anchor can never drift.
+          SIGN_FPR="04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
+          SIGN_KEYID="FE651912005874A7"
+          PINNED_PRIMARY="$(tr -d '[:space:]' < "${GITHUB_WORKSPACE}/assets/gpg/pinned-maintainer-fpr.txt")"
+          CERT="${GITHUB_WORKSPACE}/assets/gpg/maintainer-9877FF11433117A3.asc"
+          if [ "${PINNED_PRIMARY}" != "42A3798A67CAA831A6B3A9269877FF11433117A3" ]; then
+            echo "::error::the tracked pin ${PINNED_PRIMARY} is not the 2026 LTS primary"
+            exit 1
+          fi
+
+          # Two throwaway keyrings under RUNNER_TEMP, removed by the
+          # EXIT trap - no signing material survives the job.
+          SIGN_HOME="$(mktemp -d "${RUNNER_TEMP}/sign-home-XXXXXX")"
+          VERIFY_HOME="$(mktemp -d "${RUNNER_TEMP}/verify-home-XXXXXX")"
+          STATUS_FILE="$(mktemp "${RUNNER_TEMP}/gpg-status-XXXXXX")"
+          cleanup() { rm -rf "${SIGN_HOME}" "${VERIFY_HOME}" "${STATUS_FILE}"; }
+          trap cleanup EXIT
+          chmod 700 "${SIGN_HOME}" "${VERIFY_HOME}"
+
+          # Import the armored SIGN-CI subkey export (GPG_SUBKEY_SEC
+          # carries the release-signing subkey only - the primary's
+          # secret never leaves the owner's vault). --batch + --yes
+          # prevents interactive prompts; the passphrase arrives via
+          # stdin (--passphrase-fd 0), never a command line.
+          echo "${GPG_SUBKEY_PW}" | gpg --homedir "${SIGN_HOME}" --import --batch --yes \
+            --pinentry-mode loopback --passphrase-fd 0 \
+            <(echo "${GPG_SUBKEY_SEC}")
+
+          # No key-selection scan (the blind-signer class fails here
+          # by name): the imported material must carry the pinned
+          # SIGN-CI subkey by full fingerprint, AND the subkey must
+          # bind to the pinned primary. Fingerprints only in the log;
+          # secret bytes never print.
+          FPRS="$(gpg --homedir "${SIGN_HOME}" --list-secret-keys --with-colons \
+            | awk -F: '/^fpr:/ {print $10}')"
+          if ! grep -qx "${SIGN_FPR}" <<<"${FPRS}"; then
+            echo "::error::the imported material does not carry the pinned SIGN-CI subkey ${SIGN_FPR}"
+            echo "::error::secret key fingerprints found:"
+            while IFS= read -r fpr_line; do
+              echo "  ${fpr_line}"
+            done <<<"${FPRS}"
+            exit 1
+          fi
+          if ! grep -qx "${PINNED_PRIMARY}" <<<"${FPRS}"; then
+            echo "::error::the SIGN-CI subkey does not bind to the pinned primary ${PINNED_PRIMARY}"
+            exit 1
+          fi
+          echo "imported the pinned SIGN-CI signing subkey: ${SIGN_FPR} (long id ${SIGN_KEYID})"
+
+          cd dist
+          # Sign every .tar.gz that lacks an .asc sibling (idempotent
+          # re-runs keep stable artifact bytes). The signer is the
+          # pinned subkey - --local-user on the full fingerprint,
+          # never an automatic key choice.
+          while IFS= read -r -d '' artifact; do
+            if [ -f "${artifact}.asc" ]; then
+              echo "  (existing sig) ${artifact}.asc"
+              continue
+            fi
+            echo "  signing ${artifact}"
+            echo "${GPG_SUBKEY_PW}" | gpg --homedir "${SIGN_HOME}" --batch --yes --detach-sign --armor \
+              --local-user "${SIGN_FPR}" \
+              --pinentry-mode loopback --passphrase-fd 0 \
+              --output "${artifact}.asc" "${artifact}"
+          done < <(find . -type f -name '*.tar.gz' -print0)
+
+          # Tripwire: every tarball has an .asc sibling - signing is
+          # all-or-nothing.
+          TARBALLS=$(find . -type f -name '*.tar.gz' | wc -l)
+          SIGS=$(find . -type f -name '*.tar.gz.asc' | wc -l)
+          if [ "${TARBALLS}" -ne "${SIGS}" ]; then
+            echo "::error::signature coverage broken: ${TARBALLS} tarballs, ${SIGS} signatures"
+            exit 1
+          fi
+
+          # The verification half: a CLEAN keyring holding only the
+          # repo's tracked public certificate. The signature must
+          # verify against the public anchor, and the VALIDSIG status
+          # line must name the pinned SIGN-CI subkey AND the pinned
+          # primary (gpg >= 2.3 reports the signing subkey's
+          # fingerprint first and the primary last - the pinned
+          # ubuntu-24.04 runner image carries gpg 2.4.4).
+          gpg --homedir "${VERIFY_HOME}" --batch --quiet --import "${CERT}"
+          CERT_PRIMARY="$(gpg --homedir "${VERIFY_HOME}" --list-keys --with-colons \
+            | awk -F: '/^fpr:/ {print $10; exit}')"
+          if [ "${CERT_PRIMARY}" != "${PINNED_PRIMARY}" ]; then
+            echo "::error::the tracked cert's primary ${CERT_PRIMARY} is not the pinned primary"
+            exit 1
+          fi
+          while IFS= read -r -d '' artifact; do
+            echo "  verifying ${artifact}.asc"
+            if ! gpg --homedir "${VERIFY_HOME}" --batch \
+                --status-file "${STATUS_FILE}" \
+                --verify "${artifact}.asc" "${artifact}" >/dev/null 2>&1; then
+              echo "::error::gpg --verify failed for ${artifact}"
+              cat "${STATUS_FILE}"
+              exit 1
+            fi
+            if ! grep -q "^\[GNUPG:\] VALIDSIG ${SIGN_FPR}" "${STATUS_FILE}"; then
+              echo "::error::${artifact}.asc was not made by the pinned SIGN-CI subkey ${SIGN_FPR}"
+              cat "${STATUS_FILE}"
+              exit 1
+            fi
+            if ! grep -q "^\[GNUPG:\] VALIDSIG .* ${PINNED_PRIMARY}\$" "${STATUS_FILE}"; then
+              echo "::error::${artifact}.asc signer does not bind to the pinned primary ${PINNED_PRIMARY}"
+              cat "${STATUS_FILE}"
+              exit 1
+            fi
+          done < <(find . -type f -name '*.tar.gz' -print0)
+          echo "--- Signed artifacts ---"
+          find . -name '*.asc' -print | sort
+          echo "--- All signatures verified against the tracked public certificate ---"
+
+      - name: Upload the signed set
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, SHA pin
+        with:
+          # The single artifact the release job consumes: the merged
+          # matrix set plus the .asc siblings when signing ran. The
+          # release job's inventory tripwire asserts the exact shape
+          # (2 tarballs + 6 checksums + 0-or-2 signatures).
+          name: release-signed
           path: dist/*
           retention-days: 1
 
   release:
     name: Create GitHub Release
     runs-on: ubuntu-24.04
-    needs: [validate, build]
+    needs: [validate, build, sign]
     timeout-minutes: 10
     permissions:
       contents: write
@@ -585,14 +772,17 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, SHA pin
         with:
-          pattern: release-artifacts-*
-          merge-multiple: true
+          # The sign job's merged set: the two matrix tarballs, their
+          # checksum files, and the .asc siblings when signing ran.
+          # The signing secrets never reach this job - the publish
+          # lane consumes the signed bytes only.
+          name: release-signed
           path: dist
 
       # TRIPWIRE: assert the dist/ inventory BEFORE the publish step.
       # The build matrix is two legs (v3/v4, fully static musl -
       # night-badass-1 retired the gnu pair); each Package
-      # step emits one tarball plus three checksum files, and the build
+      # step emits one tarball plus three checksum files, and the sign
       # job's signature-coverage tripwire makes GPG signing
       # all-or-nothing - so the legal shapes here are exactly: 2
       # tarballs + 6 checksums + (0 or 2) signatures. Anything else is

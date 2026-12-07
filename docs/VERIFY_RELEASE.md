@@ -53,7 +53,7 @@ to plaintext only at runtime. Six depths, each checkable on its own:
 | D2 anchor integrity | The BLAKE3 anchor over the framed masked payload recomputes, and both FNV-64 fingerprints agree with the compile-time digests | `zejtron sig` (the D2 row) |
 | D3 binary self-hash | The BLAKE3 of the exact bytes the process runs from | `zejtron sig` (compare against `b3sum <binary>` or the pinned release hash) |
 | D4 camera object (night-frontier-Z5) | The embedded eBPF probe object recomputes the digest the build stamped over the same bytes as it staged them - a camera patched after the build refuses, from the binary alone | `zejtron sig` (the D4 row) |
-| D5 commit signature (night-netrunner-Z1) | The commit the binary claims carries a GPG signature by the pinned maintainer key `47A50AEF4B65AAC2` (full fingerprint in `assets/gpg/pinned-maintainer-fpr.txt`), verified at build time against the repo's own pinned public key in an isolated keyring - the row that binds the provenance claim to the release channel: with the maintainer key verified out-of-band and releases cut from signed tags, the chain key -> tag -> commit -> binary closes with no channel left to MITM silently. Fail-closed: every state except a verified match refuses the row - and the verdict class splits the shapes (night-hit-2): an unsigned dev HEAD reads UNSIGNED (a missing provenance link, not a modification), while a foreign key, a broken signature, or any integrity break stays TAMPERED | `zejtron sig` (the D5 row) |
+| D5 commit signature (night-netrunner-Z1) | The commit the binary claims carries a GPG signature by the pinned maintainer key `9877FF11433117A3` (full fingerprint in `assets/gpg/pinned-maintainer-fpr.txt`), verified at build time against the repo's own pinned public key in an isolated keyring - the row that binds the provenance claim to the release channel: with the maintainer key verified out-of-band and releases cut from signed tags, the chain key -> tag -> commit -> binary closes with no channel left to MITM silently. Fail-closed: every state except a verified match refuses the row - and the verdict class splits the shapes (night-hit-2): an unsigned dev HEAD reads UNSIGNED (a missing provenance link, not a modification), while a foreign key, a broken signature, or any integrity break stays TAMPERED | `zejtron sig` (the D5 row) |
 
 The at-rest contract (the anti-grep law): `grep -a rezky_nightky
 <binary>` and `strings <binary> | grep rezky` find NOTHING on an
@@ -261,11 +261,11 @@ machine.
 # One-time: fetch the release key (the fingerprint is pinned in
 # docs/BRANDING.md, section 8 - the in-repo anchor - and on the
 # release page).
-gpg --keyserver keyserver.ubuntu.com --recv-keys 3EE4A49C78630A16E176DB2B3C9EB25BF0407781
+gpg --keyserver keyserver.ubuntu.com --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 
 # Verify the imported primary's fingerprint equals the pin BEFORE
 # trusting any signature from it.
-gpg --fingerprint 3EE4A49C78630A16E176DB2B3C9EB25BF0407781
+gpg --fingerprint 42A3798A67CAA831A6B3A9269877FF11433117A3
 
 # Verify the detached signature (the .asc rides the same asset list).
 gpg --verify zejtron-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc \

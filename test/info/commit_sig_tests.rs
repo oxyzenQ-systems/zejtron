@@ -26,7 +26,7 @@ fn the_pinned_fingerprint_is_the_documented_shape() {
         "hex only: {PINNED}"
     );
     assert!(
-        PINNED.ends_with("47A50AEF4B65AAC2"),
+        PINNED.ends_with("9877FF11433117A3"),
         "the long id docs/VERIFY_RELEASE.md publishes: {PINNED}"
     );
 }
@@ -36,7 +36,7 @@ fn verified_by_the_pinned_key_passes_naming_the_key() {
     let (status, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
     assert_eq!(status, DepthStatus::Pass, "{detail}");
     assert!(
-        detail.contains("089badd") && detail.contains("47A50AEF4B65AAC2"),
+        detail.contains("089badd") && detail.contains("9877FF11433117A3"),
         "names the commit and the key: {detail}"
     );
 }
@@ -71,7 +71,7 @@ fn wrong_key_refuses_naming_both_keys() {
         detail.contains("89abcdef01234567"),
         "the foreign key: {detail}"
     );
-    assert!(detail.contains("47A50AEF4B65AAC2"), "the pin: {detail}");
+    assert!(detail.contains("9877FF11433117A3"), "the pin: {detail}");
 }
 
 #[test]
@@ -104,7 +104,7 @@ fn commit_signature_state_names_the_stamp_state() {
     assert_eq!(commit_signature_state("unsigned"), "unsigned");
     assert_eq!(commit_signature_state("unsigned:6e0e3dd"), "unsigned");
     assert_eq!(
-        commit_signature_state("verified:F5324E0967F104D58CE025F347A50AEF4B65AAC2"),
+        commit_signature_state("verified:42A3798A67CAA831A6B3A9269877FF11433117A3"),
         "verified"
     );
     assert_eq!(commit_signature_state("wrong-key:ab12cd3"), "wrong-key");

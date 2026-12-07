@@ -184,8 +184,12 @@ its fingerprint is pinned here — an in-repo anchor that travels with
 every clone and every registry tarball, independent of the release
 page and of any keyserver's answer.
 
-- **Primary key fingerprint** (the keyserver lookup key):
-  `3EE4A49C78630A16E176DB2B3C9EB25BF0407781`
+- **Primary key fingerprint** (the keyserver lookup key, certify-only
+  ed25519, the 2026 LTS rotation):
+  `42A3798A67CAA831A6B3A9269877FF11433117A3`
+  (long id `9877FF11433117A3`). The release archives are signed by
+  its SIGN-CI subkey `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`
+  (long id `FE651912005874A7`, Ed25519, expires 2029-12-05).
 - Owner identity: rezky_nightky (oxyzenQ); the same public key is
   served by the GitHub account's GPG endpoint
   (`https://api.github.com/users/oxyzenQ/gpg_keys`) — a second
@@ -197,8 +201,8 @@ page and of any keyserver's answer.
   the one above before trusting any signature from it.
 
 ```bash
-gpg --keyserver keyserver.ubuntu.com --recv-keys 3EE4A49C78630A16E176DB2B3C9EB25BF0407781
-gpg --fingerprint 3EE4A49C78630A16E176DB2B3C9EB25BF0407781   # compare against the line above
+gpg --keyserver keyserver.ubuntu.com --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
+gpg --fingerprint 42A3798A67CAA831A6B3A9269877FF11433117A3   # compare against the line above
 ```
 
 The full verification procedure (checksums, signatures, expected
