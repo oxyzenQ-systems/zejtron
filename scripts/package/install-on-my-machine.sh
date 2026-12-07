@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zejtron is a Linux introspection tool.
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 #

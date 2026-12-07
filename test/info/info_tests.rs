@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! info unit pins. Lives under the single test/ tree
 //! (night-improve-18, the discipline contract: every test
@@ -18,7 +18,10 @@ use super::*;
 /// greppable line.
 #[test]
 fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
-    assert_eq!(LICENSE_LINE, "License: AGPL-3.0-only OR Commercial");
+    assert_eq!(
+        LICENSE_LINE,
+        "License: AGPL-3.0-only OR LicenseRef-Commercial"
+    );
 }
 
 /// The Copyright line renders the holder from the masked provenance
@@ -63,7 +66,7 @@ fn version_report_carries_build_time_line() {
     for line in [
         "Build-time: ",
         "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
-        "License: AGPL-3.0-only OR Commercial",
+        "License: AGPL-3.0-only OR LicenseRef-Commercial",
         "Source: https://github.com/oxyzenQ-systems/zejtron",
     ] {
         let count = body.lines().filter(|l| l.contains(line)).count();

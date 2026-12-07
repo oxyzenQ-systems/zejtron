@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // zejtron eBPF probe, the actor-identity helper (night-frontier-Z8,
 // D5). A dedicated module under the 600-LOC no-mercy cap (the

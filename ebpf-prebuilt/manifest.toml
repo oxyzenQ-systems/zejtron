@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # zejtron prebuilt eBPF object manifest (night-improve-5, the zylaxion
 # night-improve-23 shape; schema 2 since night-weekly-maintenance-1 -
@@ -19,10 +19,10 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-08T10:30:12Z"
+generated = "2026-12-08T12:45:57Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "69f3498db3fe66ae9473cf09c103c3595c0a9447d5de087584c910edadcdccd9"
+ebpf_tree_blake3 = "3c456f30bc1265d8c4de1871af1b0a8c9bdcb3c5a386d74d7eb74c99bde08983"
 built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 [package]
 name = "zejtron"
@@ -9,8 +9,11 @@ description = "Read-only evidence ledger for the Linux host. Native kernel reade
 authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 # The commercial seat rides the ISO SPDX LicenseRef- form: bare
 # "Commercial" is not a valid SPDX term and this field is machine-
-# validated as an SPDX expression (cargo-deny, the registry). The file
-# headers keep the human-readable "OR Commercial" spelling.
+# validated as an SPDX expression (cargo-deny, the registry). The
+# file headers carry the same LicenseRef-Commercial spelling (the
+# tree-wide alignment retired the old human-readable header
+# variant, so every machine surface - manifest field, file headers,
+# the -V license line - names one valid SPDX expression).
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 repository = "https://github.com/oxyzenQ-systems/zejtron"
 readme = "README.md"

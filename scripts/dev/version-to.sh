@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zejtron is a Linux introspection tool.
 # The version walk (night-cafe-mclaren-1, the zelynic lineage ported
 # to zejtron's law): the census is DETECTED, never listed. Every

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // zejtron eBPF probe, the socket-state program (night-frontier-Z1
 // moved here from main.rs - a PURE move under the 600-LOC no-mercy

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 //! The /proc dialect corpus pins (night-frontier-Z2, E2): the
 //! snapshot parsers' regression lock over REAL captured bytes. The

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # The release lane (the sibling's mature shape, zejtron's two-leg
 # matrix). On a v* tag push:
@@ -353,8 +353,8 @@ jobs:
               # artifact still carrying the retired single-door line,
               # and the release lane's job is to verify the dual
               # license claim exactly as src/info/mod.rs renders it.
-              grep -aFq "License: AGPL-3.0-only OR Commercial" "${BIN}" \
-                || { echo "::error::Expected embedded dual-license literal (AGPL-3.0-only OR Commercial)"; exit 1; }
+              grep -aFq "License: AGPL-3.0-only OR LicenseRef-Commercial" "${BIN}" \
+                || { echo "::error::Expected embedded dual-license literal (LicenseRef-Commercial)"; exit 1; }
               grep -aFq "${VERSION}" "${BIN}" \
                 || { echo "::error::Binary does not embed tag version '${VERSION}' (Cargo.toml/tag drift)"; exit 1; }
               echo "embedded build metadata verified (execution skipped: AVX-512 baseline)"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zejtron is a Linux introspection tool; no other OS is supported.
 #
 # ZEJTRON SPDX HEADER CHECK
@@ -10,7 +10,7 @@
 # the wrong license identifier.
 #
 # Required (within the first 10 lines of the file):
-#   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+#   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #   plus a copyright line carrying the year range and the author - the
 #   owner's masterclass SPDX form (night-ux-orion-2, the ecosystem
 #   standardization):
@@ -20,7 +20,12 @@
 #   same change; the gate now accepts only the canonical form.
 # Rejected: any other SPDX-License-Identifier value (the project is
 # dual-licensed AGPL-3.0-only OR Commercial - the SPDX OR expression
-# is the machine-readable disclosure every corporate scanner reads).
+# is the machine-readable disclosure every corporate scanner reads,
+# and the LicenseRef-Commercial seat is the ISO SPDX form the
+# manifest's license field has carried since night-ux-orion-2; the
+# file headers were aligned to the same LicenseRef- spelling so the
+# whole tree carries one valid SPDX expression, not a human-readable
+# variant beside the machine-validated one).
 #
 # dinner-28: every *.sh ADDITIONALLY requires the OS line within the
 # first 10 lines — '# OS: Linux only' — the owner's rule, enforced as
@@ -59,7 +64,7 @@ WRONG=0
 CHECKED=0
 
 EXPECTED_COPYRIGHT="2025-2026 rezky_nightky (oxyzenQ)"
-EXPECTED_LICENSE_NAME="AGPL-3.0-only OR Commercial"
+EXPECTED_LICENSE_NAME="AGPL-3.0-only OR LicenseRef-Commercial"
 
 while IFS= read -r -d '' file; do
 	CHECKED=$((CHECKED + 1))

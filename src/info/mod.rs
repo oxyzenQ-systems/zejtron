@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! zejtron package information constants and the version report
 //! (the sibling project's masterclass layout: brand header, then
@@ -16,7 +16,7 @@
 /// both doors in the same bytes: AGPL-3.0-only, or the Commercial
 /// License for closed-source use - the exact string the manifest's
 /// license field and every file header carry.
-const LICENSE_LINE: &str = "License: AGPL-3.0-only OR Commercial";
+const LICENSE_LINE: &str = "License: AGPL-3.0-only OR LicenseRef-Commercial";
 
 /// The `Signature:` line for the version report as ONE contiguous
 /// literal (night-dragon-maintenance-T1, the zelynic NIGHT-dinner-4
@@ -281,7 +281,7 @@ pub(crate) mod commit_sig;
 /// Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
 /// Depth-matrix: fp=<16 lowercase hex> status=verified anchor=b3:<64 lowercase hex> layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride zejtron sig)
 /// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
-/// License: AGPL-3.0-only OR Commercial
+/// License: AGPL-3.0-only OR LicenseRef-Commercial
 /// Source: `<https://github.com/oxyzenQ-systems/zejtron>`
 /// ```
 ///

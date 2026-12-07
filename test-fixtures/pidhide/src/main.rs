@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 //! The Z11 detonation fixture's loader (night-frontier-Z11, phase c,
 //! D8). Test-fixture only - it never ships in any binary. The chain:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 """Provenance word generator for the depth-matrix signature
 (night-signature-advanced-1, the masked layers + blake3 anchor).

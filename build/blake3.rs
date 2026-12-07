@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // A dependency-free BLAKE3 (night-weekly-maintenance-1, the build
 // lane's std-only law, upgraded from the night-improve-5 SHA-256):

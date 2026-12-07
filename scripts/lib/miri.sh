@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zejtron is a Linux introspection tool.
 #
 # ZEJTRON BUILD MODULE: miri (the sibling's NIGHT-improve-75 lineage)
