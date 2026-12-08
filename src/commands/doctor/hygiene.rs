@@ -18,8 +18,10 @@
 //! host-reportable everywhere: a file that does not exist (no
 //! /etc/shadow on a container image) is not a finding.
 
+use std::collections::VecDeque;
 use std::fs;
 use std::os::unix::fs::MetadataExt;
+use std::path::PathBuf;
 
 use super::{CheckResult, CheckStatus};
 
@@ -55,6 +57,23 @@ const SECRET_KEYWORDS: &[&str] = &[
 /// dash is the exact backup marker these tools write.
 const DISTRO_BACKUP_SUFFIX: char = '-';
 
+/// The policy directories whose contents are public by design: the
+/// PAM stack under /etc/pam.d is distro policy text, published at
+/// 0644 on every distro family (`common-password` is the module
+/// list for password quality, not a password) - flagging it names
+/// the distro's packaging, not the host's hygiene. The same class
+/// as the trailing-dash backups: the check walks in, the directory
+/// says what it is, the finding stays silent.
+const POLICY_DIRECTORIES: &[&str] = &["pam.d"];
+
+/// The walk depth: the top level plus one subdirectory - the exact
+/// seat the field report surfaced (`secrets/terminal.jwt`, a
+/// directory created to hold the workspace's JWT, one level under
+/// /etc). Deeper trees (the system keyrings, the dpkg state) are
+/// not the credential-file shape this row reads; the depth keeps
+/// the scan bounded the same way the /etc walk is bounded.
+const WALK_DEPTH: usize = 2;
+
 /// True when the file's name says it carries secret material. The
 /// distro backup shapes (`passwd-`, `shadow-`) are deliberately NOT
 /// secret-shaped here: the live file owns the finding, and the
@@ -67,39 +86,63 @@ fn name_is_secret_shaped(name: &str) -> bool {
     SECRET_KEYWORDS.iter().any(|kw| lowered.contains(kw))
 }
 
-/// The /etc scan: world- or group-readable secret-shaped files. The
-/// mode read is std-only (MetadataExt::mode); a stat that fails
-/// (race, permission) is skipped, not a finding - the check reports
-/// what it measured, never what it guessed. The directory read is
-/// bounded the same way every /etc walk is: one readdir, no
-/// recursion (credential files sit at the top level; a recursive
-/// walk would read the whole subtree and time the doctor on hosts
-/// with crowded /etc trees).
+/// True when the directory is a policy directory the walk skips
+/// whole: its contents are distro policy text, published at 0644 on
+/// every family - the same false-positive class the trailing-dash
+/// backups exclude, at the directory level.
+fn directory_is_policy(name: &str) -> bool {
+    POLICY_DIRECTORIES.contains(&name)
+}
+
+/// The /etc scan: world- or group-readable secret-shaped files, at
+/// the top level and one subdirectory deep - the depth the field
+/// report surfaced (`secrets/terminal.jwt` at 0644 sat one level
+/// under /etc, invisible to a top-level-only read: the check built
+/// for that exact report missed its own headline finding, found by
+/// re-running the field host as a mount-namespace replica). The
+/// walk is a queue, not recursion: the top level first, then one
+/// level into each subdirectory. The mode read is std-only
+/// (MetadataExt::mode); a stat or readdir that fails (race,
+/// permission - root-owned keyrings, unreadable ssl private trees)
+/// is skipped, not a finding - the check reports what it measured,
+/// never what it guessed.
 fn secret_permission_findings() -> Vec<String> {
     let mut findings = Vec::new();
-    let Ok(entries) = fs::read_dir("/etc") else {
-        return findings;
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name();
-        let Some(name) = name.to_str() else { continue };
-        if !name_is_secret_shaped(name) {
-            continue;
-        }
-        let Ok(metadata) = entry.metadata() else {
+    // The pending directory queue: (path, depth). /etc at depth 1;
+    // WALK_DEPTH is the last level read.
+    let mut pending: VecDeque<(PathBuf, usize)> = VecDeque::new();
+    pending.push_back((PathBuf::from("/etc"), 1));
+    while let Some((dir, depth)) = pending.pop_front() {
+        let Ok(entries) = fs::read_dir(&dir) else {
             continue;
         };
-        if !metadata.is_file() {
-            continue;
-        }
-        let mode = metadata.mode() & 0o777;
-        // The convention seat: 0600 (owner only) and 0640 (the audit
-        // group shape) are the two modes a secret-shaped file may
-        // ride. Everything looser - world-readable 0644 above all -
-        // is the finding (the field report: /etc/secrets/terminal.jwt
-        // at 0644, world-readable JWT).
-        if mode & 0o077 != 0 {
-            findings.push(format!("/etc/{name} is {mode:04o} (group/world readable)"));
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let Ok(metadata) = entry.metadata() else {
+                continue;
+            };
+            if metadata.is_dir() {
+                // One level deeper only when the depth law allows it
+                // and the directory is not a policy tree.
+                if depth < WALK_DEPTH && !directory_is_policy(name) {
+                    pending.push_back((entry.path(), depth + 1));
+                }
+                continue;
+            }
+            if !metadata.is_file() || !name_is_secret_shaped(name) {
+                continue;
+            }
+            let mode = metadata.mode() & 0o777;
+            // The convention seat: 0600 (owner only) and 0640 (the audit
+            // group shape) are the two modes a secret-shaped file may
+            // ride. Everything looser - world-readable 0644 above all -
+            // is the finding (the field report: /etc/secrets/terminal.jwt
+            // at 0644, world-readable JWT).
+            if mode & 0o077 != 0 {
+                let path = entry.path().display().to_string();
+                findings.push(format!("{path} is {mode:04o} (group/world readable)"));
+            }
         }
     }
     findings.sort();

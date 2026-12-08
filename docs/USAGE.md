@@ -105,12 +105,14 @@ zejtron is honest about both worlds, and neither one lies to you.
   measured - `VM` when the CPU flags carry the hypervisor bit,
   `bare-metal` otherwise; the hygiene row is read-only permission
   and timestamp findings on the files an incident responder reads
-  first (world-readable secret-shaped files under `/etc`, shadow on
-  a foreign group, epoch timestamps), WARN-class evidence, never a
-  FAIL. The owner-census notes split by privilege: an unprivileged
-  scan advises sudo, a root scan that still cannot read a process
-  names the real remainder - outside this pid namespace, or exited
-  during the scan.
+  first (world-readable secret-shaped files at the top level of
+  `/etc` and one subdirectory deep - the `secrets/terminal.jwt`
+  shape - with the distro's own policy trees and backups excluded,
+  shadow on a foreign group, epoch timestamps), WARN-class
+  evidence, never a FAIL. The owner-census notes split by
+  privilege: an unprivileged scan advises sudo, a root scan that
+  still cannot read a process names the real remainder - outside
+  this pid namespace, or exited during the scan.
 
 ## Scenario 1: How to find a RAM leak
 

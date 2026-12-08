@@ -113,3 +113,24 @@ fn group_parser_law_is_first_match() {
     assert_eq!(group_name_for_in(body, 42), Some("shadow".to_owned()));
     assert_eq!(group_name_for_in(body, 0), None);
 }
+
+#[test]
+fn policy_directory_vocabulary_rejects_the_pam_stack() {
+    // The PAM stack is distro policy text published 0644 on every
+    // family (`common-password` is the module list, not a password) -
+    // the exact false-positive class the live walk on the development
+    // host surfaced (night-field-3). One directory, one vocabulary.
+    assert!(directory_is_policy("pam.d"));
+    // The walk descends into every other directory.
+    for dir in ["secrets", "ssh", "ssl", "keyrings", "pam", "pamd"] {
+        assert!(!directory_is_policy(dir), "must descend: {dir}");
+    }
+}
+
+#[test]
+fn the_walk_depth_law_is_two() {
+    // The top level plus one subdirectory: the depth the field
+    // report surfaced (`secrets/terminal.jwt`), pinned so a future
+    // edit cannot silently deepen or shallow the walk.
+    assert_eq!(WALK_DEPTH, 2);
+}

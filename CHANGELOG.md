@@ -105,6 +105,36 @@ v11.0.0
   render's own documentation), not headers - no second sweep ever
   needs to re-triage them.
 
+- **doctor: the hygiene scan sees one subdirectory deep - the
+  field report's own headline finding becomes visible
+  (night-field-3, the field-2 verification pass).** The
+  field-2 hygiene close claimed the check answered the report's
+  hygiene notes, but the scan read only the top level of /etc:
+  the report's own headline finding was /etc/secrets/terminal.jwt
+  at 0644 - one level deep - and the scan's is_file() gate
+  skipped the secrets/ directory whole, so the exact finding the
+  check was built to name went unreported. Proven live before the
+  fix: the field host re-created as a mount-namespace replica
+  (shadow on a foreign group with epoch timestamps, a
+  world-readable JWT in /etc/secrets), and the HEAD binary
+  reported the shadow-group and epoch findings but said nothing
+  about the JWT - the finding class sat invisible. The fix is the
+  minimal walk law: the top level plus one subdirectory (the
+  depth the field report actually surfaced), a queue not
+  recursion, unreadable directories skipped silently (the
+  read-only tolerance), and the walk's one new false-positive
+  class closed in the same change: the PAM stack
+  (/etc/pam.d/common-password at 0644) is distro policy text
+  published on every family - the module list for password
+  quality, not a password - so pam.d joins the trailing-dash
+  backups in the excluded vocabulary, found by surveying the
+  real /etc the walk would read on a live host. Unit tests pin
+  the depth law (WALK_DEPTH == 2), the pam.d exclusion, and the
+  descent set; the live re-proof on the replica now reports the
+  JWT finding, and the real host still reads clean (its
+  secret-shaped trees are 0600/0700 or unreadable, and pam.d is
+  excluded).
+
 - **doctor: the container classification names the field-report
   class - the init vocabulary, the cgroup vocabulary, and the
   hardware split (night-field-2, the v80.6.3 read-only field
