@@ -60,6 +60,69 @@ v11.0.0
 
 ### Fixed
 
+- **doctor: the container classification names the field-report
+  class - the init vocabulary, the cgroup vocabulary, and the
+  hardware split (night-field-2, the v80.6.3 read-only field
+  report).** The report host carried catatonit at PID 1, a KVM
+  hypervisor flag, and a /k8s.io/ cgroup path, and the doctor
+  classified it "bare-metal or VM (no container markers found)".
+  Three blind spots, three closes: the container init binaries
+  (catatonit, tini, dumb-init, and the family) are container
+  evidence ON THEIR OWN in /proc/1/sched - the corroboration guard
+  was written for unknown entrypoint names and silenced the exact
+  binaries that exist only to sit inside a container; the cgroup
+  vocabulary grows the runtime fragments the historic set missed
+  (/k8s.io/ the containerd CRI shape, /libpod/, the engine scopes),
+  the same closed vocabulary the evidence ledger's runs-row
+  container attribution reads; and the no-marker verdict names the
+  hardware class it measured - VM when the CPU flags carry the
+  hypervisor bit, bare-metal otherwise. Verified live on the
+  development host (a tini + /.dockerenv + k8s.io host the old set
+  called bare-metal now reports WARN with all three evidence
+  items); unit tests pin the vocabulary match, the host-shape
+  rejections, and the cgroup fragments.
+
+- **ebpf: the lane verdict refuses a BTF-less kernel before pin
+  state - the verdict and the attach refusal agree
+  (night-field-2).** The field-report host passed the kernel floor
+  with every capability, carried no /sys/kernel/btf/vmlinux, and
+  the doctor's Lane row still said live - a promise attach refused
+  one step later on the BTF read. The BTF file is now part of
+  lane_verdict, between the lockdown check and the pin state, with
+  the reason named; a kernel without BTF reports the lane as
+  snapshot in the doctor the same way attach would refuse it. The
+  move is a pure split under the 600-line law (LaneVerdict,
+  lane_verdict, floor_label moved whole to the new ebpf/lane.rs,
+  re-exported unchanged). docs/EBPF_LIFECYCLE.md names the BTF row
+  as part of the one verdict.
+
+- **port: the owner-census note splits its advice by privilege
+  (night-field-2).** The field report ran as uid 0 with one socket
+  owner still unknown and read "try sudo" - a misdirection from a
+  report that already ran as root. The census note now has two
+  honest shapes: the unprivileged host keeps the sudo remedy; the
+  root host that still cannot read a process names the real
+  remainder - outside this pid namespace (a host-namespace
+  listener), or exited during the scan.
+
+### Added
+
+- **doctor: a read-only local hygiene check (night-field-2).** The
+  field report closed with hygiene notes an operator took by hand:
+  /etc/shadow riding root:nogroup with atime/ctime 1970-01-01, and
+  a freshly-written /etc/secrets/terminal.jwt at 0644. The new
+  hygiene row (WARN-class, never FAIL - hygiene evidence, not a
+  broken tool) runs three read-only scans: world- or
+  group-readable secret-shaped files under /etc (keyword
+  vocabulary, 0600/0640 the convention seat), the shadow group
+  finding (resolved through /etc/group, named when a foreign group
+  rides it), and epoch timestamps on the credential files. Two
+  false-positive classes were caught live and closed: the distro's
+  own pre-edit backups (passwd-, shadow- - Debian ships passwd-
+  0644 upstream) are excluded by the trailing-dash marker, and the
+  public data files are not secret-shaped. Five unit tests pin the
+  vocabulary, the backup exclusion, and the group parser.
+
 - **release: the verifier resolves the tag's own certificate by
   listing, not by a remembered filename - pre-rotation tags verify
   again (night-cyber-blade-1 follow-up, the rotation's second-order
