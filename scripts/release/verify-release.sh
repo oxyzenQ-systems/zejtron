@@ -124,7 +124,42 @@ fail() {
 # ── 1. the pinned key, read from the tag's own tree ────────────────
 BASE_RAW="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${TAG}"
 fetch "${BASE_RAW}/assets/gpg/pinned-maintainer-fpr.txt" "pinned-fpr.txt"
-fetch "${BASE_RAW}/assets/gpg/maintainer-9877FF11433117A3.asc" "pinned-key.asc"
+# The certificate's filename carries its primary's key id, and the
+# key id moves with a rotation: the tag's own tree names the cert
+# that was pinned WHEN THE TAG WAS CUT (v80.6.3 ships
+# maintainer-47A50AEF4B65AAC2.asc; main ships
+# maintainer-9877FF11433117A3.asc after the 2026-12-07 LTS rotation).
+# A hardcoded filename fetches the tag's tree for one era only - the
+# verifier 404s on every pre-rotation tag, exactly the releases a
+# consumer most wants to verify. Resolve the cert by LISTING the
+# tag's assets/gpg directory (the GitHub contents API, curl + python3
+# - both already tool-preflight dependencies), then fetch whatever
+# maintainer-*.asc the tag actually carries. The fingerprint check
+# below still binds the bytes to the tag's own pinned-fpr record, so
+# a directory listing can never smuggle a foreign key through.
+# The listing rides an optional token (ZEJTRON_GH_TOKEN) when the
+# environment provides one - an anonymous listing works, but a shared
+# CI runner's IP may sit at the unauthenticated 60/h floor; the token
+# is never required and is never echoed.
+GH_CURL_ARGS=()
+if [[ -n "${ZEJTRON_GH_TOKEN:-}" ]]; then
+	GH_CURL_ARGS+=(-H "Authorization: Bearer ${ZEJTRON_GH_TOKEN}")
+fi
+CERT_NAME=$(curl -fsSL --retry 3 --retry-all-errors "${GH_CURL_ARGS[@]}" \
+	"https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/assets/gpg?ref=${TAG}" |
+	python3 -c 'import json,sys
+try:
+    for entry in json.load(sys.stdin):
+        if entry["name"].startswith("maintainer-") and entry["name"].endswith(".asc"):
+            print(entry["name"])
+            break
+except Exception:
+    pass') ||
+	CERT_NAME=""
+if [[ -z "$CERT_NAME" ]]; then
+	die "cannot resolve the tag's maintainer certificate (assets/gpg listing failed for ${TAG})"
+fi
+fetch "${BASE_RAW}/assets/gpg/${CERT_NAME}" "pinned-key.asc"
 [[ -s "pinned-fpr.txt" && -s "pinned-key.asc" ]] ||
 	die "the tag's pinned key assets are empty - refusing to verify against nothing"
 PINNED_FPR=$(tr -d '[:space:]' <"pinned-fpr.txt")
@@ -133,10 +168,24 @@ PINNED_FPR=$(tr -d '[:space:]' <"pinned-fpr.txt")
 
 # A local checkout's own pinned FPR (when this script rides a zejtron
 # tree) must agree with the tag's - the repo cannot silently re-key.
+# One deliberate exception: a KNOWN rotation, dated in the tree's own
+# audit record. The 2026-12-07 LTS key rotation
+# (assets/signature-assets.md, night-cyber-blade-1) moved the pin
+# from F5324E0967F104D58CE025F347A50AEF4B65AAC2 to
+# 42A3798A67CAA831A6B3A9269877FF11433117A3, so verifying a
+# pre-rotation tag from a post-rotation checkout necessarily sees the
+# two pins disagree - the historical-key case, not a silent re-key.
+# The tag's own pin still binds the whole verification (the cert
+# fingerprint check and the VALIDSIG primary assertion below both
+# ride the TAG's record), so accepting the dated pair trades nothing
+# away; any OTHER mismatch stays the hard FAIL it always was.
 if [[ -f "${SELF_DIR}/assets/gpg/pinned-maintainer-fpr.txt" ]]; then
 	LOCAL_FPR=$(tr -d '[:space:]' <"${SELF_DIR}/assets/gpg/pinned-maintainer-fpr.txt")
 	if [[ "$LOCAL_FPR" == "$PINNED_FPR" ]]; then
 		pass "the tag's pinned FPR agrees with this checkout's record"
+	elif [[ "$PINNED_FPR" == "F5324E0967F104D58CE025F347A50AEF4B65AAC2" &&
+		"$LOCAL_FPR" == "42A3798A67CAA831A6B3A9269877FF11433117A3" ]]; then
+		pass "the tag's pinned FPR is the pre-rotation key (the dated 2026-12-07 LTS rotation, assets/signature-assets.md) - the tag's own pin governs"
 	else
 		fail "the tag's pinned FPR (${PINNED_FPR}) differs from this checkout's (${LOCAL_FPR}) - the repo re-keyed between the tag and this tree"
 	fi

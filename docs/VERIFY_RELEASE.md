@@ -190,6 +190,22 @@ verdict; the last line is always `VERIFY-RELEASE: PASS|FAIL`. The
 per-lane commands below stay for the reader who wants each lane by
 hand.
 
+The certificate is resolved by LISTING the tag's own `assets/gpg/`
+directory, not by a remembered filename: the cert's name carries the
+primary's key id and moves with a rotation (pre-rotation tags ship
+`maintainer-47A50AEF4B65AAC2.asc`, the 2026-12-07 LTS rotation ships
+`maintainer-9877FF11433117A3.asc`), so a remembered name would 404 on
+every tag from the other era. The tag's own `pinned-maintainer-fpr.txt`
+still binds the resolved bytes - a listing can never smuggle a foreign
+key through. The one known rotation is dated in
+[assets/signature-assets.md](../assets/signature-assets.md); a
+pre-rotation tag verified from a post-rotation checkout names the
+historical key and proceeds on the tag's own pin, and any other
+pin mismatch stays the hard FAIL it always was. The directory
+listing rides the GitHub contents API anonymously; `ZEJTRON_GH_TOKEN`
+in the environment (optional, never required) authenticates it when
+a shared runner's IP sits at the unauthenticated rate floor.
+
 All three commands print `<filename>: OK` on success (or `FAILED` on
 mismatch). No manual hash comparison needed.
 

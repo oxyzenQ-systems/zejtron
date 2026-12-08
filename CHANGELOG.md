@@ -58,6 +58,38 @@ v11.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **release: the verifier resolves the tag's own certificate by
+  listing, not by a remembered filename - pre-rotation tags verify
+  again (night-cyber-blade-1 follow-up, the rotation's second-order
+  effect).** The key rotation of 2026-12-07 renamed the tracked
+  certificate (`maintainer-47A50AEF4B65AAC2.asc` ->
+  `maintainer-9877FF11433117A3.asc`), and
+  scripts/release/verify-release.sh fetched the cert from the TAG's
+  tree by the NEW hardcoded name - every tag cut before the rotation
+  (v80.6.3, the latest release, and all forty-two tags before it)
+  answers 404, and the script's own usage example
+  (`verify-release.sh v80.6.3`) died before the first check. The
+  verifier now lists the tag's `assets/gpg/` directory through the
+  GitHub contents API and fetches whatever `maintainer-*.asc` the
+  tag actually carries (curl + python3, both already in the tool
+  preflight; an optional `ZEJTRON_GH_TOKEN` authenticates the
+  listing when a shared runner's IP sits at the unauthenticated
+  rate floor - never required, never echoed). The tag's own
+  `pinned-maintainer-fpr.txt` still binds the resolved bytes to the
+  tag's pin, so the listing cannot smuggle a foreign key through.
+  The checkout-pin agreement check gains its one deliberate
+  exception: the dated rotation pair (the tag's old pin vs the
+  checkout's new pin) passes with the historical key named and the
+  tag's own pin governing; every other mismatch stays the hard FAIL
+  it always was. Verified live end to end against the v80.6.3
+  release, both shipped shapes: 8/8 checks PASS - the certificate
+  fingerprint, the three hash lanes, the GPG VALIDSIG against the
+  tag's own pinned primary, and the artifact smoke run.
+  docs/VERIFY_RELEASE.md names the listing law and the rotation
+  exception in the one-command section.
+
 ### Added
 
 - **evidence: the runs row names the container - the enrichment
