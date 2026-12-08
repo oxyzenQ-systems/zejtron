@@ -232,7 +232,14 @@ camera's own posture - `Mode: Lazy
 Camera (Kernel: recording | CLI: asleep)` when the probe is
 attached, `Mode: Lazy Camera (Kernel: not recording | CLI:
 asleep)` when it is not. One probe, one verdict, no drift between
-the doctor and the attach preflight.
+the doctor and the attach preflight. The BTF row is part of that
+one verdict, not a reported fact beside it: a kernel that passes
+the floor with every capability and carries no
+`/sys/kernel/btf/vmlinux` reports the lane as `snapshot` with the
+reason named (`no /sys/kernel/btf/vmlinux - the probes' struct
+offsets cannot be verified`) - the same refusal attach would give
+one step later, so the doctor's Lane row never promises a live
+lane the attach preflight would refuse.
 
 ## 4. Why this is not monitoring
 

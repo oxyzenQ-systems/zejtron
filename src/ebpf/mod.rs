@@ -380,67 +380,6 @@ pub fn parse_kernel_version(release: &str) -> Option<(u32, u32)> {
     Some((major, minor))
 }
 
-/// The doctor's \[eBPF\] section lane verdict, computed from the kernel
-/// facts and the pin state - a property of the HOST alone.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum LaneVerdict {
-    /// The binary carries the loader, the host allows attach, nothing
-    /// is attached: `doctor --attach` plants the probe.
-    Live,
-    /// The binary carries the loader and every pin of a complete
-    /// attach exists: the probe is counting. The event count and the
-    /// attach moment are read separately (the count needs the map
-    /// readback).
-    LiveAttached,
-    /// The lane cannot run here, and the string names exactly why
-    /// (kernel below the floor, lockdown active, capabilities
-    /// missing).
-    Snapshot(String),
-}
-
-/// Classify the lane from the probed facts. The order is the doctor
-/// contract's order: the kernel floor and lockdown first (a host that
-/// blocks eBPF blocks it whether or not something is attached), the
-/// pin state second (an attached probe reports live even from an
-/// unprivileged doctor - reading the pinned counter needs no
-/// capabilities, only the bpffs walk), the capabilities last (they
-/// gate ATTACH, not the read side).
-pub fn lane_verdict(facts: &KernelFacts) -> LaneVerdict {
-    if !facts.kernel_meets_floor() {
-        return LaneVerdict::Snapshot(format!(
-            "kernel {} is below the {} floor",
-            facts.release_label(),
-            floor_label()
-        ));
-    }
-    if facts.lockdown.blocks_bpf() {
-        return LaneVerdict::Snapshot(format!("lockdown {} blocks eBPF", facts.lockdown.label()));
-    }
-    if all_pins_present() {
-        return LaneVerdict::LiveAttached;
-    }
-    if any_pin_present() {
-        // A partial pin set (an interrupted attach): the lane itself
-        // is healthy, `doctor --attach` heals the set. Not "attached"
-        // - the counter cannot be trusted from a half state.
-        return LaneVerdict::Live;
-    }
-    if !facts.caps_sufficient() {
-        // The reason rides caps_label alone (one truth, no drift): the
-        // label already names exactly which capability is missing, so
-        // re-stating "no CAP_BPF/CAP_PERFMON" above it repeated the
-        // same fact and nested the doctor's Lane row three parens deep
-        // (night-improve-43).
-        return LaneVerdict::Snapshot(format!("{} - attach needs root", facts.caps_label()));
-    }
-    LaneVerdict::Live
-}
-
-/// The floor as a display label ("5.15").
-pub fn floor_label() -> String {
-    format!("{}.{}", KERNEL_FLOOR.0, KERNEL_FLOOR.1)
-}
-
 /// Probe every kernel fact the lane decisions ride on. std-only: no
 /// subprocess, no PATH dependency, no libc - the same
 /// read-the-source discipline the rest of zejtron applies to /proc.
@@ -543,6 +482,8 @@ pub mod events;
 mod events_contract_tests;
 
 pub mod btf;
+pub mod lane;
+pub use lane::{LaneVerdict, floor_label, lane_verdict};
 mod btf_decode;
 /// The planting half of the loader (night-hunter-4's pure move at
 /// the 600 LOC cap): the probe-object names and the per-program

@@ -33,6 +33,21 @@ fn facts(
     }
 }
 
+/// The BTF-absent variant of the fixture: the field-report shape (a
+/// kernel that passes the floor with every capability and carries no
+/// /sys/kernel/btf/vmlinux - every probe's struct offsets unverifiable,
+/// attach refused one step into the loader).
+fn facts_no_btf(
+    release: Option<&str>,
+    lockdown: LockdownMode,
+    cap_bpf: bool,
+    cap_perfmon: bool,
+) -> KernelFacts {
+    let mut host = facts(release, lockdown, cap_bpf, cap_perfmon);
+    host.btf_present = false;
+    host
+}
+
 #[test]
 fn the_presence_verdict_counts_only_the_core_pins() {
     // night-zen-lts-Z: bfae9c5's verdict ANDed the off-path entries
@@ -160,6 +175,27 @@ fn lane_verdict_refuses_lockdown_before_pin_state() {
             "the reason must name the lockdown mode: {reason}"
         ),
         other => panic!("locked-down host must refuse, got {other:?}"),
+    }
+}
+
+#[test]
+fn lane_verdict_refuses_a_btfless_kernel_before_pin_state() {
+    // The 2026-12-08 field report: a kernel that passes the floor
+    // with every capability and carries no /sys/kernel/btf/vmlinux.
+    // The old verdict said "live" here - a promise attach refused one
+    // step later on the BTF read; the verdict and the refusal
+    // disagreed. The BTF absence is part of the verdict now, ahead
+    // of the pin-state check, with the reason naming the file and
+    // the consequence (the offsets cannot be verified).
+    let btfless = facts_no_btf(Some("6.1.11"), LockdownMode::None, true, true);
+    let verdict = lane_verdict(&btfless);
+    match verdict {
+        LaneVerdict::Snapshot(reason) => assert!(
+            reason.contains("no /sys/kernel/btf/vmlinux")
+                && reason.contains("offsets cannot be verified"),
+            "the reason must name the BTF file and the consequence: {reason}"
+        ),
+        other => panic!("a BTF-less host must refuse, got {other:?}"),
     }
 }
 
