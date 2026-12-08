@@ -81,6 +81,30 @@ v11.0.0
   deliberate-exception comment block was rewritten with the pin;
   no other file carries it.
 
+- **license: the last two header seams close - the hook shim and
+  the funding file carry the one canonical SPDX form
+  (night-cyber-blade-3, the license-strength audit's sweep).** The
+  tree-wide audit found exactly two files outside the canonical
+  form. The pre-commit hook shim (.githooks/pre-commit) was the
+  only code-bearing file in the tree with NO SPDX identifiers at
+  all - a legacy bare `Copyright (C)` line and
+  `AGPL-3.0-only` WITHOUT the commercial seat: invisible to
+  check-headers.sh because git requires the path extensionless
+  below the *.sh radar, so the header law never saw it. The
+  funding file (.github/FUNDING.yml) carried a redundant legacy
+  `Copyright (c) 2026` line beside the canonical SPDX form - one
+  author, two copyright claims, the exact shape the SPDX
+  normalization was meant to retire. Both now carry the one form
+  every other file reads: `SPDX-FileCopyrightText: 2025-2026
+  rezky_nightky (oxyzenQ)` and
+  `SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial`
+  (the hook keeps its `# OS: Linux only` law line - the .sh
+  convention it always carried). The audit's false positives are
+  recorded, not silently dropped: the other files the sweep
+  flagged carry the identifiers in prose (docstrings and the -V
+  render's own documentation), not headers - no second sweep ever
+  needs to re-triage them.
+
 - **doctor: the container classification names the field-report
   class - the init vocabulary, the cgroup vocabulary, and the
   hardware split (night-field-2, the v80.6.3 read-only field
@@ -127,6 +151,37 @@ v11.0.0
   listener), or exited during the scan.
 
 ### Added
+
+- **ci: the realtime resource contract lane is documented and the
+  measurement proven honest - the estate's every lane now reads in
+  about-ci (night-cyber-blade-4, the verification pass).** The lane
+  itself (resource-contract.yml, the engine
+  scripts/bench/resource-contract.py) landed with the initial tree
+  and ran green on its first push, but no living doc carried it:
+  about-ci.md documented every other lane in the estate while the
+  resource gate went unmentioned, and the changelog had no record.
+  The verification pass closed both: the new about-ci section
+  (## realtime resource contract - the McLaren bench lane) carries
+  the lane's whole contract - the three lifecycle phases (cold
+  start, warmup, high operational under a real kernel-event load
+  worker), the 2 ms /proc sampling, the twelve contract rows, the
+  RRC-VERDICT sentinel, the 300 s phase-budget law, and the
+  refuses-without-root honesty. The proof it is not a gimmick: the
+  CI artifact from the live run (run 48118732098) was pulled and
+  read - measure.log and report.json carry the measured numbers
+  (cold port 1007.5 ms / 2.953 MB over 470 /proc samples, warmup
+  median 507.8 ms, operational 371 runs at 2.47/s peaking 10.125 MB
+  RSS with a 0.05 KB/run leak slope and 38.1 ms avg CPU, zero
+  residents after), all twelve rows PASS against their bounds; the
+  engine's guardrails were proven live - a rootless invocation
+  exits 2 naming the observer reason, a phase plan summing past
+  300 s is refused before anything runs; and the measurement
+  primitives were driven on a plain binary (a 0.4 s sleep measured
+  402.4 ms wall with 189 real samples; the leak-slope fit returns
+  exactly 0 on a flat series and exactly 30 on a series rising 30
+  KB/run). The bounds stay provisional the sibling lane's way -
+  generous over the observed fleet, the JSON report riding every
+  run as the artifact a re-derivation reads.
 
 - **doctor: a read-only local hygiene check (night-field-2).** The
   field report closed with hygiene notes an operator took by hand:

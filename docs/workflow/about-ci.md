@@ -556,6 +556,39 @@ gate; the workflow only makes the legs run. Triggers: every push and
 `workflow_dispatch` (the weekly slot retired with the owner's
 commit-driven CI law, night-fly-1).
 
+## realtime resource contract (the McLaren bench lane)
+
+`zejtron - realtime resource contract test`
+(.github/workflows/resource-contract.yml) is the resource gate
+(night-cyber-blade-4): the shipped binary's realtime cost is
+measured with high precision end to end across the three lifecycle
+phases the owner's contract names - cold start (the first full
+invocation's one-time cost), warmup (a rotation over the whole verb
+surface - port, proc, holds, path, recent, why, net, sig), and high
+operational (a sustained window of back-to-back rotations under a
+REAL load worker driving the kernel surfaces zejtron reads: process
+exec/exit churn, loopback socket state, file create/write/rename/
+unlink). Every invocation is sampled on a 2 ms cadence from /proc
+(VmRSS and utime+stime), and the run verifies twelve contract rows
+- the observer gate (`doctor --attach` rc), the cold wall clock and
+RSS, the warm median wall, the operational RSS peak, the RSS leak
+slope per run, the per-run CPU cost, the exit-code law (sig's 0|1
+verdict pairing aside), the throughput floor, and the zero-resident
+post-state - ending in one machine-greppable sentinel
+(`RRC-VERDICT: PASS|FAIL`) whose exit code is the gate. The
+measurement is bounded by law: cold + warmup + operational never
+exceed 300 s (a phase plan past it is refused before anything
+runs), the first-season bounds are provisional the sibling lane's
+way with the full JSON report riding every run as the artifact (a
+threshold re-derivation reads fleet evidence, never a guess), and
+the engine refuses to run at all without root (a runner that cannot
+carry the eBPF observers would measure a dormant binary, so the run
+fails by name instead of lying). The lane rides the e2e family's
+stage/contract shape (the build runs once, the measurement job
+downloads the payload) so each job stays inside the runtime caps
+law. Triggers: every push and `workflow_dispatch`, no
+`pull_request` (the fast lane owns PRs).
+
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
