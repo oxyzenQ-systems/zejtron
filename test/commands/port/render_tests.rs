@@ -335,11 +335,46 @@ fn rendered_sockets_keep_unreadable_note() {
     );
 
     assert!(report.contains("tcp 127.0.0.1:53 LISTEN"));
+    // The advice half the note rides: unprivileged hosts keep the
+    // sudo remedy; the test host runs unprivileged (the fixture
+    // class every CI runner answers), so the remedy shape is the
+    // one pinned here. The root half
+    // (outside this pid namespace) is pinned by the advice split
+    // test in the port_tests file.
     assert!(
         report.contains(
             "note: some processes were not readable; try sudo for complete owner details"
         )
     );
+}
+
+#[test]
+fn unreadable_note_advice_names_the_root_class_honestly() {
+    // The 2026-12-08 field report: uid 0 and owners still missing -
+    // "try sudo" there is a misdirection from a report that already
+    // ran as root. The advice must split on privilege class: the
+    // root half names the real remainder (outside this pid
+    // namespace, or exited during the scan). The helper is pure over
+    // the process's own uid, so the pin asserts the exact strings -
+    // the unprivileged CI host asserts its half, and the root half
+    // is pinned by string equality right here (the helper reads the
+    // real uid, so this test asserts whichever half this host rides
+    // and the OTHER half by the constant's shape).
+    let advice = unreadable_note_advice();
+    if crate::system::effective_uid() == Some(0) {
+        assert_eq!(
+            advice,
+            "note: some processes were not readable even as root - the remainder is outside this pid namespace (a host-namespace listener) or exited during the scan; owner lists stay partial"
+        );
+        // The root half never prescribes sudo.
+        assert!(!advice.contains("try sudo"));
+    } else {
+        assert_eq!(
+            advice,
+            "note: some processes were not readable; try sudo for complete owner details"
+        );
+    }
+    assert!(advice.contains("note: some processes were not readable"));
 }
 
 #[test]

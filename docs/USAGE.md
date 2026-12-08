@@ -91,7 +91,26 @@ zejtron is honest about both worlds, and neither one lies to you.
   and was out of reach.
 - `zejtron doctor` is the readiness oracle: its `[eBPF]` section names
   the kernel's verdict (BTF, lockdown, capabilities, pins) in plain
-  rows, so you never guess why the live lane is dark.
+  rows, so you never guess why the live lane is dark. The Lane row
+  and the attach preflight speak one verdict: a kernel without
+  `/sys/kernel/btf/vmlinux` reports `snapshot` in the doctor the
+  same way attach would refuse it - the probes' struct offsets need
+  the host's own BTF to vouch for them, so a BTF-less kernel never
+  promises a live lane it cannot carry.
+- The readiness checks include the `container` and `hygiene` rows:
+  the container row recognizes the container init binaries
+  (catatonit, tini, conmon and the family) and the container-runtime
+  cgroup paths (the k8s.io CRI shape, libpod, the engine scopes) on
+  their own, and the no-marker verdict names the hardware class it
+  measured - `VM` when the CPU flags carry the hypervisor bit,
+  `bare-metal` otherwise; the hygiene row is read-only permission
+  and timestamp findings on the files an incident responder reads
+  first (world-readable secret-shaped files under `/etc`, shadow on
+  a foreign group, epoch timestamps), WARN-class evidence, never a
+  FAIL. The owner-census notes split by privilege: an unprivileged
+  scan advises sudo, a root scan that still cannot read a process
+  names the real remainder - outside this pid namespace, or exited
+  during the scan.
 
 ## Scenario 1: How to find a RAM leak
 

@@ -356,14 +356,28 @@ pub fn should_show_unreadable_note(stats: &ScanStats) -> bool {
     stats.unreadable_processes > 0 || stats.unreadable_fds > 0
 }
 
+/// The census note's advice, by privilege class. The unprivileged
+/// host may still gain owners under sudo, so it names the remedy;
+/// the ROOT host (the 2026-12-08 field report class: uid 0, the
+/// fd tables still unreadable) cannot - the unreadable remainder is
+/// a pid outside this pid namespace (the host-namespace listener a
+/// container sees, the init-runtime sockets) or churn, and "try
+/// sudo" would be a misdirection from a report that already ran as
+/// root. One note, two honest shapes.
+fn unreadable_note_advice() -> &'static str {
+    if crate::system::effective_uid() == Some(0) {
+        "note: some processes were not readable even as root - the remainder is outside this pid namespace (a host-namespace listener) or exited during the scan; owner lists stay partial"
+    } else {
+        "note: some processes were not readable; try sudo for complete owner details"
+    }
+}
+
 pub(crate) fn append_note(lines: &mut Vec<String>, stats: &ScanStats) {
     if should_show_unreadable_note(stats) {
         lines.push(String::new());
         // The advice line rides grey (a hint, the locked scheme's
         // secondary content).
-        lines.push(crate::output::grey_out(
-            "note: some processes were not readable; try sudo for complete owner details",
-        ));
+        lines.push(crate::output::grey_out(unreadable_note_advice()));
     }
 }
 
