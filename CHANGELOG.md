@@ -1011,6 +1011,14 @@ v11.0.0
 
 ### Changed
 
+- **brand: the sponsor badge rides the brand purple, and the funding
+  file states its decision (night-branch-reconcile-1).** The two
+  Open Collective badges inherited `7C3AED` from the retired Ko-fi
+  badge's palette; the brand's own purple is `#A855F7`
+  (docs/BRANDING.md), and both badges now carry it. The funding file
+  names its decision in place: the Ko-fi lane retired with the
+  estate migration, the frozen release history keeps the record.
+
 - **project: every public repository address moves to the
   organization - the personal-namespace URLs are swept out whole, and
   the funding lane rides with it (night-cyber-blade-6).** The

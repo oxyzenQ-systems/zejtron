@@ -29,7 +29,7 @@ zejtron's output complies with the [Evidence Ledger Specification v5](docs/EVIDE
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">
-    <img src="https://img.shields.io/badge/Open%20Collective-support-7C3AED?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -353,7 +353,7 @@ Built and maintained independently by **rezky_nightky (oxyzenQ)**. If this proje
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">
-    <img src="https://img.shields.io/badge/Open%20Collective-support-7C3AED?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
