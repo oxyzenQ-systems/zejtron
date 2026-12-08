@@ -141,6 +141,7 @@ fn collect_checks(git_hash: &str) -> Vec<CheckResult> {
         check_proc_access(Path::new("/proc/1/comm")),
         check_proc_net(Path::new("/proc/net")),
         check_holders(Path::new("/proc/self/fd")),
+        check_hygiene(),
         check_audit_log(Path::new("/var/log/audit/audit.log")),
         check_journalctl("journalctl"),
         check_systemctl("systemctl"),
@@ -154,6 +155,7 @@ mod delta;
 mod disk;
 mod ebpf;
 mod gpu;
+mod hygiene;
 mod json;
 pub(crate) mod memory;
 mod network;
@@ -164,6 +166,7 @@ use checks::{
     check_audit_log, check_container, check_holders, check_journalctl, check_kernel_distro,
     check_os, check_proc_access, check_proc_net, check_procfs, check_systemctl, check_visible_pids,
 };
+use hygiene::check_hygiene;
 
 fn format_report(checks: &[CheckResult], summary: Summary) -> String {
     // The report frame (night-weekly-maintenance-2, the sibling
