@@ -25,7 +25,7 @@
 
 </div>
 
-zejtron's output complies with the [Evidence Ledger Specification v4](docs/EVIDENCE-LEDGER.md). See [docs/EVIDENCE-LEDGER.md](docs/EVIDENCE-LEDGER.md) for the citable format.
+zejtron's output complies with the [Evidence Ledger Specification v5](docs/EVIDENCE-LEDGER.md). See [docs/EVIDENCE-LEDGER.md](docs/EVIDENCE-LEDGER.md) for the citable format.
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">

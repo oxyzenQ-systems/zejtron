@@ -98,7 +98,11 @@ use super::{EvidenceReport, Mode};
 /// null for pure state); v2 (night-badass-5) had typed the action,
 /// v1 was the string phrase. Every one of those changes is a
 /// breaking event, named by the version.
-const LEDGER_VERSION: u32 = 5;
+///
+/// pub(crate) so the spec drift pin (test/evidence/spec_tests.rs)
+/// can assert the document's version line against this constant -
+/// the pin is version-proof, not a hand-copied number.
+pub(crate) const LEDGER_VERSION: u32 = 5;
 
 /// Serialize the report to one line of JSON. Pure function of its
 /// input: no clock reads, no environment reads, no map iteration -

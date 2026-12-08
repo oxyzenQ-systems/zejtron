@@ -16,13 +16,17 @@ What the freeze means, exactly:
   Stable API section states, now effective. The ten surfaces
   (`path`, `recent`, `port`, `proc`, `holds`, `touch`, `why`, `net`,
   `doctor`, `sig`) keep their spellings, flags, and output bytes.
-- The Evidence Ledger Specification v4 is frozen with it
-  ([docs/EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)), including the
+- The Evidence Ledger Specification is frozen with it
+  ([docs/EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)) - v4 at the
+  freeze, superseded since by the additive v5 (the runs-row
+  `container` attribution, null-valued for every non-containerized
+  render, exactly the additive-rides-minor lane the next bullet
+  names) - including the
   JSON surface (`--print-json`) and its field map - automation
-  written against it keeps working. v3 flattened the JSON row and
-  typed the actor (the last pre-freeze corrections rc.1 carries;
-  v2 had typed the row's `action` field); v2 and v1 remain
-  citable inside the spec document's archive.
+  written against it keeps working. v4, v3, v2, and v1 remain
+  citable inside the spec document's archive. v3 flattened the JSON
+  row and typed the actor (the last pre-freeze corrections rc.1
+  carries; v2 had typed the row's `action` field).
 - Future releases carry bug fixes, procfs/sysfs compatibility, and
   internal performance only. Additive changes (new flags, new
   sections) ride minor versions without breaking the contract.

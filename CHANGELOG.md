@@ -94,7 +94,9 @@ v11.0.0
   the version stamp of that shape's own wire contract, `1` at the
   harmonization, bumped only on a breaking shape change. The ledger
   reports keep riding the ledger spec's own versions - the evidence
-  reports (`why`, `holds`, `touch`) carry `4`, the doctor's
+  reports (`why`, `holds`, `touch`) carry the spec's current stamp
+  (`4` at the harmonization, `5` after this wave's container
+  attribution above), the doctor's
   readiness envelope its own `2` - so a `ledger_version` is a
   family-scoped counter, never compared across families. The
   json-contract gate now pins the VALUE per verb (a drift, a paint
@@ -1126,6 +1128,32 @@ v11.0.0
 
 ### Fixed
 
+- **docs: the spec's version line heals across the estate, and the
+  drift pin grows teeth (night-depth-cleanup-Z-1, the continuation
+  pass).** The Evidence Ledger Specification moved to v5 with the
+  container attribution, but the version claims around it stayed
+  behind: the spec document's own title and head paragraph still
+  named v4 while its body, field map, and archive sections already
+  documented v5; the README's compliance line, the docs index's
+  registry row, the freeze declaration's spec line, the row
+  module's drift-pin comment, and the pin test's own docstring
+  named the contract v1, v3, or v4 in turn. Every one now names v5,
+  the head paragraph describes the current version's delta exactly
+  as the archive pattern promises, and the freeze declaration says
+  what the additive lane did to the frozen contract. The pin
+  itself healed its own blind spot: the test asserted the document
+  merely CONTAINS the v3 string - a string the frozen v3 archive
+  section satisfies forever - so it stayed green while the contract
+  moved twice; it now asserts the title names exactly the version
+  the code's `LEDGER_VERSION` constant speaks (the constant
+  pub(crate) for the pin), version-proof for every future bump.
+  The same pass registered the three docs the index was missing
+  (the CLI/UX audit battery record, the master asset governance
+  standard, the owner-verify record) - the registry is the estate
+  and every doc owns its row - and the comment-truth sweep walked
+  every path reference in every comment and doc (244 referenced
+  paths): the six misses were frozen records and sibling-repo
+  pointers by law, zero live staleness left.
 - **fix: the early-closing head pipes are gone from the pipefail
   scripts - the SIGPIPE flake class heals tree-wide
   (night-cyber-blade-6, found by the org-move verification battery).**

@@ -5,23 +5,24 @@
 
 # The Evidence Ledger Specification
 
-**Evidence Ledger Specification v4**
+**Evidence Ledger Specification v5**
 
 This document is the citable definition of the Evidence Ledger
 output format - the block structure zejtron prints for every
-question it answers. v1 (Frozen), v2 (Frozen), and v3 (Frozen)
-remain citable history: every consumer pinned against them can
-find their contracts in the archive below. v4 changes exactly one
-thing, in the JSON surface (section 5): the changes block speaks
-the port lane's uniform dialect - `unavailable` became `available`
-(inverted), `rows` became `events`, and the per-window attribution
-count `unaccounted` joined the block - so one jq script iterates
-`.changes.events[]` across every event-window command (`why`,
-`port --since`, `holds --since`, `touch --since`), and a window
-that saw nothing answers `"events":[]`, never null. The row shape
-(v3's), the text grammar, the tier vocabulary, and the four laws
-are unchanged. A change to any of them is a new specification
-version and a breaking event, not an edit.
+question it answers. v1 (Frozen), v2 (Frozen), v3 (Frozen), and
+v4 (Frozen) remain citable history: every consumer pinned against
+them can find their contracts in the archive below. v5 changes
+exactly one thing, in the JSON surface (section 5): the runs row
+grows a typed `container` object - the runtime word the cgroup
+names (docker, containerd, cri-o, podman, lxc) and the container
+id, `null` when the cgroup names no container - additive and
+null-valued for every non-containerized render, so a pre-v5
+consumer reads the absent field as `null` and every older render
+is byte-identical (night-lts-p1, the audit's R-7). The row shape's
+other fields (v4's), the changes dialect, the text grammar, the
+tier vocabulary, and the four laws are unchanged. A change to any
+of them is a new specification version and a breaking event, not
+an edit.
 
 The reference implementation is zejtron's `src/evidence/` module,
 and the repository carries a drift pin: a test reads this document's

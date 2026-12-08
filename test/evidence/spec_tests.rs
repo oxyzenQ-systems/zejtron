@@ -2,20 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 //! The spec drift pin (night-improve-44): docs/EVIDENCE-LEDGER.md is
-//! the citable contract - Evidence Ledger Specification v3 -
-//! and this file is the clamp that keeps the document and the code
-//! from drifting apart. The pin reads the spec's machine-readable
-//! tier block (the fenced ```ledger-tiers``` section) and demands
-//! exactly the four [`Provenance`] tags, in tier order.
+//! the citable contract - the Evidence Ledger Specification, at the
+//! version the code's `LEDGER_VERSION` constant names - and this
+//! file is the clamp that keeps the document and the code from
+//! drifting apart. The pin reads the spec's machine-readable tier
+//! block (the fenced ```ledger-tiers``` section) and demands exactly
+//! the four [`Provenance`] tags, in tier order, and it reads the
+//! spec's version line against the constant, so a version bump that
+//! forgets the document's title fails the build instead of shipping
+//! a doc that names a contract the code no longer speaks.
 //!
 //! The count of four is not only a runtime assertion: the
 //! `tier_index` match below carries NO wildcard arm, so a fifth
 //! `Provenance` variant is a compile error in this file before it
 //! can be a format break anywhere else. A new source class fits
-//! inside the four (the spec's law) or the author writes
-//! specification v4 - there is no silent third option.
+//! inside the four (the spec's law) or the author writes the next
+//! specification version - there is no silent third option.
 
 use super::Provenance;
+use crate::evidence::json::LEDGER_VERSION;
 
 /// The spec document, compiled into the test binary: the pin reads
 /// the exact bytes the repository ships, not a copy.
@@ -68,10 +73,18 @@ fn spec_tier_block() -> Vec<String> {
 }
 
 #[test]
-fn the_spec_declares_itself_v3() {
+fn the_spec_declares_the_version_the_code_speaks() {
+    // The title line must name the constant's version - the pin is
+    // version-proof (night-depth-cleanup-Z-1): a hand-copied v3 in
+    // this assertion stayed green while the contract moved twice,
+    // because the archived v3 section satisfied the contains check.
+    // The constant is the single source of truth now.
     assert!(
-        SPEC_MD.contains("Evidence Ledger Specification v3"),
-        "the spec's version line drifted - the citable contract is v3"
+        SPEC_MD.contains(&format!(
+            "**Evidence Ledger Specification v{LEDGER_VERSION}**"
+        )),
+        "the spec's version line drifted - the citable contract is \
+         v{LEDGER_VERSION} and the document's title must say so"
     );
     // The frozen versions stay citable history: the document names
     // each version it superseded, so a v1- or v2-pinned consumer
