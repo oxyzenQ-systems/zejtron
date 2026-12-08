@@ -60,6 +60,27 @@ v11.0.0
 
 ### Fixed
 
+- **security: the codeql-action lane rides full commit SHA pins - the
+  last moving tag in the estate closes (night-cyber-blade-1, the
+  release-signing audit's one real finding).** The three `uses:`
+  references in .github/workflows/codeql.yml were the repo's only
+  actions left on a mutable upstream tag (`@v4`), by a documented
+  stance that SHA-pinning would freeze the security scanner. The
+  audit verdict: the freeze argument inverted the actual exposure -
+  a mutable tag is a supply-chain channel whose writes upstream
+  control, and every other third-party action in this repo already
+  carries the SHA law. All three steps (init, autobuild, analyze)
+  now pin
+  `915412ff23e8b7659517e607487dbeae018f2934`
+  (`v4.39.5`, the exact commit the moving `@v4` tag pointed at on
+  2026-12-08, so the change is behavior-identical on the day it
+  landed) with a `# v4.39.5, SHA pin` version token, the same
+  contract as every other pin: the actions-pin freshness gate
+  (gate-keepers section 17) now tracks this pin like the rest of
+  the estate and heals it on the next upstream release. The
+  deliberate-exception comment block was rewritten with the pin;
+  no other file carries it.
+
 - **doctor: the container classification names the field-report
   class - the init vocabulary, the cgroup vocabulary, and the
   hardware split (night-field-2, the v80.6.3 read-only field

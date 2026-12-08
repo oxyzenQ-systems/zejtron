@@ -95,22 +95,25 @@ jobs:
       # hardening posture; the triage lane closes anything raised
       # before the exclusion.
       #
-      # codeql-action is the ONE action deliberately left on a moving
-      # tag (github-org official): its value is tracking the current
-      # analyzers and query packs - SHA-pinning it would freeze the
-      # security scanner itself. Every other action in this repo is
-      # SHA-pinned.
+      # The codeql-action lane rides full commit SHA pins like every
+      # other third-party action in this repo (the night-cyber-blade-1
+      # audit close): the SHA is the supply-chain contract - a moving
+      # tag is mutable upstream, and every other pin in this estate
+      # already carries the same law. The version token in each
+      # comment names what the SHA resolves to, so the actions-pin
+      # freshness gate (gate-keepers section 17) can track upstream
+      # and the pin heals on the next upstream release.
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5, SHA pin
         with:
           languages: rust
           config-file: .github/codeql/codeql-config.yml
 
       - name: Build (autobuild)
-        uses: github/codeql-action/autobuild@v4
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5, SHA pin
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5, SHA pin
         with:
           category: /rust
           upload: true
