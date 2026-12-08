@@ -19,15 +19,15 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-08T12:45:57Z"
+generated = "2026-12-08T13:54:37Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "3c456f30bc1265d8c4de1871af1b0a8c9bdcb3c5a386d74d7eb74c99bde08983"
-built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
+ebpf_tree_blake3 = "d2425daa69f9ddcdee7ef912cf24ac5ca8d22ed5f321bc51b26f9c50562c9b7b"
+built_by = "oxyzenQ <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zejtron-ebpf"
-blake3 = "5046bd4c00c04db856d3a70c728d394a24275821c31ab7337f729ed9aef3728e"
+blake3 = "d4a3f656a1a4d6f2c7e73e4ca06d2d75b7a4117a3c3c90d9a5171b0b463aaa9b"
 size = 36592
 
 [contract]
