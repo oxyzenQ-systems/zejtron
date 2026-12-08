@@ -77,3 +77,67 @@ fn proc_net_no_readable_file_is_fail() {
     assert_eq!(check.status, CheckStatus::Fail);
     assert_eq!(check.check, "proc_net");
 }
+
+#[test]
+fn container_init_vocabulary_recognizes_the_field_report_class() {
+    // The 2026-12-08 field report: catatonit at PID 1, a /k8s.io/
+    // cgroup path, and no .dockerenv/.containerenv - the shape the
+    // old marker list classified "bare-metal or VM". Every runtime
+    // init in the vocabulary must match its sched first line (the
+    // kernel's "name (pid, #threads: N)" shape).
+    for (name, init) in [
+        ("catatonit (1, #threads: 1)", Some("catatonit")),
+        ("tini (195, #threads: 1)", Some("tini")),
+        ("dumb-init (1, #threads: 1)", Some("dumb-init")),
+        ("s6-svscan (1, #threads: 3)", Some("s6-svscan")),
+        ("conmon (100, #threads: 1)", Some("conmon")),
+        ("CATATONIT (1, #threads: 1)", Some("catatonit")),
+    ] {
+        assert_eq!(pid1_is_container_init(name), init, "sched line: {name}");
+    }
+}
+
+#[test]
+fn container_init_vocabulary_rejects_host_shapes() {
+    // The host shapes that must never match: the systemd/init family
+    // and an arbitrary non-init entrypoint name (the corroboration
+    // rule - an unknown name is evidence only when a marker already
+    // fired, never on its own).
+    for name in [
+        "systemd (1, #threads: 1)",
+        "init (1, #threads: 1)",
+        "my-entrypoint (1, #threads: 1)",
+        "",
+    ] {
+        assert_eq!(
+            pid1_is_container_init(name),
+            None,
+            "sched line must not match: {name}"
+        );
+    }
+}
+
+#[test]
+fn container_cgroup_vocabulary_covers_the_field_report_path() {
+    // The k8s.io/ containerd CRI shape (the field report host) and
+    // the other runtime fragments the historic /docker/, /kubepods/,
+    // and /lxc/ set missed.
+    for cg_line in [
+        "11:name=systemd:/k8s.io/c-6b180609-1463cd94",
+        "0::/docker/abc123",
+        "0::/libpod/abc123",
+        "12:pids:/kubepods/podabc",
+        "1:name=systemd:/lxc/container-0",
+    ] {
+        assert!(
+            CONTAINER_CGROUPS.iter().any(|frag| cg_line.contains(frag)),
+            "cgroup line must match a fragment: {cg_line}"
+        );
+    }
+    // A plain systemd host cgroup stays unrecognized.
+    assert!(
+        !CONTAINER_CGROUPS
+            .iter()
+            .any(|frag| "0::/system.slice/sshd.service".contains(frag))
+    );
+}

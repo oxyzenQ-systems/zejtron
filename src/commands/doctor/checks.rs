@@ -68,6 +68,72 @@ pub(super) fn distro_name() -> Option<String> {
     }
 }
 
+/// The container-init vocabulary: PID 1 binaries that exist only to
+/// reap zombies inside a container. Any of these names in
+/// /proc/1/sched is container evidence ON ITS OWN - the sandbox
+/// class that carries no /.dockerenv, no .containerenv, and a cgroup
+/// path the generic markers miss (the 2026-12-08 field report: a
+/// catatonit workspace whose only other signal was a /k8s.io/ cgroup
+/// path the marker list did not know, classified "bare-metal or VM").
+const CONTAINER_INITS: &[&str] = &[
+    "catatonit",
+    "tini",
+    "dumb-init",
+    "docker-init",
+    "s6-svscan",
+    "runsvdir",
+    "conmon",
+    "runc",
+    "crun",
+    "yacd",
+    "init-stage1", // gVisor's sentry init (runsc)
+];
+
+/// The container-runtime cgroup vocabulary: cgroup path fragments a
+/// container runtime stamps that the historic /docker/, /kubepods/,
+/// and /lxc/ set missed. The fragments: /k8s.io/ is the containerd
+/// CRI shape (k3s/k8s containerd sandboxes); /libpod/ is podman's
+/// cgroupfs driver; the engine scopes (`docker-`,
+/// `cri-containerd-`, `crio-`, `libpod-`) are the systemd-driver
+/// shapes. The same closed vocabulary the evidence ledger's runs-row
+/// container attribution reads, one vocabulary in two seats.
+const CONTAINER_CGROUPS: &[&str] = &[
+    "/docker/",
+    "/kubepods/",
+    "/lxc/",
+    "/k8s.io/",
+    "/libpod/",
+    "docker-",
+    "cri-containerd-",
+    "crio-",
+    "libpod-",
+];
+
+/// True when the first /proc/1/sched line names a known container
+/// init. The sched line rides the kernel's "name (pid, #threads: N)"
+/// shape, so the name is the token before the first " (".
+fn pid1_is_container_init(sched_first_line: &str) -> Option<&'static str> {
+    let name = sched_first_line.split(" (").next().unwrap_or("").trim();
+    CONTAINER_INITS
+        .iter()
+        .find(|init| name.eq_ignore_ascii_case(init))
+        .copied()
+}
+
+/// True when the CPU flags carry the hypervisor bit: the report can
+/// then say "VM" instead of the ambiguous "bare-metal or VM" (the
+/// 2026-12-08 field report: a KVM guest classified as "bare-metal or
+/// VM (no container markers found)" while the hypervisor flag sat
+/// readable in /proc/cpuinfo).
+fn cpu_says_virtualized() -> bool {
+    fs::read_to_string("/proc/cpuinfo")
+        .map(|cpu| {
+            cpu.lines()
+                .any(|line| line.starts_with("flags") && line.contains("hypervisor"))
+        })
+        .unwrap_or(false)
+}
+
 pub(super) fn check_container() -> CheckResult {
     let mut evidence = Vec::new();
     // /.dockerenv is the classic Docker marker
@@ -78,18 +144,26 @@ pub(super) fn check_container() -> CheckResult {
     if Path::new("/run/.containerenv").exists() {
         evidence.push("/run/.containerenv".to_owned());
     }
-    // /proc/1/cgroup containing /docker/ or /kubepods/ indicates a container
+    // /proc/1/cgroup naming a container-runtime path fragment
     if let Ok(cg) = fs::read_to_string("/proc/1/cgroup")
-        && (cg.contains("/docker/") || cg.contains("/kubepods/") || cg.contains("/lxc/"))
+        && CONTAINER_CGROUPS.iter().any(|frag| cg.contains(frag))
     {
         evidence.push("cgroup indicates container".to_owned());
     }
     // /proc/1/sched shows the init process name; in containers it's not "systemd" or "init"
     if let Ok(sched) = fs::read_to_string("/proc/1/sched") {
         let first_line = sched.lines().next().unwrap_or("");
-        // In a real host, PID 1 is usually systemd/init. In a container it's
-        // typically the entrypoint binary.
-        if !first_line.contains("systemd")
+        if let Some(init) = pid1_is_container_init(first_line) {
+            // A known container-init binary at PID 1 is evidence ON ITS
+            // OWN: catatonit/tini/conmon exist to sit inside a
+            // container, so the marker does not need corroboration
+            // (the 2026-12-08 field report class). The evidence item
+            // already says "pid 1", and the host-namespace pid and
+            // thread count are noise nested inside the row's evidence
+            // parens (night-improve-43) - the init name is the
+            // signal, so it rides alone.
+            evidence.push(format!("pid 1: {init}"));
+        } else if !first_line.contains("systemd")
             && !first_line.contains("init")
             && !first_line.contains("/sbin/init")
             && !first_line.is_empty()
@@ -97,12 +171,6 @@ pub(super) fn check_container() -> CheckResult {
             // Only flag if other evidence also present, to avoid false positives
             // on minimal hosts
             if !evidence.is_empty() {
-                // The sched first line rides the kernel's
-                // "name (pid, #threads: N)" shape: the evidence item
-                // already says "pid 1", and the host-namespace pid and
-                // thread count are noise nested inside the row's
-                // evidence parens (night-improve-43) - the init name
-                // is the signal, so it rides alone.
                 let init_name = first_line.split(" (").next().unwrap_or(first_line);
                 evidence.push(format!("pid 1: {init_name}"));
             }
@@ -110,10 +178,18 @@ pub(super) fn check_container() -> CheckResult {
     }
 
     if evidence.is_empty() {
+        // The no-marker verdict names the hardware class it measured:
+        // the hypervisor CPU flag splits "VM" from "bare-metal", so
+        // the row never claims more than it read.
+        let message = if cpu_says_virtualized() {
+            "VM (no container markers found)".to_owned()
+        } else {
+            "bare-metal (no container markers found)".to_owned()
+        };
         CheckResult {
             status: CheckStatus::Ok,
             check: "container",
-            message: "bare-metal or VM (no container markers found)".to_owned(),
+            message,
         }
     } else {
         CheckResult {
