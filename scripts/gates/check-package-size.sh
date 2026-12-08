@@ -82,7 +82,14 @@ MIB=$(awk -v b="$BYTES" 'BEGIN { printf "%.2f", b / 1048576 }')
 # names the heavyweight without opening anything. A .crate is a
 # gzipped tar with one top-level zejtron-<version>/ directory; the
 # -tv listing's size column is field 3 and the member path field 6.
-LARGEST=$(tar -tvzf "$CRATE" | awk '{print "  " $3, $6}' | sort -rn | head -5)
+# sed reads the whole stream instead of closing the pipe at five
+# lines (night-cyber-blade-6): a head that closes early SIGPIPE-
+# kills sort under pipefail, set -e ends the script mid-assignment
+# with exit 141 and no verdict, and the wholesale gate reddens on
+# a race a solo re-run cannot reliably reproduce - measured at
+# three exit-141 deaths in nine solo runs, with both wholesale
+# invocations failing on this seat, before this heal.
+LARGEST=$(tar -tvzf "$CRATE" | awk '{print "  " $3, $6}' | sort -rn | sed -n '1,5p')
 
 if [ "$BYTES" -ge "$CAP" ]; then
 	OVER=$(awk -v b="$BYTES" 'BEGIN { printf "%.2f", (b - 10485760) / 1048576 }')

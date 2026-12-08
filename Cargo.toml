@@ -12,7 +12,7 @@ authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 # validated as an SPDX expression (cargo-deny, the registry). The file
 # headers keep the human-readable "OR Commercial" spelling.
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
-repository = "https://github.com/oxyzenQ/zejtron"
+repository = "https://github.com/oxyzenQ-systems/zejtron"
 readme = "README.md"
 keywords = ["linux", "cli", "introspection", "processes", "diagnostics"]
 # Discoverability metadata, sibling-manifest lineage. Slugs validated

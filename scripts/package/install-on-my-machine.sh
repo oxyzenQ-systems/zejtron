@@ -32,7 +32,7 @@
 set -euo pipefail
 
 zejtron="zejtron"
-REPO_URL="https://github.com/oxyzenQ/zejtron"
+REPO_URL="https://github.com/oxyzenQ-systems/zejtron"
 
 usage() {
 	cat <<EOF

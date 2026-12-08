@@ -211,7 +211,11 @@ assert_no_warnings() {
 	local label="$2"
 	if grep -Eqi '(^|[[:space:]])warning:' "$tmpdir/${name}.log"; then
 		echo "error: the $label lane emitted warnings - the warning-denial law makes every build warning a failure" >&2
-		grep -Eni '(^|[[:space:]])warning:' "$tmpdir/${name}.log" | head -20 >&2
+		# sed caps at twenty without closing the pipe early - a
+		# head closing early SIGPIPE-kills grep under pipefail and
+		# the operator loses the hint line (night-cyber-blade-6,
+		# the size-cap seat's flake class).
+		grep -Eni '(^|[[:space:]])warning:' "$tmpdir/${name}.log" | sed -n '1,20p' >&2
 		echo "hint: fix the warning at its source. A stale ebpf-prebuilt lane notice has its own remedy: ./scripts/dev/bootstrap-ebpf.sh, then commit the refreshed ebpf-prebuilt/" >&2
 		exit 1
 	fi

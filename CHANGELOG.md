@@ -1009,6 +1009,40 @@ v11.0.0
 
 ### Changed
 
+- **project: every public repository address moves to the
+  organization - the personal-namespace URLs are swept out whole, and
+  the funding lane rides with it (night-cyber-blade-6).** The
+  repository transferred from `github.com/oxyzenQ/zejtron` to
+  `github.com/oxyzenQ-systems/zejtron`, and the tracked tree still
+  named the personal namespace in twenty-four places across sixteen
+  files: the five manifest `repository` fields (the root, ebpf,
+  proofs, and the two pidhide fixture manifests), the update lane's
+  API and releases constants with its 404 message, the info lane's
+  Source line with the test that pins it, the install and uninstall
+  package scripts' `REPO_URL`, the release verifier's `REPO_OWNER`,
+  NOTICE, TRADEMARK, the README's raw-asset, clone, and download
+  addresses, and the branding, licensing FAQ, and malice-audit
+  references. Every one now names the organization: GitHub's
+  transfer redirect keeps the old links resolving, but the tree
+  itself says the canonical address once, not the redirected one.
+  The funding lane moves with the repository: the GitHub funding
+  file reads `open_collective: oxyzenQ-systems` in place of the
+  personal Ko-fi, and the living docs that name the support channel
+  - the README's two sponsor badges, its Support and Public-policy
+  sections, the commercial license's Payment section, the licensing
+  FAQ's payment answer - name the organization's Open Collective in
+  the same pass, so the sponsor button and the docs claim one
+  channel. The personal-profile links stay as they are (the
+  trademark owner line, the README's trademark contact, the
+  commercial license's contact section, the maintainer key's source
+  note): the personal account still exists and is no part of the
+  transfer. The ebpf-prebuilt manifest rides the ebpf/Cargo.toml
+  address change: the build's self-heal refreshed the lane's
+  manifest (the tree hash and the generation stamp), and the
+  embedded object rebuilt byte-identical - the reproducible lane
+  answering the address change with proof, not noise. The audit
+  record for the sweep is
+  docs/ORG-MOVE-AUDIT-2026-12-08.md.
 - **support: every public crypto receive address is withdrawn - Ko-fi
   and the licensing email become the only channels
   (night-business-1).** The README's Support section, the commercial
@@ -1092,6 +1126,28 @@ v11.0.0
 
 ### Fixed
 
+- **fix: the early-closing head pipes are gone from the pipefail
+  scripts - the SIGPIPE flake class heals tree-wide
+  (night-cyber-blade-6, found by the org-move verification battery).**
+  The wholesale gate's package-size seat died a silent intermittent
+  death: the seat ran `tar | awk | sort -rn | head -5` under
+  `set -euo pipefail`, the head closed the pipe at five lines while
+  sort still had bytes to write, sort died on SIGPIPE (exit 141),
+  and set -e ended the script mid-assignment with no verdict at all
+  - measured at three exit-141 deaths in nine solo runs, with both
+  wholesale invocations failing on the seat, while single direct
+  re-runs passed often enough to hide the race. The heal replaces
+  every early-closing head with a sed that reads the whole stream
+  (`sed -n '1,5p'` shapes): the proven seat itself, the
+  version-anti-pattern gate's two violation printers (the same
+  head-closes-pipe shape in their failure path), the corpus
+  extractor's two kernel-image finders, and the build suite's
+  warning printer whose hint line an early death would swallow.
+  The sites already guarded by `|| true` and the single-line
+  `sed | head -1` readers (one short line, then EOF - no writer
+  left to kill) stay as they are: the class is closed where it
+  could bite, not rewritten where it cannot. The healed seat
+  passed fifteen consecutive solo runs after the fix.
 - **fix: the cgroup-sourced enrichment strings exit through the
   terminal-safety neutralizer (night-zen-lts-Z, the CWE-150 law the
   neutralizer's own docstring already named).** The enrichment strings

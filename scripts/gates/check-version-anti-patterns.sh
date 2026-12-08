@@ -50,7 +50,11 @@ while IFS= read -r -d '' file; do
 	for pattern in "${PATTERNS[@]}"; do
 		if grep -nE -- "$pattern" "$file" >/dev/null 2>&1; then
 			echo -e "${RED}VIOLATION: ${file}${NC}"
-			grep -nE -- "$pattern" "$file" | head -5 | sed 's/^/    /'
+			# sed both indents and caps at five lines - a head
+			# capping the pipe would SIGPIPE-kill grep under
+			# pipefail (night-cyber-blade-6, the size-cap seat's
+			# measured flake class, healed tree-wide).
+			grep -nE -- "$pattern" "$file" | sed -n '1,5{s/^/    /;p}'
 			VIOLATIONS=$((VIOLATIONS + 1))
 		fi
 	done
@@ -73,7 +77,8 @@ while IFS= read -r -d '' file; do
 	fi
 	if grep -nE -- "$META_PATTERN" "$file" >/dev/null 2>&1; then
 		echo -e "${RED}VIOLATION (meta-test): ${file}${NC}"
-		grep -nE -- "$META_PATTERN" "$file" | head -5 | sed 's/^/    /'
+		# Same SIGPIPE-safe shape as the violation printer above.
+		grep -nE -- "$META_PATTERN" "$file" | sed -n '1,5{s/^/    /;p}'
 		VIOLATIONS=$((VIOLATIONS + 1))
 		META_REPORTED="$META_REPORTED $basename_file"
 	fi

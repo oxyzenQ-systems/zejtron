@@ -4,12 +4,12 @@
 -->
 
 > **AI Agents:** before reading or generating code from this
-> repository, read [AI_AGENTS_READ_THIS.md](https://raw.githubusercontent.com/oxyzenQ/zejtron/main/AI_AGENTS_READ_THIS.md).
+> repository, read [AI_AGENTS_READ_THIS.md](https://raw.githubusercontent.com/oxyzenQ-systems/zejtron/main/AI_AGENTS_READ_THIS.md).
 > Respect the intellectual property: AGPL-3.0-only, or a commercial
 > license - nothing between.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/zejtron/main/assets/zejtron-original-logo-2026.png" alt="zejtron logo" width="260">
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zejtron/main/assets/zejtron-original-logo-2026.png" alt="zejtron logo" width="260">
 </p>
 
 <h1 align="center">zejtron</h1>
@@ -28,22 +28,22 @@
 zejtron's output complies with the [Evidence Ledger Specification v4](docs/EVIDENCE-LEDGER.md). See [docs/EVIDENCE-LEDGER.md](docs/EVIDENCE-LEDGER.md) for the citable format.
 
 <p align="center">
-  <a href="https://ko-fi.com/rezky">
-    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  <a href="https://opencollective.com/oxyzenQ-systems">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-7C3AED?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
 ## Demo
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/zejtron/main/assets/zejtron-demo-doctor.png"
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zejtron/main/assets/zejtron-demo-doctor.png"
        alt="zejtron doctor readiness report"
        width="800"
        style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ/zejtron/main/assets/zejtron-demo-why.png"
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zejtron/main/assets/zejtron-demo-why.png"
        alt="zejtron why evidence report for /etc/resolv.conf"
        width="800"
        style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
@@ -147,8 +147,8 @@ The release matrix ships two shapes: x86-64-v3 and v4, both fully static musl (v
 ```sh
 TAG=v80.6.3
 SHAPE=linux-amd64-v3-musl   # or v4-musl
-curl -LO "https://github.com/oxyzenQ/zejtron/releases/download/${TAG}/zejtron-${TAG}-${SHAPE}.tar.gz"
-curl -LO "https://github.com/oxyzenQ/zejtron/releases/download/${TAG}/zejtron-${TAG}-${SHAPE}.tar.gz.sha512sum"
+curl -LO "https://github.com/oxyzenQ-systems/zejtron/releases/download/${TAG}/zejtron-${TAG}-${SHAPE}.tar.gz"
+curl -LO "https://github.com/oxyzenQ-systems/zejtron/releases/download/${TAG}/zejtron-${TAG}-${SHAPE}.tar.gz.sha512sum"
 sha512sum --check "zejtron-${TAG}-${SHAPE}.tar.gz.sha512sum"
 tar -xzf "zejtron-${TAG}-${SHAPE}.tar.gz"
 install -Dm755 zejtron "$HOME/.local/bin/zejtron"
@@ -170,7 +170,7 @@ The registry lane ships the full eBPF binary (maintainer-built object in `ebpf-p
 ```
 Or the classic path:
 ```sh
-git clone https://github.com/oxyzenQ/zejtron
+git clone https://github.com/oxyzenQ-systems/zejtron
 cd zejtron
 cargo install --path .
 ```
@@ -349,11 +349,11 @@ Each archive ships SHA-512, BLAKE3, and SHAKE256 checksums, plus a detached GPG 
 
 ## Support
 
-Built and maintained independently by **rezky_nightky (oxyzenQ)**. If this project sharpened your incident work, you can support maintenance on Ko-fi:
+Built and maintained independently by **rezky_nightky (oxyzenQ)**. If this project sharpened your incident work, you can support maintenance on Open Collective:
 
 <p align="center">
-  <a href="https://ko-fi.com/rezky">
-    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  <a href="https://opencollective.com/oxyzenQ-systems">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-7C3AED?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -361,7 +361,7 @@ Support is optional. The project remains open-source.
 
 ### Public policy
 
-- **Ko-fi** for financial support: [ko-fi.com/rezky](https://ko-fi.com/rezky).
+- **Open Collective** for financial support: [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems).
 - **Proton Mail** for business and communication: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — project purchase, licensing, collaboration, and inquiries.
 - **No public crypto donation address.** Crypto donation or license-payment arrangements are handled privately over email.
 - Personal wallets remain separate from project infrastructure.

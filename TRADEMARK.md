@@ -6,7 +6,7 @@
 # zejtron Trademark & Intellectual Property
 
 **Owner:** rezky_nightky (oxyzenQ)
-**Repository:** https://github.com/oxyzenQ/zejtron
+**Repository:** https://github.com/oxyzenQ-systems/zejtron
 **License:** AGPL-3.0-only OR Commercial (source code; see [NOTICE](NOTICE))
 
 ## 1. Copyright & Ownership

@@ -99,8 +99,11 @@ case "$INPUT" in
 	dpkg-deb -x "$INPUT" "$WORK/pkg" || die "cannot unpack the deb '$INPUT'"
 	# Ubuntu/Debian linux-image packages carry the compressed kernel
 	# at ./boot/vmlinuz-<version> (some layouts ride
-	# ./usr/lib/modules/<version>/vmlinuz).
-	KIMG=$(find "$WORK/pkg" -type f \( -path '*/boot/vmlinuz*' -o -path '*/usr/lib/modules/*/vmlinuz' \) | head -n 1)
+	# ./usr/lib/modules/<version>/vmlinuz). sed reads the whole find
+	# stream instead of closing the pipe at the first hit - a head
+	# closing early SIGPIPE-kills find under pipefail
+	# (night-cyber-blade-6, the size-cap seat's flake class).
+	KIMG=$(find "$WORK/pkg" -type f \( -path '*/boot/vmlinuz*' -o -path '*/usr/lib/modules/*/vmlinuz' \) | sed -n '1p')
 	[[ -n "$KIMG" ]] || die "the deb carries no vmlinuz (layout drifted?)"
 	cp "$KIMG" "$KERNEL_IMG"
 	;;
@@ -110,7 +113,8 @@ case "$INPUT" in
 	tar -xf "$WORK/pkg.tar" -C "$WORK" ./usr/lib/modules 2>/dev/null ||
 		tar -xf "$WORK/pkg.tar" -C "$WORK" ||
 		die "cannot unpack the arch package tarball"
-	KIMG=$(find "$WORK" -type f -path '*/usr/lib/modules/*/vmlinuz' | head -n 1)
+	# Same SIGPIPE-safe sed shape as the deb lane above.
+	KIMG=$(find "$WORK" -type f -path '*/usr/lib/modules/*/vmlinuz' | sed -n '1p')
 	[[ -n "$KIMG" ]] || die "the arch package carries no vmlinuz (layout drifted?)"
 	cp "$KIMG" "$KERNEL_IMG"
 	;;

@@ -146,7 +146,7 @@ crate, no timezone database in the binary:
 External projects or articles referencing zejtron should:
 
 - Use the correct project name: zejtron (lowercase, per section 2)
-- Link to the official repository: <https://github.com/oxyzenQ/zejtron>
+- Link to the official repository: <https://github.com/oxyzenQ-systems/zejtron>
 
 ---
 

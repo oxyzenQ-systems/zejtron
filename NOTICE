@@ -23,4 +23,4 @@ the filesystem and never modifies system state. The release lanes —
 source builds, the crates.io registry lane, and GitHub Release
 binaries — ship the same source of truth (see docs/VERIFY_RELEASE.md).
 
-Repository: https://github.com/oxyzenQ/zejtron
+Repository: https://github.com/oxyzenQ-systems/zejtron

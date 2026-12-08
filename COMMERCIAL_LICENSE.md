@@ -264,7 +264,7 @@ instructions for your tier and term. No public payment addresses are
 published anywhere in this repository.
 
 **Voluntary support** (not a license payment) goes through
-[Ko-fi](https://ko-fi.com/rezky).
+[Open Collective](https://opencollective.com/oxyzenQ-systems).
 
 > **Deprecated addresses.** Revisions of this repository before
 > 2026-12-01 published crypto receive addresses (Solana, Ethereum,

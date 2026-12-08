@@ -237,7 +237,7 @@ fn version_body() -> String {
         view.depth_line,
         copyright,
         LICENSE_LINE.to_owned(),
-        "Source: https://github.com/oxyzenQ/zejtron".to_owned(),
+        "Source: https://github.com/oxyzenQ-systems/zejtron".to_owned(),
     ]
     .join("\n")
 }
@@ -282,7 +282,7 @@ pub(crate) mod commit_sig;
 /// Depth-matrix: fp=<16 lowercase hex> status=verified anchor=b3:<64 lowercase hex> layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride zejtron sig)
 /// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
 /// License: AGPL-3.0-only OR Commercial
-/// Source: `<https://github.com/oxyzenQ/zejtron>`
+/// Source: `<https://github.com/oxyzenQ-systems/zejtron>`
 /// ```
 ///
 /// The `Depth-matrix:` line rides the status-green tier on a terminal

@@ -341,7 +341,7 @@ audited tree:
 
 ```
 git clone --depth=1 --single-branch --no-tags \
-  https://github.com/oxyzenQ/zejtron && cd zejtron
+  https://github.com/oxyzenQ-systems/zejtron && cd zejtron
 git rev-parse HEAD
 
 # 1. Network egress in the shipped surface

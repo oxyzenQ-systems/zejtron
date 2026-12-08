@@ -64,7 +64,7 @@ fn version_report_carries_build_time_line() {
         "Build-time: ",
         "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
         "License: AGPL-3.0-only OR Commercial",
-        "Source: https://github.com/oxyzenQ/zejtron",
+        "Source: https://github.com/oxyzenQ-systems/zejtron",
     ] {
         let count = body.lines().filter(|l| l.contains(line)).count();
         assert_eq!(count, 1, "line must appear exactly once: {line}");

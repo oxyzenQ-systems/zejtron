@@ -80,7 +80,7 @@ crypto receive addresses that older revisions of this project
 displayed (Solana, Ethereum, Bitcoin) are withdrawn — the wallet was
 deleted and has zero owner — so never send funds to them, however
 small. Voluntary support (not a license payment) goes through
-[Ko-fi](https://ko-fi.com/rezky). Full terms:
+[Open Collective](https://opencollective.com/oxyzenQ-systems). Full terms:
 [COMMERCIAL_LICENSE.md § Payment](../COMMERCIAL_LICENSE.md#5-payment).
 
 ## Do I need a license for hobby use?
@@ -119,7 +119,7 @@ no third path that leaves you clean.
 ## More questions?
 
 Email [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) or open an
-issue on [GitHub](https://github.com/oxyzenQ/zejtron).
+issue on [GitHub](https://github.com/oxyzenQ-systems/zejtron).
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

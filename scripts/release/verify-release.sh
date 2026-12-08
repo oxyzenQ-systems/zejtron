@@ -47,7 +47,7 @@
 
 set -u
 
-REPO_OWNER="oxyzenQ"
+REPO_OWNER="oxyzenQ-systems"
 REPO_NAME="zejtron"
 DEFAULT_PLATFORM="linux-amd64-v3-musl"
 

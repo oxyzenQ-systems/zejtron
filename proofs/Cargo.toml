@@ -62,7 +62,7 @@ version = "80.6.3"
 edition = "2024"
 publish = false
 license = "AGPL-3.0-only OR Commercial"
-repository = "https://github.com/oxyzenQ/zejtron"
+repository = "https://github.com/oxyzenQ-systems/zejtron"
 description = "Proof harnesses for zejtron's pure cores (proptest exhaustion on stable, Kani bounded model checking under the kani toolchain)."
 
 [dependencies]
