@@ -418,7 +418,7 @@ the certificate pins are `test/evidence/certificate_tests.rs` and
 a word every tool prints and none can prove. The cost contract
 publishes arithmetic instead: the eBPF instruction count per program
 (walked from the committed prebuilt object - a pure std ELF64 section
-walk, 12 program sections at 3156 instructions plus 583 shared, 3739 total),
+walk, 12 program sections at 3161 instructions plus 583 shared, 3744 total),
 the kernel-side ring bytes (1 MiB of rings - 512 KiB + 2 x 256 KiB, scanned from the BPF
 SOURCE so a resize moves the sum), and the runtime budgets (attach
 <= 2000 ms, userland address space <= 64 MiB enforced with

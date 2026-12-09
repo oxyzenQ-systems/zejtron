@@ -5,7 +5,7 @@
 
 # zejtron Roadmap
 
-> **Status:** the v80 LTS era (v80.6.0-dragon.1). The v5-era design
+> **Status:** the v80 LTS era (v80.6.3). The v5-era design
 > plan below shipped in v5.0.0 and is kept for history - the full
 > specification lives in [archive/v5.md](archive/v5.md); direction
 > moves under the freeze's own laws ([FREEZE.md](FREEZE.md),
@@ -111,12 +111,14 @@ Outcome: v5.0.0 release on main with full CI green.
 
 All releases must satisfy the following conditions before tagging:
 
-1. `./scripts/build.sh` passes on stable Rust.
+1. `./scripts/build.sh check-all` passes on the pinned Rust toolchain.
 2. `actionlint .github/workflows/*` passes with no warnings.
 3. `yamllint .github/workflows/*` passes with no warnings.
 4. `git diff --check` reports no whitespace errors.
-5. `bash -n check.sh version-to.sh` passes syntax validation.
-6. No source file exceeds 1000 LOC.
+5. `bash -n scripts/dev/version-to.sh scripts/build.sh` passes syntax
+   validation (the release-era check.sh was folded into build.sh).
+6. No Rust source file exceeds 600 LOC; no script exceeds 1000
+   (the `LOC_EXEMPT:` marker is the only script exemption).
 7. No new high-risk dependencies without written justification in the
    commit message.
 8. The release workflow stays green on the tagged commit.

@@ -79,7 +79,7 @@ Two structural decisions define the tool's footprint. Both are audited facts, no
 
 **Peak lean dependency.** The runtime graph is exactly three crates: `clap` (CLI), `aya` (eBPF loader), and `libc` (the one raw call for SIGPIPE reset). There is no `serde`, no `tokio`, no `libbpf`, no `chrono` (banned in `deny.toml`, replaced by Hinnant's `civil_from_days`), and no regex crate of any size - the pattern filter is std-only substring matching, and the one regex-shaped call site escapes its argument for `journalctl`'s own engine by hand (`night-dragon-maintenance-T1` removed a dead `regex-lite` that zero call sites imported). The JSON output lane hand-writes its serializer to keep the crate count at three. In comparison: `sysdig` carries libbpf and Lua; `bpftrace` carries LLVM and BCC.
 
-**Native kernel reader, not a wrapper.** The ten surfaces read `/proc` and `/sys` directly. Delete `ss`, `lsof`, and `ps` from the system — zejtron still answers byte for byte. The complete external-binary census is short, and every entry is an optional lane that degrades honestly when absent: `curl` (for `--check-update`), `journalctl` (optional log fallback), `dpkg`/`rpm`/`apk` (optional package ownership on those distros), and `uname` (readiness check). The Arch pacman database is read directly from `/var/lib/pacman`.
+**Native kernel reader, not a wrapper.** The ten surfaces read `/proc` and `/sys` directly. Delete `ss`, `lsof`, and `ps` from the system — zejtron still answers byte for byte. The complete external-binary census is short, and every entry is an optional lane that degrades honestly when absent: `curl` (for `--check-update`), `journalctl` (optional log fallback, also probed by the doctor's readiness checks beside `systemctl`), `dpkg`/`rpm`/`apk` (optional package ownership on those distros). Even the kernel release is read natively from `/proc/sys/kernel/osrelease` - the string `uname -r` prints, without the subprocess. The Arch pacman database is read directly from `/var/lib/pacman`.
 
 ### Origin projects (consolidated)
 
@@ -191,7 +191,7 @@ The build cross-compiles `ebpf/` (pure Rust, aya-ebpf) into thirteen program ent
 sudo zejtron doctor --attach   # plant the probes
 sudo zejtron doctor --detach   # the sledgehammer: unpin everything, idempotent
 ```
-After `--attach`, the process may exit. The pinned links keep programs attached; the pinned maps keep data. `--detach` sweeps the whole pin estate (legacy pins, foreign entries) — no manual `rm` is ever needed. Both verbs are quiet by default: the attach answers with one line — `eBPF probes attached successfully (12 programs, 12 links, 8 maps). Lazy Camera is now recording.` — and the detach with `eBPF probes detached (32 pins removed).`; run either with `-v` when you want the full report instead (every probe by name, the BTF verification claims, the whole pin list). The Lazy Camera architecture is exactly this: the kernel records into bounded rings, nothing streams to userspace, and the CLI wakes only to drain the window it was asked for, then exits. The doctor's `[eBPF]` section carries the camera's posture: `Mode: Lazy Camera (Kernel: recording | CLI: asleep)`.
+After `--attach`, the process may exit. The pinned links keep programs attached; the pinned maps keep data. `--detach` sweeps the whole pin estate (legacy pins, foreign entries) — no manual `rm` is ever needed. Both verbs are quiet by default: the attach answers with one line — `eBPF probes attached successfully (12 programs, 12 links, 8 maps; off-path truth: splice+memory-backed). Lazy Camera is now recording.` — and the detach with `eBPF probes detached (32 pins removed).`; run either with `-v` when you want the full report instead (every probe by name, the BTF verification claims, the whole pin list). The Lazy Camera architecture is exactly this: the kernel records into bounded rings, nothing streams to userspace, and the CLI wakes only to drain the window it was asked for, then exits. The doctor's `[eBPF]` section carries the camera's posture: `Mode: Lazy Camera (Kernel: recording | CLI: asleep)`.
 
 ### Usage
 
@@ -207,7 +207,7 @@ zejtron holds /etc/resolv.conf
 zejtron touch /etc/resolv.conf
 zejtron why /etc/resolv.conf --since 30s --trace --raw
 
-# Typed JSON for automation (Spec v4)
+# Typed JSON for automation (Spec v5)
 zejtron why /etc/passwd --print-json | jq '.measured[] | select(.kind=="size") | .bytes'
 zejtron proc --print-json | jq '.processes[] | select(.comm=="sshd") | .pid'
 zejtron holds 53 --print-json | jq '.verdict.supports'
@@ -234,7 +234,7 @@ zejtron why /etc/passwd -v
 
 - **v80.0.0 LTS freeze is in effect.** The CLI contract takes no breaking changes from v80.0.0 on; future releases carry bug fixes, compatibility, and performance only.
 - **Without sudo**, port owners and some holder details show as `unknown`. The kernel hides other users' context; zejtron reports what is visible.
-- **No subcommand wraps an external tool.** The ten surfaces read `/proc` and `/sys` directly. Optional external commands are `journalctl`, `dpkg`/`rpm`/`apk`, and `uname` — all degrade honestly when absent.
+- **No subcommand wraps an external tool.** The ten surfaces read `/proc` and `/sys` directly. Optional external commands are `journalctl` (the doctor's readiness probes also call `systemctl`), `dpkg`/`rpm`/`apk` — all degrade honestly when absent.
 - **Audit and journal evidence is best-effort**, depending on `/var/log/audit/audit.log` readability, `journalctl` availability, and retention.
 - **Inside a container**, zejtron sees the container's `/proc`. Host processes are not visible unless `--pid=host` is used.
 - **The eBPF lane ships unconditionally.** There is no snapshot-only build; the doctor names the lane in every binary.

@@ -60,6 +60,38 @@ v11.0.0
 
 ### Fixed
 
+- **docs: the stale-reference sweep, verified against the source (the
+  night-depth-cleanup-Z-1 audit's core-docs and camera-cost
+  batches).** Every claim was re-verified mechanically before it
+  landed - two of the audit's own claims failed verification and
+  were dropped (the offpath.rs/classify_pid rename claims: both
+  names are live in the source). What landed: the NOTICE fork-policy
+  summary cited TRADEMARK sections 2.4 and 3.1, which do not exist
+  (the document carries flat sections 1-6), and its contribution
+  fork clause contradicted the law it summarized (TRADEMARK §2/§4
+  require every fork to rename; the summary said contribution forks
+  keep the name) - it now cites §2 and §4 and states the law
+  faithfully. The README's external-binary census named `uname`,
+  which no code path spawns (the kernel release is read natively
+  from /proc/sys/kernel/osrelease), and missed `systemctl` (the
+  doctor's readiness probe) - both census lines now match the
+  source. The attach-line quotes in README and USAGE dropped the
+  `off-path truth: ...` clause the line has carried since
+  night-frontier-Z7; both now quote the source verbatim. The README
+  JSON section header said Spec v4 while the ledger speaks v5. The
+  ROADMAP status line carried the v80.6.0-dragon.1 era label (the
+  tree is at v80.6.3), and its release-gates list named a check.sh
+  that no longer exists (folded into build.sh) with a 1000-LOC Rust
+  cap that is 600 today. RULES.md's LOC scope said `src/**`,
+  `test/**`, `build.rs` while the gate walks every tracked `*.rs`
+  including `build/*.rs` and `ebpf/src/**`, and never mentioned the
+  `LOC_EXEMPT:` marker the scripts gate honors. CAMERA-COST.md
+  pinned a 16 KB object (it is 36 KB) and pre-Z11 instruction totals
+  (3156/3739; the pins in test/ebpf/cost_tests.rs sum to 3161/3744,
+  with vfs_rename 21->23 and vfs_unlink 36->39); INNOVATIONS.md
+  restated the same stale sums. All numbers were recomputed from the
+  committed pins, not estimated.
+
 - **doctor: the hygiene mode law's prose matches the code - 0640 is
   a finding, not an allowed seat (the night-depth-cleanup-Z-1
   audit's top-priority catch).** The scan reads `mode & 0o077`, so

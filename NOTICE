@@ -12,11 +12,13 @@ logo was created through AI-assisted generation under the direct,
 original creative direction and specific prompting of the owner.
 See TRADEMARK.md for usage terms.
 
-Forking policy (summary — see TRADEMARK.md §2.4 and §3.1 for full text):
-- Contribution forks (PRs back to upstream): allowed without permission.
-  Keep the zejtron name/branding unchanged.
-- Non-contribution forks (rebrand, relaunch, derivative product): require
-  owner discussion first. Must use a different name + different branding.
+Forking policy (summary — see TRADEMARK.md §2 and §4 for full text):
+- Contribution forks (PRs back to upstream): welcome without
+  trademark permission — the contribution flows through this
+  repository, which carries the zejtron name and branding.
+- Any published fork (rebrand, relaunch, derivative product):
+  requires a different project name and different branding
+  (the AGPL grants the code; the zejtron Marks never ride along).
 
 zejtron is a read-only introspection tool: it reads /proc, sysfs, and
 the filesystem and never modifies system state. The release lanes —

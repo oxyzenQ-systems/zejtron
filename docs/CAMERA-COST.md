@@ -19,7 +19,7 @@ corpus, and the witness estate that re-prove it per push.
 
 ## The eBPF instruction cost (compile-time, pinned)
 
-Derived from `ebpf-prebuilt/zejtron-ebpf.o` (16 KB): every PROGBITS
+Derived from `ebpf-prebuilt/zejtron-ebpf.o` (36 KB): every PROGBITS
 section named `kprobe/*` or `tracepoint/*` is one program; one BPF
 instruction is 8 bytes. The derivation harness prints this table
 (`cargo test cost -- --nocapture`); the pins
@@ -39,9 +39,9 @@ instruction is 8 bytes. The derivation harness prints this table
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
 | `tracepoint/sock/inet_sock_set_state` | 261 |
-| programs total | **3156** |
+| programs total | **3161** |
 | `.text` (shared helper text) | 583 |
-| **the whole camera** | **3739** |
+| **the whole camera** | **3744** |
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice
@@ -78,7 +78,7 @@ backed class, data never a compiled guess). The shared text grew
 The price of closing the tmpfs/ramfs/memfd residual: 287
 instructions, bounded by questions like every walk before it.
 
-For scale: a 3739-instruction camera is still a few microseconds of
+For scale: a 3744-instruction camera is still a few microseconds of
 work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.

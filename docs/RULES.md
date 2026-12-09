@@ -14,7 +14,8 @@ All contributors and maintainers must follow these rules.
 
 Rust source files must stay under **600 lines of code**. The scope is
 every tracked `*.rs` file anywhere in the tree: `src/**`, `test/**`,
-and `build.rs` (`scripts/gates/check-loc.sh`, wired as gate-keepers
+`build.rs`, `build/*.rs` (the build scripts), and `ebpf/src/**` (the
+probe crate) (`scripts/gates/check-loc.sh`, wired as gate-keepers
 section 9; the checker walks the git index by file type, so a new
 over-cap file fails before the commit). When a file approaches the
 cap, it must be split by responsibility before it becomes a
@@ -30,7 +31,11 @@ under **1000 lines** (`scripts/gates/check-scripts-loc.sh`,
 gate-keepers section 12). The budget is wider than Rust's on purpose:
 a one-shot harness legitimately bundles its constants, its stage
 table, and its verdict plumbing in one self-contained file - but no
-script grows unbounded; the split into modules is the remedy.
+script grows unbounded; the split into modules is the remedy. One
+escape hatch exists, and it lives with the file it exempts: a script
+over the cap may carry a `# LOC_EXEMPT: <one-line justification>`
+marker near its top, and the gate counts it as declared rather than
+violating - the justification is reviewed wherever the file is.
 
 ### Exclusions
 
