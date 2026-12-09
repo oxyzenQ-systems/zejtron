@@ -82,10 +82,17 @@ fi
 
 # One advisory row per line, TSV:
 #   workspace | kind | id | package | version | severity | patched
-# cargo-audit prints advisory-driven findings (vulnerabilities,
-# unmaintained, unsound) and registry-only yanked entries in
-# different shapes; the coalescing reads both, and the row count -
-# not any one field - drives the verdict.
+# The JSON contract is pinned by the scanner the lane installs
+# (cargo-audit 0.22.2, rustsec 0.33.0): `.vulnerabilities` is an
+# object whose `list` array carries the vulnerabilities, while every
+# `.warnings` bucket (unmaintained, unsound, yanked, notice) is a
+# plain array keyed by the warning kind. Reading them through the
+# same `.list` lens crashed the whole pass the first time a bucket
+# held a real finding (the pre-pass death of run 48241522579) - the
+# row count, not any one field, drives the verdict, so the coalescing
+# below reads each bucket in its own shape. `notice` entries are the
+# informational advisories; they ride as kind "informational", the
+# soft layer the post-pass reports without failing the lane.
 findings_for() {
 	local lock="$1" workspace="$2" out="$3" dest="$4" json rc
 	json="$out.json"
@@ -112,6 +119,8 @@ findings_for() {
 		echo "::error::AXP1-ZnQ: cargo audit output is not valid JSON for $workspace ($lock)" >&2
 		exit 1
 	fi
+	# warnings.notice rides as kind "informational" (the soft layer),
+	# the advisory-driven buckets keep their own names.
 	jq -r '
 		def rows(kind):
 			(.list // [])[] |
@@ -121,11 +130,19 @@ findings_for() {
 			 (.package.version // .version // "?"),
 			 (.advisory.metadata.severity // "unspecified"),
 			 ((.versions.patched // []) | join(","))] | @tsv;
+		def warnrows(bucket; kind):
+			((.warnings // {})[bucket] // [])[]
+			| [kind,
+			 (.advisory.id // .id // kind),
+			 (.package.name // "?"),
+			 (.package.version // "?"),
+			 (.advisory.metadata.severity // "unspecified"),
+			 ((.versions.patched // []) | join(","))] | @tsv;
 		(.vulnerabilities | rows("vulnerability")),
-		(.warnings.unmaintained | rows("unmaintained")),
-		(.warnings.unsound | rows("unsound")),
-		(.warnings.yanked | rows("yanked")),
-		(.informational | rows("informational"))
+		warnrows("unmaintained"; "unmaintained"),
+		warnrows("unsound"; "unsound"),
+		warnrows("yanked"; "yanked"),
+		warnrows("notice"; "informational")
 	' "$json" | awk -v ws="$workspace" 'BEGIN { OFS = "\t" } { print ws, $0 }' >>"$dest"
 }
 

@@ -60,6 +60,36 @@ v11.0.0
 
 ### Fixed
 
+- **ci: the AXP1-ZnQ verdict reads the cargo-audit JSON in its real
+  shape - the first finding the advisory layer ever saw killed the
+  whole pre-pass (the dispatch run 48241522579 death).** The jq
+  coalescing in `scripts/ci/supplychain-verdict.sh` read every
+  findings container through one `.list` lens, but the pinned
+  scanner's report (cargo-audit 0.22.2, rustsec 0.33.0) carries the
+  vulnerabilities in `.vulnerabilities.list` while every warnings
+  bucket (unmaintained, unsound, yanked, notice) is a plain array
+  keyed under `.warnings`. The mismatch was latent, not hypothetical:
+  48 prior weekly runs stayed green only because every container was
+  empty, so the day the advisory database finally held a real finding
+  for a workspace (serde 1.0.229 yanked, hitting `ebpf/`,
+  `proofs/`, and `test-fixtures/pidhide/ebpf/`), the pre-pass died
+  on `jq: Cannot index array with "list"` (exit 5) before the sweep
+  could run - the ship lane was dark and the Sunday commit never
+  started. The coalescing now reads each container in its own shape:
+  the vulnerabilities keep the `.list` walk, the warning buckets
+  walk their arrays directly, and `.warnings.notice` (the
+  informational advisories, previously a dead `.informational`
+  pointer that never existed in this scanner's output) rides as kind
+  `informational` - the soft layer the post-pass reports without
+  failing the lane. Fail-closed preserved: scanner exit codes beyond
+  0/1 still fail the lane, a zero-document report still fails the
+  type check, and the scenario-B verdict still exits 1 with CALL
+  OWNER. Verified end-to-end on the real tree: the pre-pass stores
+  the 9 real yanked findings, the weekly sweep lifts serde
+  1.0.229 -> 1.0.230, and the post-pass speaks PASS with all 9
+  cleared by the sweep (scenario A) - the first time this lane has
+  ever parsed a real finding in either direction.
+
 - **security: the codeql-action lane rides full commit SHA pins - the
   last moving tag in the estate closes (night-cyber-blade-1, the
   release-signing audit's one real finding).** The three `uses:`
