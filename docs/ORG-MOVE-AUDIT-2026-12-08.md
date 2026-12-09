@@ -192,12 +192,13 @@ tax-deductibility wording anywhere on the page. The funding target
 exists; it cannot accept contributions yet. The README's support
 section now names that boundary in the same breath as the claim (the
 badge text changed from "support" to "pending approval"), the
-tax-deductibility claim is withheld until the approval lands, and the
-`.github/FUNDING.yml` lane is parked with a dated comment in the same
-change - the GitHub sponsor button should not advertise a lane that
-cannot take money today. The re-enable condition is named where the
-line is commented: uncomment the `open_collective` line once Open
-Source Collective approves the collective.
+tax-deductibility claim is withheld until the approval lands. The
+`.github/FUNDING.yml` lane was parked for one commit and then
+returned to active by owner decision, same day: the pending approval
+is the owner's business, the lane stays live while it is handled, and
+the only durable change is the README boundary - the badge reads the
+page's real state and no tax-deductibility claim is made before the
+approval lands.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
