@@ -32,8 +32,12 @@ where the bytes are pinned.
 The three donation QR codes that joined the original signed set were
 withdrawn on 2026-12-01 (the owner retired every public crypto
 receive address); their digest lines left the registry and the
-sidecar in the same change - the removal is a decision, named where
-the bytes are pinned. The machine-readable sidecar is
+sidecar in the same change - the removal is a decision, named
+where the bytes are pinned. The two demo captures were replaced on
+2026-12-09 with the owner's refreshed screenshots (same names, same
+surfaces, 1100x736 each); their digest lines and sizes moved in the
+same change - the replacement is a decision, named where the bytes
+are pinned. The machine-readable sidecar is
 [signature.b3sum](signature.b3sum),
 kept in `b3sum -c` format so the check below is the whole protocol.
 
@@ -43,8 +47,8 @@ kept in `b3sum -c` format so the check below is the whole protocol.
 |---|---|---|
 | `assets/gpg/maintainer-9877FF11433117A3.asc` | the pinned maintainer public key - the D5 verifier's import | 2,264 |
 | `assets/gpg/pinned-maintainer-fpr.txt` | the pinned primary fingerprint - build and runtime read the same bytes | 40 |
-| `assets/zejtron-demo-doctor.png` | the doctor surface demo capture | 549,752 |
-| `assets/zejtron-demo-why.png` | the why surface demo capture | 471,442 |
+| `assets/zejtron-demo-doctor.png` | the doctor surface demo capture | 153,015 |
+| `assets/zejtron-demo-why.png` | the why surface demo capture | 91,244 |
 | `assets/zejtron-original-logo-2026.png` | the official logo | 1,253,201 |
 
 The canonical digests, in `b3sum -c` checksum format (paths relative to
@@ -53,8 +57,8 @@ the repository root, byte-for-byte the sidecar):
 ```text
 f299880f9ddfdc01c72593ded89051b81b0f3c0e3328ff340dc0451a7e61893c  assets/gpg/maintainer-9877FF11433117A3.asc
 82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f  assets/gpg/pinned-maintainer-fpr.txt
-08bc6533734aa4a0f34e995016849f79af5f9bdf11ee43053f645bdecb1edd63  assets/zejtron-demo-doctor.png
-d01fdbd049cf1b49a47d91c3ad793e25e618f5fe4ead01bb408c68e994aee16b  assets/zejtron-demo-why.png
+973d2ce454201fbf8e74f7bce722affaf5bbcbbe1e966186c54f19ef69fac4d0  assets/zejtron-demo-doctor.png
+a3c2485ac384a385fde8b1c52050d7129fb17c62b0cfd11403430dc42ba8f6dd  assets/zejtron-demo-why.png
 aeba8ddcc80c053c6e6ea9fa589896ac3a7fa6a647013dd054a6fa376b766230  assets/zejtron-original-logo-2026.png
 ```
 
