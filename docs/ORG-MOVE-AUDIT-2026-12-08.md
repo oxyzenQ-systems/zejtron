@@ -181,7 +181,25 @@ tree names the personal namespace for the project; the
 personal-profile links that remain are the maintainer's own
 identity, checked live and kept on purpose.
 
-<!-- ZEJTRON-DISCLAIMER -->
+## The follow-up finding (night-independent-1, 2026-12-09): exists is not accepts
+
+The re-verification one day later caught what the HTTP-200 seat could
+not see: `https://opencollective.com/oxyzenQ-systems` still answers
+200 (the 404 control probe still answers 404), but the page banner
+reads "Collective pending approval. Awaiting approval from Open
+Source Collective" - no donate button, no contribution tiers, no
+tax-deductibility wording anywhere on the page. The funding target
+exists; it cannot accept contributions yet. The README's support
+section now names that boundary in the same breath as the claim (the
+badge text changed from "support" to "pending approval"), the
+tax-deductibility claim is withheld until the approval lands, and the
+`.github/FUNDING.yml` lane is parked with a dated comment in the same
+change - the GitHub sponsor button should not advertise a lane that
+cannot take money today. The re-enable condition is named where the
+line is commented: uncomment the `open_collective` line once Open
+Source Collective approves the collective.
+
+
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -74,13 +74,17 @@ pull request works too.
 
 Payment is arranged privately by email: send a licensing inquiry to
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) naming your tier and
-term, and the owner replies with the payment instructions. No public
-payment addresses are published in this repository. Warning: the
-crypto receive addresses that older revisions of this project
-displayed (Solana, Ethereum, Bitcoin) are withdrawn — the wallet was
-deleted and has zero owner — so never send funds to them, however
-small. Voluntary support (not a license payment) goes through
-[Open Collective](https://opencollective.com/oxyzenQ-systems). Full terms:
+term, and the owner replies with the payment instructions. Settlement
+is crypto-only by owner decision (2026-12-09); the route is provided
+privately per transaction, and no public payment addresses are
+published in this repository. Warning: the crypto receive addresses
+that older revisions of this project displayed (Solana, Ethereum,
+Bitcoin) are withdrawn — the wallet was deleted and has zero owner —
+so never send funds to them, however small. Voluntary support (not a
+license payment) goes through
+[Open Collective](https://opencollective.com/oxyzenQ-systems) — the
+collective is live but pending fiscal-host approval as of 2026-12-09,
+so donations open once Open Source Collective approves it. Full terms:
 [COMMERCIAL_LICENSE.md § Payment](../COMMERCIAL_LICENSE.md#5-payment).
 
 ## Do I need a license for hobby use?

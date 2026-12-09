@@ -258,13 +258,17 @@ The **OEM / Redistribution** tier additionally grants:
 
 ## 5. Payment
 
-Payment is **USD-pegged, arranged privately by email**: send the
-licensing inquiry first, and the owner replies with the payment
-instructions for your tier and term. No public payment addresses are
-published anywhere in this repository.
+Payment is **USD-pegged, settlement crypto-only, arranged privately
+by email** (the owner named the crypto-only rail in the 2026-12-09
+revision): send the licensing inquiry first, and the owner replies
+with the payment instructions - the private crypto route for your
+tier and term. No public payment addresses are published anywhere in
+this repository.
 
 **Voluntary support** (not a license payment) goes through
-[Open Collective](https://opencollective.com/oxyzenQ-systems).
+[Open Collective](https://opencollective.com/oxyzenQ-systems) — the
+collective is live but pending fiscal-host approval as of 2026-12-09;
+donations open once Open Source Collective approves it.
 
 > **Deprecated addresses.** Revisions of this repository before
 > 2026-12-01 published crypto receive addresses (Solana, Ethereum,
@@ -273,7 +277,9 @@ published anywhere in this repository.
 > Never send funds, however small, to any address from an older
 > revision of these documents; funds sent there are unrecoverable.
 > If you want to pay in crypto, say so in your licensing email and
-> the owner will provide the current route privately.
+> the owner will provide the current route privately. Crypto-only
+> settlement is the recorded rail since the 2026-12-09 revision; the
+> route is provided privately per transaction, never published.
 
 ## 6. Verification Process
 

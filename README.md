@@ -29,7 +29,7 @@ zejtron's output complies with the [Evidence Ledger Specification v5](docs/EVIDE
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">
-    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
+    <img src="https://img.shields.io/badge/Open%20Collective-pending%20approval-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Open Collective - pending fiscal-host approval">
   </a>
 </p>
 
@@ -349,21 +349,27 @@ Each archive ships SHA-512, BLAKE3, and SHAKE256 checksums, plus a detached GPG 
 
 ## Support
 
-Built and maintained independently by **rezky_nightky (oxyzenQ)**. If this project sharpened your incident work, you can support maintenance on Open Collective:
+Built and maintained independently by **rezky_nightky (oxyzenQ)**. There are two ways to support oxyzenQ-systems:
+
+### 1. Sponsor the infrastructure (Open Collective)
+
+General maintenance, CI runners, and LTS updates ride the [Open Collective](https://opencollective.com/oxyzenQ-systems), hosted by Open Source Collective as the fiscal host — they handle the money and the transparency reporting, so the project does not run a payment pipeline of its own. The boundary is named honestly: as of 2026-12-09 the collective is **pending fiscal-host approval** — the page is live, but it cannot accept contributions until Open Source Collective approves it, and no tax-deductibility claim is made before that approval lands. Once approved, this lane opens for one-click support.
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">
-    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
+    <img src="https://img.shields.io/badge/Open%20Collective-pending%20approval-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Open Collective - pending fiscal-host approval">
   </a>
 </p>
 
-Support is optional. The project remains open-source.
+### 2. Buy a commercial license (direct with the owner)
+
+Closed-source or enterprise use goes through [Commercial Licensing](#commercial-licensing): a direct transaction with the Architect, no intermediary. Pricing is USD-pegged from **$1,899/year** (the Professional tier); settlement is **crypto-only**, arranged privately by email per transaction. Contact [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) for the license agreement. This lane works today.
 
 ### Public policy
 
-- **Open Collective** for financial support: [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems).
+- **Open Collective** for financial support: [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems) — live, pending fiscal-host approval; donations open when approved.
 - **Proton Mail** for business and communication: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — project purchase, licensing, collaboration, and inquiries.
-- **No public crypto donation address.** Crypto donation or license-payment arrangements are handled privately over email.
+- **No public crypto donation address.** Crypto donation or license-payment arrangements are handled privately over email; license settlement is crypto-only by owner decision (2026-12-09).
 - Personal wallets remain separate from project infrastructure.
 
 > **Warning — withdrawn crypto addresses.** Earlier revisions of this project published crypto receive addresses (Solana, Ethereum, Bitcoin) as donation and license-payment routes. Every one of them is withdrawn as of 2026-12-01: the wallet behind them was deleted and has zero owner. Never send funds — however small — to any crypto address you saw in an older revision of this README or the license documents; funds sent there are unrecoverable. Any address still circulating as zejtron's is not ours. For crypto donation or license purchase, contact [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) instead.
@@ -396,7 +402,7 @@ The Personal tier (Free, AGPL-3.0) still covers hobby, learning, and open-source
 
 **Unauthorized use is theft.** Taking this code without contacting the owner and paying the license is prohibited. The honest paths are two: comply with AGPL-3.0-only, or buy the tier your use matches.
 
-Payment is arranged privately by email after the licensing inquiry. Licensing contact: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). Questions: [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md).
+Payment is USD-pegged and settled **crypto-only**, arranged privately by email after the licensing inquiry. Licensing contact: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). Questions: [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md).
 
 ## License
 

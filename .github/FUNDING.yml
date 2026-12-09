@@ -4,4 +4,11 @@
 # The single public financial-support channel. The Ko-fi lane retired
 # with the estate migration - the frozen release history keeps the
 # record.
-open_collective: oxyzenQ-systems
+# Parked on 2026-12-09 (night-independent-1): the oxyzenQ-systems
+# collective is live but pending fiscal-host approval from Open Source
+# Collective - the page answers 200 yet carries no donate button or
+# tiers, so the GitHub sponsor button would advertise a lane that
+# cannot accept contributions today. The re-enable condition is this
+# line itself: uncomment `open_collective` once the approval lands
+# (the README's support section names the same boundary).
+# open_collective: oxyzenQ-systems
