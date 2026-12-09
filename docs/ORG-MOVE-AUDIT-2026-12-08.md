@@ -199,7 +199,7 @@ cannot take money today. The re-enable condition is named where the
 line is commented: uncomment the `open_collective` line once Open
 Source Collective approves the collective.
 
-
+<!-- ZEJTRON-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 
