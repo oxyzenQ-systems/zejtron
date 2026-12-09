@@ -29,7 +29,7 @@ zejtron's output complies with the [Evidence Ledger Specification v5](docs/EVIDE
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">
-    <img src="https://img.shields.io/badge/Open%20Collective-pending%20approval-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Open Collective - pending fiscal-host approval">
+    <img src="https://img.shields.io/opencollective/all/oxyzenQ-systems.svg?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827&label=Support%20on%20Open%20Collective" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -353,11 +353,11 @@ Built and maintained independently by **rezky_nightky (oxyzenQ)**. There are two
 
 ### 1. Sponsor the infrastructure (Open Collective)
 
-General maintenance, CI runners, and LTS updates ride the [Open Collective](https://opencollective.com/oxyzenQ-systems), hosted by Open Source Collective as the fiscal host — they handle the money and the transparency reporting, so the project does not run a payment pipeline of its own. The boundary is named honestly: as of 2026-12-09 the collective is **pending fiscal-host approval** — the page is live, but it cannot accept contributions until Open Source Collective approves it, and no tax-deductibility claim is made before that approval lands. Once approved, this lane opens for one-click support.
+General maintenance, CI runners, and LTS updates ride the [Open Collective](https://opencollective.com/oxyzenQ-systems), hosted by Open Source Collective as the fiscal host — they handle the money and the transparency reporting, so the project does not run a payment pipeline of its own. Support is optional; the project remains open-source.
 
 <p align="center">
   <a href="https://opencollective.com/oxyzenQ-systems">
-    <img src="https://img.shields.io/badge/Open%20Collective-pending%20approval-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Open Collective - pending fiscal-host approval">
+    <img src="https://img.shields.io/opencollective/all/oxyzenQ-systems.svg?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827&label=Support%20on%20Open%20Collective" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -367,7 +367,7 @@ Closed-source or enterprise use goes through [Commercial Licensing](#commercial-
 
 ### Public policy
 
-- **Open Collective** for financial support: [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems) — live, pending fiscal-host approval; donations open when approved.
+- **Open Collective** for financial support: [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems).
 - **Proton Mail** for business and communication: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — project purchase, licensing, collaboration, and inquiries.
 - **No public crypto donation address.** Crypto donation or license-payment arrangements are handled privately over email; license settlement is crypto-only by owner decision (2026-12-09).
 - Personal wallets remain separate from project infrastructure.

@@ -82,9 +82,7 @@ that older revisions of this project displayed (Solana, Ethereum,
 Bitcoin) are withdrawn — the wallet was deleted and has zero owner —
 so never send funds to them, however small. Voluntary support (not a
 license payment) goes through
-[Open Collective](https://opencollective.com/oxyzenQ-systems) — the
-collective is live but pending fiscal-host approval as of 2026-12-09,
-so donations open once Open Source Collective approves it. Full terms:
+[Open Collective](https://opencollective.com/oxyzenQ-systems). Full terms:
 [COMMERCIAL_LICENSE.md § Payment](../COMMERCIAL_LICENSE.md#5-payment).
 
 ## Do I need a license for hobby use?

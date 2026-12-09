@@ -190,15 +190,18 @@ reads "Collective pending approval. Awaiting approval from Open
 Source Collective" - no donate button, no contribution tiers, no
 tax-deductibility wording anywhere on the page. The funding target
 exists; it cannot accept contributions yet. The README's support
-section now names that boundary in the same breath as the claim (the
-badge text changed from "support" to "pending approval"), the
-tax-deductibility claim is withheld until the approval lands. The
+section named that boundary in the same breath as the claim, and the
+tax-deductibility claim stayed withheld. The
 `.github/FUNDING.yml` lane was parked for one commit and then
 returned to active by owner decision, same day: the pending approval
-is the owner's business, the lane stays live while it is handled, and
-the only durable change is the README boundary - the badge reads the
-page's real state and no tax-deductibility claim is made before the
-approval lands.
+is the owner's business, the lane stays live while it is handled.
+The owner then took the lane one step simpler, same day: the user-
+facing docs drop the pending boundary entirely and the badges go
+dynamic - shields.io reads the backers-and-sponsors count live from
+the Open Collective API, so the README needs no edit as the lane
+comes up; this record keeps the honest page state (pending approval,
+no donate button, no tiers as of 2026-12-09) so the boundary is not
+lost, only moved off the storefront.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

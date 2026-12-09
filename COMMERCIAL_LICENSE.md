@@ -266,9 +266,7 @@ tier and term. No public payment addresses are published anywhere in
 this repository.
 
 **Voluntary support** (not a license payment) goes through
-[Open Collective](https://opencollective.com/oxyzenQ-systems) — the
-collective is live but pending fiscal-host approval as of 2026-12-09;
-donations open once Open Source Collective approves it.
+[Open Collective](https://opencollective.com/oxyzenQ-systems).
 
 > **Deprecated addresses.** Revisions of this repository before
 > 2026-12-01 published crypto receive addresses (Solana, Ethereum,
