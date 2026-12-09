@@ -19,16 +19,16 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-09T10:26:31Z"
+generated = "2026-12-09T18:30:51Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "bd38be19e92ee6dc7e19ac6cd28b24a99759dcf696ba1bbc613aeac4383d938c"
+ebpf_tree_blake3 = "28fe70f3b50dc9618c4dc010824d13758cd50efab24b810a727271e53deba50b"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zejtron-ebpf"
-blake3 = "a5a42d2457dd65dd9fb7c356b97f505d98fccba24f24d864630d74b9deda0d96"
-size = 36592
+blake3 = "eb5b2dde349d95f0baf21b4ad55167e3be89351c33e4f3028ae801b74198d460"
+size = 36584
 
 [contract]
 # The thirteen attach targets the loader plants (src/ebpf/loader.rs; the
@@ -36,4 +36,4 @@ size = 36592
 # consumer; a probe-set change rewrites this list in the same
 # commit that changes the ebpf/ tree.
 attach_targets = ["sched_process_exec", "inet_sock_set_state", "vfs_open", "raw_syscalls/sys_enter", "vfs_writev", "vfs_unlink", "vfs_rename", "sched_process_exit", "filemap_dirty_folio", "__set_page_dirty_nobuffers", "fault_dirty_shared_page", "wp_page_shared", "io_uring/io_uring_submit_sqe"]
-version = "80.7.0-rc.1"
+version = "80.7.0"
