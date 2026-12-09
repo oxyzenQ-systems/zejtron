@@ -15,6 +15,7 @@ frozen verbatim.
 
 ## [Released]
 
+v80.7.0-rc.1
 v80.6.3
 v80.6.3-dragon.1
 v80.6.2
