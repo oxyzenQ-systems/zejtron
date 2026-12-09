@@ -60,6 +60,25 @@ v11.0.0
 
 ### Fixed
 
+- **doctor: the hygiene mode law's prose matches the code - 0640 is
+  a finding, not an allowed seat (the night-depth-cleanup-Z-1
+  audit's top-priority catch).** The scan reads `mode & 0o077`, so
+  any group or world bit fails a secret-shaped file - the group-read
+  audit shape (0640) included - yet three prose seats claimed it was
+  an allowed convention shape: the module doc, the inline comment
+  at the mode check, and the clean-row verdict string the operator
+  reads (`no hygiene findings (secret-shaped /etc files
+  0600/0640, ...)`), plus this changelog's own hygiene entry. The
+  code is the truth (the audit verdict: a world-readable JWT and a
+  group-readable one leak to the same audience on a single-user
+  host), so the four prose seats now speak the law the code
+  enforces: 0600 and stricter pass, 0640 is flagged exactly like
+  0644. A new unit test pins the numeric law and the verdict string
+  together - 0o600/0o400/0o200/0o000 pass, 0o640/0o644/0o604/
+  0o664/0o666/0o777 are findings, and the string must carry `0600`
+  and must not carry `0640` - so the contradiction cannot silently
+  return.
+
 - **ci: the AXP1-ZnQ verdict reads the cargo-audit JSON in its real
   shape - the first finding the advisory layer ever saw killed the
   whole pre-pass (the dispatch run 48241522579 death).** The jq
@@ -250,7 +269,7 @@ v11.0.0
   hygiene row (WARN-class, never FAIL - hygiene evidence, not a
   broken tool) runs three read-only scans: world- or
   group-readable secret-shaped files under /etc (keyword
-  vocabulary, 0600/0640 the convention seat), the shadow group
+  vocabulary, 0600 the convention seat), the shadow group
   finding (resolved through /etc/group, named when a foreign group
   rides it), and epoch timestamps on the credential files. Two
   false-positive classes were caught live and closed: the distro's

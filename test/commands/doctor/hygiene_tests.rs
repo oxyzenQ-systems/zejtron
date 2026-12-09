@@ -134,3 +134,26 @@ fn the_walk_depth_law_is_two() {
     // edit cannot silently deepen or shallow the walk.
     assert_eq!(WALK_DEPTH, 2);
 }
+
+#[test]
+fn the_mode_law_flags_the_group_read_audit_shape() {
+    // The permission law the scan rides: a secret-shaped file may
+    // carry owner bits only (0600, and stricter shapes like 0400).
+    // The group-read audit shape (0640) DOES carry a group bit, so
+    // the scan reads it as a finding - the prose and the verdict
+    // string must never claim it as an allowed seat (the
+    // night-depth-cleanup-Z-1 audit caught all three claiming it
+    // while the code flagged it). Pinned numerically, no filesystem
+    // ride, the same pure-half discipline the vocabulary tests use.
+    for mode in [0o600u32, 0o400, 0o200, 0o000] {
+        assert_eq!(mode & 0o077, 0, "must pass the law: {mode:04o}");
+    }
+    for mode in [0o640, 0o644, 0o604, 0o664, 0o666, 0o777] {
+        assert_ne!(mode & 0o077, 0, "must be a finding: {mode:04o}");
+    }
+    // The verdict string the clean row prints names the one allowed
+    // seat - 0600 - so a future edit reintroducing the 0640 claim
+    // fails here, not in the field.
+    assert!(check_hygiene().message.contains("0600"));
+    assert!(!check_hygiene().message.contains("0640"));
+}

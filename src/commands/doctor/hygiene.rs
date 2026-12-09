@@ -26,16 +26,16 @@ use std::path::PathBuf;
 use super::{CheckResult, CheckStatus};
 
 /// The credential-file convention: files under /etc whose name says
-/// "secret material" ride owner-read/write only (0600) or the
-/// group-read audit shape (0640) - anything looser is a finding. The
-/// name match is a suffix/keyword scan, not a glob, so a new
-/// secret-shaped name needs no list edit: the keyword set covers the
-/// credential vocabulary (keys, tokens, JWTs, secrets). The public
-/// data files (`passwd`, `shadow`, `gshadow` themselves) are NOT in
-/// the keyword set: `passwd` is public by design, and shadow/gshadow
-/// ride the group finding and the epoch finding instead - the
-/// permission finding is for the secret-shaped files the field
-/// report surfaced (`secrets/terminal.jwt` at 0644).
+/// "secret material" ride owner-read/write only (0600) - any group or
+/// world bit set is a finding, the group-read audit shape (0640)
+/// included. The name match is a suffix/keyword scan, not a glob, so
+/// a new secret-shaped name needs no list edit: the keyword set
+/// covers the credential vocabulary (keys, tokens, JWTs, secrets).
+/// The public data files (`passwd`, `shadow`, `gshadow` themselves)
+/// are NOT in the keyword set: `passwd` is public by design, and
+/// shadow/gshadow ride the group finding and the epoch finding
+/// instead - the permission finding is for the secret-shaped files
+/// the field report surfaced (`secrets/terminal.jwt` at 0644).
 const SECRET_KEYWORDS: &[&str] = &[
     "secret",
     "token",
@@ -134,11 +134,11 @@ fn secret_permission_findings() -> Vec<String> {
                 continue;
             }
             let mode = metadata.mode() & 0o777;
-            // The convention seat: 0600 (owner only) and 0640 (the audit
-            // group shape) are the two modes a secret-shaped file may
-            // ride. Everything looser - world-readable 0644 above all -
-            // is the finding (the field report: /etc/secrets/terminal.jwt
-            // at 0644, world-readable JWT).
+            // The convention seat: 0600 (owner only) is the one mode
+            // a secret-shaped file may ride - the check reads mode &
+            // 0o077, so any group or world bit, the audit group shape
+            // (0640) included, is the finding (the field report:
+            // /etc/secrets/terminal.jwt at 0644, world-readable JWT).
             if mode & 0o077 != 0 {
                 let path = entry.path().display().to_string();
                 findings.push(format!("{path} is {mode:04o} (group/world readable)"));
@@ -234,7 +234,7 @@ pub(super) fn check_hygiene() -> CheckResult {
         CheckResult {
             status: CheckStatus::Ok,
             check: "hygiene",
-            message: "no hygiene findings (secret-shaped /etc files 0600/0640, shadow group intact, no epoch timestamps)".to_owned(),
+            message: "no hygiene findings (secret-shaped /etc files 0600, shadow group intact, no epoch timestamps)".to_owned(),
         }
     } else {
         CheckResult {
