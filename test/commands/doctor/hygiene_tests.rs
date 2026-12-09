@@ -151,9 +151,12 @@ fn the_mode_law_flags_the_group_read_audit_shape() {
     for mode in [0o640, 0o644, 0o604, 0o664, 0o666, 0o777] {
         assert_ne!(mode & 0o077, 0, "must be a finding: {mode:04o}");
     }
-    // The verdict string the clean row prints names the one allowed
-    // seat - 0600 - so a future edit reintroducing the 0640 claim
-    // fails here, not in the field.
-    assert!(check_hygiene().message.contains("0600"));
-    assert!(!check_hygiene().message.contains("0640"));
+    // The clean-row verdict names the one allowed seat - 0600 - so a
+    // future edit reintroducing the 0640 claim fails here, not in the
+    // field. Pinned on the named constant, not a live check_hygiene()
+    // call: the check reads the host's /etc and speaks findings on a
+    // dirty host, which is the row working, not a string regression
+    // (the 27d4bca CI catch).
+    assert!(CLEAN_VERDICT.contains("0600"));
+    assert!(!CLEAN_VERDICT.contains("0640"));
 }

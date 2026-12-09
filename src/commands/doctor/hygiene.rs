@@ -219,6 +219,14 @@ fn epoch_timestamp_findings() -> Vec<String> {
 }
 
 /// The hygiene check row: every finding the three scans produced, or
+/// The clean-row verdict, named so the test pins the string itself -
+/// a live `check_hygiene()` call reads the host's /etc and speaks
+/// findings on a dirty host, which is the row working, not a
+/// regression (the 27d4bca CI catch: the runner's /etc carried a
+/// real finding, so the clean-string assertion was host-dependent).
+pub(super) const CLEAN_VERDICT: &str =
+    "no hygiene findings (secret-shaped /etc files 0600, shadow group intact, no epoch timestamps)";
+
 /// the clean verdict. The message stays one line the report renders
 /// as-is; the findings are sorted so the row is byte-deterministic.
 pub(super) fn check_hygiene() -> CheckResult {
@@ -234,7 +242,7 @@ pub(super) fn check_hygiene() -> CheckResult {
         CheckResult {
             status: CheckStatus::Ok,
             check: "hygiene",
-            message: "no hygiene findings (secret-shaped /etc files 0600, shadow group intact, no epoch timestamps)".to_owned(),
+            message: CLEAN_VERDICT.to_owned(),
         }
     } else {
         CheckResult {
