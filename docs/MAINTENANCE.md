@@ -248,19 +248,23 @@ every human ships through, with the job token alone:
   dispatched events always create runs - so the ship dispatches the
   fast lane (ci.yml) on the lane branch, and its job (named after
   the quality ruleset's required status check) arms auto-merge.
-  The pending pull_request run stays unapproved ON PURPOSE:
-  approving it would run the natural lane against GitHub's
-  synthetic web-flow-signed merge commit, and the signature
-  matrix's D5 depth rightly refuses a signature the pinned
-  maintainer key does not cover - the failed PR-event check would
-  then supersede the dispatched run's green verdict (the latest
-  concluded check run for the required context wins, proven live by
-  this change set's own first pull request: its PR-event run
-  reported TAMPERED on the merge ref while its push-event run on
-  the branch head passed). The same trap closed the human lane too
-  - ci.yml now checks out the branch head (the commit a
-  rebase-merge repo actually ships), never the ephemeral merge
-  ref, so every pull request's fast lane can go green;
+  The pending pull_request run is APPROVED BY THE SHIP ITSELF: the
+  ruleset counts a required check only when it comes from the pull
+  request's own check suite, so a green check run on the head SHA
+  from any other event (a dispatch, a push) leaves the pull request
+  blocked - proven live when the first zero-secret lane's dispatched
+  green run still answered 'Required status check
+  "build.sh check-all -q" is expected' until the pending run was
+  approved. Since the fast lane's head-ref checkout (ci.yml,
+  night-independent-4) the approved run proves the branch head - the
+  unsigned commit a rebase-merge repo actually ships - and goes
+  green; a dispatched run stays as the backstop that reports even
+  when the approval is refused. The same head-ref fix closed the
+  human lane's trap: the pull_request event once checked out
+  GitHub's synthetic web-flow-signed merge commit, the signature
+  matrix's D5 depth rightly refused it, and no pull request could
+  ever go green (this change set's own first pull request proved
+  both behaviors live);
 - the watchdog (scripts/ci/ship-dependency-lane.sh) rides the lane
   to the verdict: merged means done, a green check auto-merge somehow
   missed means a direct merge (the ruleset evaluates it

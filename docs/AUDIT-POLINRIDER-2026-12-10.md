@@ -134,9 +134,11 @@ structurally impossible.
    request could ever merge. Remediation shipped here: the fast
    lane checks out the branch head (the commit a rebase-merge
    repo actually ships), never the ephemeral merge ref, and the
-   ship script leaves its pending PR-event run unapproved on
-   purpose - the dispatched fast lane carries the required
-   check.
+   ship script approves its own pending PR-event run - the
+   ruleset counts a required check only from the pull request's
+   own check suite, so the dispatched backstop alone left the
+   lane blocked until the approval landed (proven live on the
+   first zero-secret lane pull request).
 
 ## The remediation carried by this change set
 
