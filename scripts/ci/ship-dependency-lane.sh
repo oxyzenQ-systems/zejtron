@@ -11,7 +11,7 @@
 # This script ships the validated dependency lane through the same
 # wall every human ships through: a lane pull request.
 #
-# The two GitHub facts the design rides:
+# The three GitHub facts the design rides:
 #
 # 1. A pull request the job token (GITHUB_TOKEN) opens lands its
 #    pull_request events in the APPROVAL-REQUIRED state - a user
@@ -30,10 +30,24 @@
 #    human in the loop. The owner's Sunday verdict is then: green
 #    merges, red closes (the watchdog below), nothing waits.
 #
+# 3. GitHub's "Automatically delete head branches" setting never
+#    fires for a merge the job token performs: the GITHUB_TOKEN is
+#    an app installation token and the setting honors user and
+#    merge-queue merges only - proven live when lane pull request #8
+#    merged on 2026-12-10 and the branch survived its own green
+#    merge. So the ship deletes the lane branch with its own hand
+#    on the merge it observes (the watchdog below), and the lane
+#    janitor (scripts/ci/lane-janitor.sh, daily 03:00 UTC) owns a
+#    merge that outlives the watchdog window: the branch never
+#    outlives the week.
+#
 # The never-linger law: a failed pass may leave a lane pull request
 # or a lane branch behind - the supersede step closes and deletes
 # every stale one before this pass ships, so at most one lane pull
-# request exists at any time and a red Sunday never stacks debris.
+# request exists at any time and a red Sunday never stacks debris. A
+# green Sunday stacks nothing either: the two fact-3 deletion
+# seats (the watchdog, the janitor) keep a merged branch from ever
+# lingering longer than a day.
 #
 # The script must run from the repository root of the checked-out
 # default branch with the lane commit already made (it pushes the
@@ -248,6 +262,17 @@ while :; do
 	state="$(api GET "/pulls/${pr_number}")"
 	if [[ -n "$(printf '%s' "$state" | json_value 'data.get("merged_at") or ""')" ]]; then
 		echo "the lane pull request #${pr_number} is merged"
+		# night-independent-4, the merged-lane linger fix (fact 3):
+		# GitHub's auto-delete setting never fires for a job-token
+		# merge, so the branch is deleted here by the ship's own
+		# hand, while the run is still alive to see the merge. A
+		# refusal is loud, never fatal - the lane janitor's daily
+		# pass owns the branch from there.
+		if api DELETE "/branches/${head_branch}" >/dev/null 2>&1; then
+			echo "deleted the merged lane branch ${head_branch}"
+		else
+			echo "::warning::the merged lane branch ${head_branch} refused deletion - the lane janitor owns it"
+		fi
 		exit 0
 	fi
 	verdict="$(api GET "/commits/${head_sha}/check-runs" |
@@ -271,6 +296,14 @@ else:
 				'{"merge_method":"rebase"}' 2>&1 || true)"
 			if printf '%s' "$merge_attempt" | json_value 'bool(data.get("merged"))' | grep -q True; then
 				echo "merged the lane pull request #${pr_number} directly (auto-merge did not fire)"
+				# The same fact-3 deletion as the merged path above: a
+				# direct merge is still a job-token merge, so the branch
+				# goes by the ship's own hand, not GitHub's setting.
+				if api DELETE "/branches/${head_branch}" >/dev/null 2>&1; then
+					echo "deleted the merged lane branch ${head_branch}"
+				else
+					echo "::warning::the merged lane branch ${head_branch} refused deletion - the lane janitor owns it"
+				fi
 				exit 0
 			fi
 			echo "direct merge deferred (auto-merge still pending): ${merge_attempt}"

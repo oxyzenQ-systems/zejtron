@@ -241,7 +241,7 @@ every human ships through, with the job token alone:
 - the ship job pushes the validated lane to a lane branch
   (`chore/deps-weekly-<date>`), opens a lane pull request, and arms
   auto-merge (REBASE, one of the two methods the ruleset allows);
-- two GitHub facts carry the automation: a pull request the job
+- three GitHub facts carry the automation: a pull request the job
   token opens lands its `pull_request` events in the
   APPROVAL-REQUIRED state (a write-access human would have to click
   them alive - the exact manual step the owner refused), while
@@ -264,16 +264,37 @@ every human ships through, with the job token alone:
   GitHub's synthetic web-flow-signed merge commit, the signature
   matrix's D5 depth rightly refused it, and no pull request could
   ever go green (this change set's own first pull request proved
-  both behaviors live);
+  both behaviors live). And GitHub's "Automatically delete head
+  branches" setting never fires for a merge the job token performs
+  - the GITHUB_TOKEN is an app installation token, and the setting
+  honors user and merge-queue merges only - so the branch goes by
+  the ship's own hand on the merge it observes, and by the lane
+  janitor's daily pass when the merge outlives the ship run (lane
+  pull request #8, 2026-12-10, proved the gap live: merged green,
+  branch left standing);
 - the watchdog (scripts/ci/ship-dependency-lane.sh) rides the lane
-  to the verdict: merged means done, a green check auto-merge somehow
-  missed means a direct merge (the ruleset evaluates it
-  identically), a red required check closes the pull request,
-  deletes the branch and fails the lane loudly (CALL OWNER - the
-  owner decides the sweep, never the bot);
+  to the verdict: merged means done - and the branch goes with
+  it, deleted by the ship's own hand on both merge paths, because
+  GitHub's auto-delete setting never fires for a job-token merge -
+  a green check auto-merge somehow missed means a direct merge (the
+  ruleset evaluates it identically, and the direct merge deletes
+  the branch the same way), a red required check closes the pull
+  request, deletes the branch and fails the lane loudly (CALL OWNER
+  - the owner decides the sweep, never the bot);
 - the supersede pass keeps at most one lane pull request alive: a
   failed pass may leave one behind, the next pass closes and
   deletes every stale lane pull request and branch before shipping.
+  The branch's third deletion seat covers the one gap the two
+  passes cannot reach - a merge that happens after the ship run is
+  gone (a required check that outlives the watchdog window, as lane
+  pull request #8's did on 2026-12-10): the lane janitor
+  (.github/workflows/lane-janitor.yml, scripts/ci/lane-janitor.sh,
+  daily 03:00 UTC on the estate's one clock hour, plus a manual
+  dispatch) deletes every lane branch no open pull request claims -
+  merged, closed or orphaned - guarded by the open-pull rule (a
+  live lane is never touched) and a 90-minute tip-age floor (a
+  mid-flight ship is never bitten), so a merged branch lingers at
+  most a day instead of a week.
 
 The serde-family freeze (night-independent-5) rides the same lane:
 the weekly sweep may move every lockfile except the serde family -
@@ -295,6 +316,10 @@ The recovery rituals, one decision each:
   already closed and the branch already deleted - read the red
   fast-lane run and the AXP1-ZnQ verdict in the validation run,
   fix the cause, dispatch the lane again;
+- a merged lane branch that outlived its ship run (the bot-merge
+  auto-delete gap): one dispatch of the lane janitor deletes it,
+  or the daily 03:00 UTC pass does - nothing else is wrong and
+  nothing waits on a human;
 - nothing shipped: the sweep found no drift - the run log says so
   before the ship job is ever entered.
 

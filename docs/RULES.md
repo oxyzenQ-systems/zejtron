@@ -102,7 +102,11 @@ weekly maintenance workflow's ship job may use `contents: write`,
 lane's own lifecycle - pushing the lane branch, opening, closing and merging
 the lane pull request, and dispatching the fast lane on it - and ships
 through the same ruleset as every other pull request: no bypass actor, no
-stored token, no direct commit to the default branch.
+stored token, no direct commit to the default branch. The lane
+janitor workflow (daily 03:00 UTC, verdict-less hygiene) may use
+`contents: write` and `pull-requests: read` only to delete the
+lane's own merged and stale branches - the never-linger law's
+out-of-window seat.
 
 Every job in every workflow declares `timeout-minutes`; no lane runs
 unbounded, and **15 minutes is the hard ceiling** (the owner's
@@ -112,7 +116,10 @@ names the latest measured green); the generous-lane class that once
 loosened a budget past the ceiling is retired whole, and every test
 lane triggers from a commit on the default branch, never from a
 calendar slot (the only scheduled lanes left are the maintenance,
-advisory-watch, and CodeQL lanes).
+advisory-watch, CodeQL, and lane-janitor lanes - the janitor the
+one verdict-less lane among them: it rides the same 03:00 UTC hour
+every day but carries no verdict for the owner to read, only
+deleted lane branches).
 
 ## Supply-Chain Surface
 

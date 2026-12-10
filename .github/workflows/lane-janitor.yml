@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+---
+name: zejtron - Lane Janitor
+
+# The merged-lane linger fix (night-independent-4): GitHub's
+# "Automatically delete head branches" setting never fires for a
+# merge the job token performs - the GITHUB_TOKEN is an app
+# installation token and the setting honors user and merge-queue
+# merges only (lane pull request #8, 2026-12-10, proven live). The
+# ship deletes the branch with its own hand when its watchdog
+# observes the merge inside the ship run, but a lane whose required
+# check outlives the watchdog window merges hours later with no
+# workflow left alive - this janitor owns every lane branch no open
+# pull request claims. The whole contract, with its two guards (the
+# open-pull guard, the tip-age guard), lives in
+# scripts/ci/lane-janitor.sh.
+#
+# The schedule law (night-consistent-1): the estate's one clock hour
+# is 03:00 UTC. The janitor is verdict-less hygiene - it carries no
+# verdict for the owner to read, only deleted branches - so it
+# rides the same hour every day instead of joining the Sunday
+# verdict sweep, and the script's tip-age guard makes the Sunday
+# overlap with the sweep itself harmless. The dispatch below is the
+# owner's instant-cleanup button: any day, one click, every
+# lingered lane branch gone in seconds.
+
+"on":
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: lane-janitor
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: Lane branch janitor
+    runs-on: ubuntu-24.04
+    # The runtime budget law (docs/RULES.md): the measured pass is a
+    # handful of REST calls over seconds (no toolchain, no build -
+    # the janitor judges branches, not trees); 5 minutes is generous
+    # headroom over the whole observed pass.
+    timeout-minutes: 5
+    permissions:
+      # The zero-secret law (night-independent-4): the janitor rides
+      # the Actions job token alone. contents:write deletes the
+      # lane's own branches (the never-linger law's out-of-window
+      # seat); pull-requests:read enumerates the open pull requests
+      # that claim a live lane. No stored token, no persisted
+      # checkout credentials, no branch outside the lane prefix is
+      # ever touched.
+      contents: write
+      pull-requests: read
+
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Sweep the lane branches no open pull request claims
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./scripts/ci/lane-janitor.sh

@@ -128,12 +128,30 @@ their siblings).
 
 ## Dependency Maintenance
 
-The `zejtron - Dependency Maintenance` workflow runs every Sunday at 10:00 WIB (03:00 UTC, the estate's one clock) and can also be run manually. It checks out the default branch, runs `cargo update` in every workspace (the refresh script `scripts/ci/refresh-cargo-deps.sh` auto-detects each committed `Cargo.toml` - root, `ebpf/`, `fuzz/`, and any future subfolder workspace), then re-probes the `repos-for-ci/` address catalog through the AXP1-ZnQ (Architect's eXecution Protocol 1) refresher (`scripts/ci/axp1znq_refresh.py`, night-learning-into-darkness-1 - the tested address pool, see [AXP1-ZnQ.md](../AXP1-ZnQ.md)), then proves the prebuilt lane through the ONE WRITER (the parity rider: the read-only verdict first, a rebuild only when the manifest pin lags the swept tree - see the sweep-staled prebuilt lane class in `MAINTENANCE.md`), executes `./scripts/build.sh`, and commits the validated dependency lane - every workspace `Cargo.lock`, `ebpf-prebuilt/`, and the re-probed `repos-for-ci/` catalog - directly back to the default branch only after validation passes.
+The `zejtron - Dependency Maintenance` workflow runs every Sunday at 10:00 WIB (03:00 UTC, the estate's one clock) and can also be run manually. It checks out the default branch, runs `cargo update` in every workspace (the refresh script `scripts/ci/refresh-cargo-deps.sh` auto-detects each committed `Cargo.toml` - root, `ebpf/`, `fuzz/`, and any future subfolder workspace), then re-probes the `repos-for-ci/` address catalog through the AXP1-ZnQ (Architect's eXecution Protocol 1) refresher (`scripts/ci/axp1znq_refresh.py`, night-learning-into-darkness-1 - the tested address pool, see [AXP1-ZnQ.md](../AXP1-ZnQ.md)), then proves the prebuilt lane through the ONE WRITER (the parity rider: the read-only verdict first, a rebuild only when the manifest pin lags the swept tree - see the sweep-staled prebuilt lane class in `MAINTENANCE.md`), executes `./scripts/build.sh`, and ships the validated dependency lane - every workspace `Cargo.lock`, `ebpf-prebuilt/`, and the re-probed `repos-for-ci/` catalog - through a lane pull request with auto-merge armed (night-independent-4): merged automatically when the required check concludes green, closed with the branch deleted automatically when it goes red, never a direct commit to the default branch (this sentence described the retired MAINTENANCE_PAT era's direct push until 2026-12-11).
 
 Maintenance workflow commits use:
 
 - `github-actions[bot]`
 - `41898282+github-actions[bot]@users.noreply.github.com`
+
+## Lane Janitor
+
+The `zejtron - Lane Janitor` workflow is the merged-lane linger fix
+(night-independent-4): GitHub's "Automatically delete head branches"
+setting never fires for a merge the job token performs - the
+GITHUB_TOKEN is an app installation token, and the setting honors
+user and merge-queue merges only (lane pull request #8, 2026-12-10,
+proven live: merged green, the branch left standing). The ship
+deletes the branch with its own hand on the merge its watchdog
+observes; the janitor owns every merge that outlives the ship run -
+daily at 03:00 UTC (the estate's one clock hour) and on manual
+dispatch, it deletes every lane branch (`chore/deps-weekly-*`) no
+open pull request claims, guarded by the open-pull rule (a live
+lane is never touched) and a 90-minute tip-age floor (a mid-flight
+ship is never bitten). The contract lives in
+`scripts/ci/lane-janitor.sh`; the pass is verdict-less hygiene -
+it carries no report for the owner's Sunday, only deleted branches.
 
 ## Security Audit
 
