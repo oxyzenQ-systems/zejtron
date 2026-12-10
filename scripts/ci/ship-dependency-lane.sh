@@ -17,11 +17,15 @@
 #    pull_request events in the APPROVAL-REQUIRED state - a user
 #    with write access would have to click "Approve workflows to
 #    run" before any pull_request lane starts. That click is exactly
-#    the manual step this lane exists to remove. The documented
-#    exception is workflow_dispatch: dispatched events ALWAYS create
-#    runs. So the fast lane (ci.yml) is dispatched on the lane
-#    branch; its job is named after the quality ruleset's required
-#    status check, which is what arms auto-merge.
+#    the manual step this lane exists to remove, and the pending run
+#    is left unapproved on purpose (see the note at the dispatch
+#    step). The documented exception is workflow_dispatch: dispatched
+#    events ALWAYS create runs. So the fast lane (ci.yml) is
+#    dispatched on the lane branch; its job is named after the
+#    quality ruleset's required status check, which is what arms
+#    auto-merge. The latest concluded check run for the required
+#    context on the head wins - the dispatched run concludes after
+#    the pending one, so it owns the verdict.
 #
 # 2. Auto-merge (armed below, REBASE - one of the two methods the
 #    ruleset allows) is evaluated server-side: it fires the moment
@@ -175,27 +179,17 @@ if [[ -z "$pr_number" || -z "$pr_node" || -z "$head_sha" ]]; then
 fi
 echo "lane pull request #${pr_number}: ${GITHUB_REPOSITORY} head ${head_sha:0:10}"
 
-echo "== Answering the approval-required state (best effort) =="
-# The pull_request events a job-token pull request creates land in the
-# approval-required state. GitHub refuses a token approving the runs
-# its own pull request spawned often enough that this is best-effort
-# only: when it works, the natural pull_request fast lane runs too;
-# when it does not, the dispatched fast lane below carries the
-# required check on its own.
-api GET "/actions/runs?branch=${head_branch}&per_page=20" |
-	python3 -c '
-import json, sys
-for run in json.load(sys.stdin).get("workflow_runs", []):
-    if run["event"] == "pull_request" and run["status"] == "action_required":
-        print(run["id"])
-' |
-	while read -r pending_run; do
-		if api POST "/actions/runs/${pending_run}/approve" >/dev/null 2>&1; then
-			echo "approved pending pull_request run ${pending_run}"
-		else
-			echo "pending pull_request run ${pending_run} stays unapproved - the dispatched fast lane carries the required check"
-		fi
-	done
+# The pending pull_request run this pull request spawned stays
+# unapproved ON PURPOSE. The approval-required state only delays it,
+# and approving it would be worse than useless: the natural
+# pull_request lane checks out GitHub's synthetic web-flow-signed
+# merge commit, the signature matrix's D5 depth refuses a signature
+# the pinned maintainer key does not cover, and the failed PR-event
+# check would supersede the dispatched run's green verdict (the
+# latest concluded check run for the required context wins - proven
+# live by this lane's own first pull request). The dispatched fast
+# lane below carries the required check on the branch head instead:
+# the commit a rebase-merge repo actually ships.
 
 echo "== Dispatching the fast lane on ${head_branch} =="
 # workflow_dispatch always creates runs (the documented exception to

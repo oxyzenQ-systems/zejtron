@@ -247,7 +247,20 @@ every human ships through, with the job token alone:
   them alive - the exact manual step the owner refused), while
   dispatched events always create runs - so the ship dispatches the
   fast lane (ci.yml) on the lane branch, and its job (named after
-  the quality ruleset's required status check) arms auto-merge;
+  the quality ruleset's required status check) arms auto-merge.
+  The pending pull_request run stays unapproved ON PURPOSE:
+  approving it would run the natural lane against GitHub's
+  synthetic web-flow-signed merge commit, and the signature
+  matrix's D5 depth rightly refuses a signature the pinned
+  maintainer key does not cover - the failed PR-event check would
+  then supersede the dispatched run's green verdict (the latest
+  concluded check run for the required context wins, proven live by
+  this change set's own first pull request: its PR-event run
+  reported TAMPERED on the merge ref while its push-event run on
+  the branch head passed). The same trap closed the human lane too
+  - ci.yml now checks out the branch head (the commit a
+  rebase-merge repo actually ships), never the ephemeral merge
+  ref, so every pull request's fast lane can go green;
 - the watchdog (scripts/ci/ship-dependency-lane.sh) rides the lane
   to the verdict: merged means done, a green check auto-merge somehow
   missed means a direct merge (the ruleset evaluates it

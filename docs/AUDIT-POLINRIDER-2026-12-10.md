@@ -121,6 +121,22 @@ structurally impossible.
    carve-out passengers). Remediation shipped here: the
    serde-family freeze in `scripts/ci/refresh-cargo-deps.sh`
    (night-independent-5), proven mechanically below.
+6. **The pull-request fast lane could never go green** - a
+   structural trap caught live by this change set's own pull
+   request: the `pull_request`-event run checks out GitHub's
+   synthetic merge commit (web-flow signed), the signature
+   matrix's D5 depth refuses a signature the pinned maintainer
+   key does not cover, the test battery reports TAMPERED, and the
+   failed PR-event check supersedes the passing push-event check
+   (the latest concluded check run for a required context wins -
+   both behaviors verified empirically on pull request #4). With
+   the required status check armed on the ruleset, no pull
+   request could ever merge. Remediation shipped here: the fast
+   lane checks out the branch head (the commit a rebase-merge
+   repo actually ships), never the ephemeral merge ref, and the
+   ship script leaves its pending PR-event run unapproved on
+   purpose - the dispatched fast lane carries the required
+   check.
 
 ## The remediation carried by this change set
 

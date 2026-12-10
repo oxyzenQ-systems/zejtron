@@ -73,6 +73,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
         with:
           persist-credentials: false
+          # night-independent-4, the merge-ref trap: on a pull_request
+          # event the default checkout is GitHub's SYNTHETIC merge
+          # commit (refs/pull/N/merge), which GitHub signs with its
+          # own web-flow key - a signature the pinned maintainer key
+          # rightly does not cover, so the signature matrix's D5
+          # depth refuses it and the whole test battery reports
+          # TAMPERED. That merge commit is ephemeral: a rebase-merge
+          # repo ships the branch HEAD, never it. The fast lane
+          # therefore proves the head (head_ref on a pull request,
+          # the pushed/dispatched ref otherwise) - the commit that
+          # actually lands on main.
+          ref: ${{ github.head_ref || github.ref }}
 
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
