@@ -62,6 +62,38 @@ v11.0.0
 
 ### Fixed
 
+- **ci: the merged-lane branch linger class closes - GitHub's
+  auto-delete setting never fires for a job-token merge
+  (night-independent-4, lane pull request #8 proven live).** The
+  zero-secret ship lane's design assumed the merged branch would
+  delete itself - the maintenance workflow's own header carried
+  the claim "the branch deletes itself on merge". The 2026-12-10
+  lane proved it false: pull request #8, armed with the job token,
+  merged green at GitHub's own hand and the branch
+  `chore/deps-weekly-2026-12-10` was left standing, because the
+  GITHUB_TOKEN is an app installation token and the "Automatically
+  delete head branches" setting honors user and merge-queue merges
+  only. The lane now deletes its branches with its own hands at
+  three seats: the watchdog deletes the branch on the merge it
+  observes inside the ship run (both merge paths - the auto-merge
+  merge and the direct-merge fallback), the supersede pass keeps
+  its never-linger sweep as before, and a new verdict-less lane
+  janitor (`scripts/ci/lane-janitor.sh`,
+  `.github/workflows/lane-janitor.yml`, daily 03:00 UTC on the
+  estate's one clock hour, plus a manual dispatch) owns every lane
+  branch no open pull request claims - so a merge that outlives the
+  12-minute watchdog window (pull request #8's required check
+  concluded roughly two hours after arming) can no longer leave a
+  branch standing for a week. Two guards keep the janitor from
+  biting a live ship: a branch an open pull request claims is never
+  touched, and a lane tip younger than 90 minutes is skipped, so
+  the daily pass riding the same 03:00 UTC hour as the Sunday sweep
+  itself is harmless. The never-linger law's scheduled-lane
+  enumeration in RULES.md and the stale direct-to-default-branch
+  sentence in about-ci.md (the retired MAINTENANCE_PAT era's
+  description) were corrected to the pull-request lane lifecycle
+  in the same pass.
+
 - **docs: the stale-reference sweep, verified against the source (the
   night-depth-cleanup-Z-1 audit's core-docs and camera-cost
   batches).** Every claim was re-verified mechanically before it

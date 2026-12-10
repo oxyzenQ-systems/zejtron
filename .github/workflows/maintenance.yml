@@ -12,15 +12,20 @@ name: zejtron - Dependency Maintenance
 # lane pull request, armed with auto-merge, merged by GitHub itself
 # the moment the required status check on the pull request concludes
 # green (approvals are not required for attributed actors; the
-# ruleset allows merge and rebase; the branch deletes itself on
-# merge). A red verdict closes the pull request and deletes the
+# ruleset allows merge and rebase; the branch never lingers:
+# GitHub's auto-delete setting never fires for a job-token merge,
+# so the ship deletes the branch on the merge it observes, and the
+# lane janitor - .github/workflows/lane-janitor.yml, daily 03:00
+# UTC - owns a merge that outlives the watchdog window). A red
+# verdict closes the pull request and deletes the
 # branch automatically - the owner's Sunday posture is hands off
 # while everything stays green, and one decision (CALL OWNER) while
 # it is not. The whole ship rides the Actions job token: no stored
 # token, no bypass actor, no secret to leak. See
-# scripts/ci/ship-dependency-lane.sh for the two GitHub facts the
+# scripts/ci/ship-dependency-lane.sh for the three GitHub facts the
 # design rides (the approval-required state on job-token pull
-# requests, the workflow_dispatch exception) and
+# requests, the workflow_dispatch exception, the auto-delete gap
+# on job-token merges) and
 # docs/MAINTENANCE.md for the incident history this replaces.
 
 "on":
@@ -418,6 +423,7 @@ jobs:
             echo "- the sweep froze the serde family at its committed versions (night-independent-5)"
             echo "- green required check merges the lane automatically"
             echo "- red required check closes and deletes the lane automatically"
+            echo "- the merged branch is deleted by the ship itself or the daily lane janitor"
             if [ -s "$note_file" ]; then
               echo
               echo "Address catalog note:"
