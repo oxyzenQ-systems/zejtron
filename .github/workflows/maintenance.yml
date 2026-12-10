@@ -306,8 +306,8 @@ jobs:
       # Actions job token alone. contents:write pushes the lane
       # branch and lets auto-merge land it; pull-requests:write
       # opens, closes and merges the lane pull request; actions:write
-      # dispatches the fast lane on the branch and answers the
-      # approval-required state. No stored token, no bypass actor -
+      # dispatches the fast lane on the branch (the one event class
+      # that always creates runs). No stored token, no bypass actor -
       # the lane merges through the same ruleset as every human.
       contents: write
       pull-requests: write
@@ -428,10 +428,11 @@ jobs:
 
       # The shipping lifecycle (night-independent-4) - supersede any
       # stale lane pull request, push the lane branch, open the pull
-      # request, answer the approval-required state, dispatch the
-      # fast lane on the branch, arm auto-merge, and ride the watchdog
-      # to the verdict. The whole contract, with its two GitHub facts,
-      # lives in scripts/ci/ship-dependency-lane.sh.
+      # request, dispatch the fast lane on the branch (the pending
+      # pull_request run stays unapproved on purpose), arm
+      # auto-merge, and ride the watchdog to the verdict. The whole
+      # contract, with its two GitHub facts, lives in
+      # scripts/ci/ship-dependency-lane.sh.
       - name: Ship the lane (supersede, branch, pull request, dispatch, auto-merge, watchdog)
         shell: bash
         run: |
