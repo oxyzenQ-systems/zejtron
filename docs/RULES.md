@@ -96,9 +96,13 @@ CI must remain **green** at all times. All changes must pass the full
 run as read-only and must not require broad write tokens.
 
 Release workflows must use the **minimum permissions necessary**. The release
-workflow requires `contents: write` only for creating GitHub Releases. The weekly
-maintenance workflow may use `contents: write`
-only to commit a validated dependency refresh directly to the default branch.
+workflow requires `contents: write` only for creating GitHub Releases. The
+weekly maintenance workflow's ship job may use `contents: write`,
+`pull-requests: write` and `actions: write` only for the validated dependency
+lane's own lifecycle - pushing the lane branch, opening, closing and merging
+the lane pull request, and dispatching the fast lane on it - and ships
+through the same ruleset as every other pull request: no bypass actor, no
+stored token, no direct commit to the default branch.
 
 Every job in every workflow declares `timeout-minutes`; no lane runs
 unbounded, and **15 minutes is the hard ceiling** (the owner's
@@ -117,7 +121,9 @@ should be added unless absolutely necessary. Dependency refreshes are handled by
 the weekly maintenance workflow, which runs `cargo update` in every workspace
 (auto-detected by `scripts/ci/refresh-cargo-deps.sh`, which walks each committed
 `Cargo.toml` - root, `ebpf/`, `fuzz/`, and any future subfolder workspace - and
-runs `cargo update` in each parent directory),
+runs `cargo update` in each parent directory, then freezes the serde family at
+its committed versions: the banned family's carve-out passengers never move in
+a weekly diff, night-independent-5),
 re-probes the `repos-for-ci/` address catalog through the AXP1-ZnQ
 (Architect's eXecution Protocol 1) refresher (the tested address pool -
 [AXP1-ZnQ.md](AXP1-ZnQ.md), night-learning-into-darkness-1: no CI lane
@@ -125,11 +131,12 @@ marries a hardcoded server),
 proves the prebuilt lane through the ONE WRITER (the parity rider: the
 read-only verdict first, a rebuild only when the manifest pin lags the swept
 tree), executes the full
-`./scripts/build.sh` suite, and commits the validated dependency lane (the
+`./scripts/build.sh` suite, and ships the validated dependency lane (the
 refreshed `Cargo.lock` files, `ebpf-prebuilt/`, and the re-probed
-`repos-for-ci/` catalog) directly
-to the default branch only
-when validation succeeds.
+`repos-for-ci/` catalog) through a lane pull request with auto-merge armed -
+merged automatically when the required check goes green, closed and deleted
+automatically when it goes red, never touching the default branch directly -
+only when validation succeeds.
 
 ## Code Quality
 

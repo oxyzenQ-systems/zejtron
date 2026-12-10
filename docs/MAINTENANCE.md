@@ -218,7 +218,7 @@ adopts the resolver (swap the hardcoded address for a resolver call -
 no new machinery), and a new address family gets its own
 `repos-for-ci/*.txt` catalog file.
 
-## The ship credential (night-simple-2)
+## The ship credential (night-simple-2, retired by night-independent-4)
 
 The field report (2026-11-30, the sibling's Sunday lane): the job
 token's identity (`github-actions[bot]`) cannot enter any ruleset
@@ -226,43 +226,60 @@ bypass list, so every push it made to `main` was evaluated as the bot
 and rejected - first through the pull-request gate (run 46364076567),
 then as a remote-rejected direct push even under a dispatch by the
 very user the bypass names (run 46376783688 - the ruleset evaluates
-the push identity, not the dispatch actor). zejtron's own commit job
-carried the same latent shape: it pushed with the job token, and the
-wall had simply never been hit - the last scheduled pass shipped
-nothing (the lockfiles were current, the commit job skipped), so the
-first Sunday with real dependency drift would have burned the whole
-lane and died red on the push, not on the maintenance.
+the push identity, not the dispatch actor). zejtron's first fix was
+the MAINTENANCE_PAT era: a repo-scoped fine-grained PAT stored as a
+secret, checked out by the commit job, pushing as the quality
+ruleset's always-bypass user - direct to `main`, no pull request.
 
-The shipped fix keeps the rulesets untouched and scopes the write to
-the one job that ships:
+The owner retired that architecture whole (2026-12-10): the bypass
+list is empty on both rulesets, the MAINTENANCE_PAT secret is
+deleted from the repository, and the stored-token class it belonged
+to is closed - a token that cannot leak cannot be stolen (the
+PolinRider posture). The Sunday lane now ships through the same wall
+every human ships through, with the job token alone:
 
-- the commit job checks out with the owner's repo-scoped fine-grained
-  PAT (the `MAINTENANCE_PAT` secret) with a `github.token` fallback so
-  the checkout itself never depends on the secret; the push is then
-  evaluated as the quality ruleset's always-bypass user
-  (`User: oxyzenQ`, `bypass_mode: always`) - direct to `main`, no pull
-  request, every rule still binding every other actor;
-- the validate job gains a preflight step (skipped by the scan-only
-  dispatch) that fails fast - eleven seconds in the field report
-  (run 46457677707) - and loud when the secret is missing or dead,
-  naming the exact repair in the error, never a cryptic 403 after the
-  eBPF bootstrap, the sweep and the wholesale check suite;
-- the commit author stays the built-in bot identity; only the push's
-  credential carries the owner's identity, and the lane's own gates
-  (the strict diff allow-list, the wholesale check suite, the
-  AXP1-ZnQ verdict) all run on the exact tree being pushed.
+- the ship job pushes the validated lane to a lane branch
+  (`chore/deps-weekly-<date>`), opens a lane pull request, and arms
+  auto-merge (REBASE, one of the two methods the ruleset allows);
+- two GitHub facts carry the automation: a pull request the job
+  token opens lands its `pull_request` events in the
+  APPROVAL-REQUIRED state (a write-access human would have to click
+  them alive - the exact manual step the owner refused), while
+  dispatched events always create runs - so the ship dispatches the
+  fast lane (ci.yml) on the lane branch, and its job (named after
+  the quality ruleset's required status check) arms auto-merge;
+- the watchdog (scripts/ci/ship-dependency-lane.sh) rides the lane
+  to the verdict: merged means done, a green check auto-merge somehow
+  missed means a direct merge (the ruleset evaluates it
+  identically), a red required check closes the pull request,
+  deletes the branch and fails the lane loudly (CALL OWNER - the
+  owner decides the sweep, never the bot);
+- the supersede pass keeps at most one lane pull request alive: a
+  failed pass may leave one behind, the next pass closes and
+  deletes every stale lane pull request and branch before shipping.
 
-The token's scope is the supply-chain guard itself: Contents read and
-write plus Metadata read on this repository only. A dependency update
-that somehow carried workflow edits would be rejected by GitHub (a
-token without the workflows scope cannot push `.github/workflows/`
-changes), so the lane can move exactly what the strict diff
-allow-list names - lockfiles, the prebuilt lane, the address catalog -
-and nothing else.
+The serde-family freeze (night-independent-5) rides the same lane:
+the weekly sweep may move every lockfile except the serde family -
+the refresh script re-pins every family member back to its committed
+version after `cargo update`, so the banned family's carve-out
+passengers (ebpf/ and the detonation fixture via upstream
+aya-build -> cargo_metadata, proofs/ via upstream proptest) can
+never move in a weekly diff again. Moving a frozen crate is a
+deliberate, reviewable pull request (the exact-pin law the root
+Cargo.toml already carries); an advisory on a frozen version is the
+AXP1-ZnQ verdict's Scenario B - CALL OWNER.
 
-The recovery ritual when the preflight names the secret: Settings >
-Secrets and variables > Actions, land or refresh `MAINTENANCE_PAT`,
-then dispatch the lane again - the preflight re-answers in seconds.
+The recovery rituals, one decision each:
+
+- a stuck lane pull request (checks pending, auto-merge armed, the
+  watchdog already gone): dispatch the lane again - the supersede
+  pass closes it, and a fresh sweep ships a fresh one;
+- a red Sunday (the required check failed): the pull request is
+  already closed and the branch already deleted - read the red
+  fast-lane run and the AXP1-ZnQ verdict in the validation run,
+  fix the cause, dispatch the lane again;
+- nothing shipped: the sweep found no drift - the run log says so
+  before the ship job is ever entered.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

@@ -4,6 +4,25 @@
 ---
 name: zejtron - Dependency Maintenance
 
+# The zero-secret ship lane (night-independent-4): the owner emptied
+# the quality ruleset's bypass list and deleted the MAINTENANCE_PAT
+# secret, so the retired architecture - a direct push to the default
+# branch evaluated as the bypass user - can never ship again. The
+# lane now ships through the same wall every human ships through: a
+# lane pull request, armed with auto-merge, merged by GitHub itself
+# the moment the required status check on the pull request concludes
+# green (approvals are not required for attributed actors; the
+# ruleset allows merge and rebase; the branch deletes itself on
+# merge). A red verdict closes the pull request and deletes the
+# branch automatically - the owner's Sunday posture is hands off
+# while everything stays green, and one decision (CALL OWNER) while
+# it is not. The whole ship rides the Actions job token: no stored
+# token, no bypass actor, no secret to leak. See
+# scripts/ci/ship-dependency-lane.sh for the two GitHub facts the
+# design rides (the approval-required state on job-token pull
+# requests, the workflow_dispatch exception) and
+# docs/MAINTENANCE.md for the incident history this replaces.
+
 "on":
   schedule:
     # night-consistent-1: every Sunday at 03:00 UTC (10:00 WIB) -
@@ -59,39 +78,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
-      # night-simple-2: fail fast and loud when the ship credential is
-      # missing or dead - a Sunday morning must never burn the whole
-      # eBPF bootstrap, the sweep and the wholesale check suite just to
-      # die on an empty secret or an expired token with a cryptic push
-      # 403. The scan-only dispatch ships nothing and skips this step.
-      # 200 = the PAT answers; 401 = expired or revoked - regenerate
-      # and re-land the secret; anything else = a scope problem, named
-      # in the error with the exact repair.
-      - name: Preflight the ship credential (MAINTENANCE_PAT)
-        if: inputs.scan_only != true
-        env:
-          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
-        run: |
-          if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
-            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
-            echo "::error::the Sunday lane ships nothing"
-            exit 1
-          fi
-          code="$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
-          if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
-            echo "::error::and update the MAINTENANCE_PAT secret"
-            exit 1
-          fi
-          if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
-            echo "::error::endpoint - check its scope and expiry"
-            exit 1
-          fi
-          echo "preflight: the ship credential answers (HTTP ${code})"
+      # night-independent-4: the retired MAINTENANCE_PAT preflight
+      # (night-simple-2) is gone with its secret - the ship lane
+      # carries no credential at all, so there is nothing to preflight.
+      # The lane's first failure mode is now the push itself, which
+      # the ship job reports with GitHub's own error text.
 
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
@@ -103,9 +94,9 @@ jobs:
           # whatever the action's own default is.
           toolchain: "1.98.1"
           components: rustfmt, clippy
-          # The gate builds the musl shape only (the night-badass-1 GNU
-          # purge completion): the deps-validate lane runs the same
-          # ./scripts/build.sh (its default verb is check-all), so the
+          # The gate builds the musl shape only (the night-badass-1
+          # GNU purge completion): the deps-validate lane runs the
+          # same ./scripts/build.sh (its default verb is check-all), so the
           # musl rust-std must ride this install - without it the
           # gate's preflight refuses to start, before the first verb.
           targets: x86_64-unknown-linux-musl
@@ -158,6 +149,11 @@ jobs:
       # can never join the walk. The walk, the exclusions, and the
       # deterministic order now live in
       # scripts/ci/refresh-cargo-deps.sh and stay one command here.
+      # night-independent-5, the serde-family freeze: the same script
+      # re-pins every serde-family passenger a lockfile carries back
+      # to its committed version after the sweep, so the weekly lane
+      # can never move the banned family again - only a deliberate,
+      # reviewable pull request can.
       # night-supply-1, pre-pass: what the as-committed lane carries
       # BEFORE the refresh touches it. The post-pass diffs against
       # this snapshot to tell the owner's two scenarios apart: a
@@ -166,7 +162,7 @@ jobs:
       - name: AXP1-ZnQ pre-pass (scan the committed lane)
         run: ./scripts/ci/supplychain-verdict.sh --pre
 
-      - name: Refresh Cargo dependencies
+      - name: Refresh Cargo dependencies (with the serde-family freeze)
         shell: bash
         run: ./scripts/ci/refresh-cargo-deps.sh
 
@@ -195,7 +191,7 @@ jobs:
       # night-supply-1, the verdict: it speaks on the swept lane.
       # Scenario A (fixable) - a loud notice, the job stays green and
       # the validated lane below ships the fix. Scenario B
-      # (unfixable) - the job fails hard (CALL OWNER) and the commit
+      # (unfixable) - the job fails hard (CALL OWNER) and the ship
       # job never runs: nothing ships while a dangerous dep has no
       # automatic update path. The verdict runs before the heavy
       # checks so a red Sunday lands fast, inside the same budget.
@@ -210,8 +206,8 @@ jobs:
       # A sweep that moves ebpf/Cargo.lock changes the ebpf/ tree hash,
       # so the prebuilt manifest pin lags and a lock-only artifact
       # would ship a stale lane - exactly the 9708883 second-order
-      # effect (the pairing gate lives in the pre-commit hook, and the
-      # ephemeral bot runner carries no hook). Right after the manifest
+      # effect (the pairing gate lives in the pre-commit hook, and
+      # ephemeral bot runners carry no hook). Right after the manifest
       # walk, where the eBPF toolchain already lives: the ONE WRITER's
       # read-only verdict first, the writer only when the pin lags, and
       # a writer failure fails the job - a sweep never ships a lane it
@@ -264,7 +260,7 @@ jobs:
       # catalog the AXP1-ZnQ refresher just re-tested (the ! target
       # negation keeps cache-restored build output out; the globs pick
       # up future workspaces and future catalogs without touching this
-      # file). The commit job has no toolchain and must never rebuild.
+      # file). The ship job has no toolchain and must never rebuild.
       - name: Upload validated dependency lane
         if: steps.changes.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, SHA pin
@@ -278,7 +274,7 @@ jobs:
           if-no-files-found: error
 
       # The AXP1-ZnQ (Architect's eXecution Protocol 1) refresher's
-      # commit note, possibly empty: the commit job appends it to the
+      # commit note, possibly empty: the ship job appends it to the
       # weekly commit body so the one commit names which catalog lines
       # moved and why. Always present when the ship lane runs - the
       # refresh step touches it - so the download below can never
@@ -291,10 +287,14 @@ jobs:
           path: ${{ runner.temp }}/axp1-address-note.txt
           if-no-files-found: error
 
-  commit:
-    name: Maintenance deps weekly commit
+  ship:
+    name: Maintenance deps weekly ship
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # The runtime budget law (docs/RULES.md): 15 is the hard ceiling
+    # and the generous class applies here on purpose - the ship job
+    # rides the dispatched fast lane (its own 10-minute budget) all
+    # the way to the merge verdict through the watchdog.
+    timeout-minutes: 15
     needs: validate
     # night-supply-1: the scan-only dispatch ships nothing - and the
     # unset `changed` output of a skipped diff step would block this
@@ -302,26 +302,33 @@ jobs:
     # implied.
     if: needs.validate.outputs.changed == 'true' && inputs.scan_only != true
     permissions:
+      # The zero-secret law (night-independent-4): the ship rides the
+      # Actions job token alone. contents:write pushes the lane
+      # branch and lets auto-merge land it; pull-requests:write
+      # opens, closes and merges the lane pull request; actions:write
+      # dispatches the fast lane on the branch and answers the
+      # approval-required state. No stored token, no bypass actor -
+      # the lane merges through the same ruleset as every human.
       contents: write
+      pull-requests: write
+      actions: write
 
     env:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      GITHUB_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
         with:
           ref: ${{ env.DEFAULT_BRANCH }}
-          fetch-depth: 0
-          # night-simple-2: the push rides the owner's own repo-scoped
-          # PAT (the quality ruleset's always-bypass user), not the job
-          # token - the ruleset evaluates the push's identity, and the
-          # built-in github-actions[bot] cannot enter a ruleset bypass
-          # list at all. The || fallback keeps the checkout itself
-          # green when the secret is not landed yet; the validate
-          # job's preflight makes a ship lane without it fail fast and
-          # loud instead of red after the whole lane.
-          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          fetch-depth: 1
+          # night-independent-4: the checkout keeps its job-token
+          # credentials - the ship lane pushes its lane branch with
+          # the same token (contents:write above). The retired
+          # MAINTENANCE_PAT checkout is gone with the secret: there
+          # is no bypass user to evaluate a direct push as anymore,
+          # and this job never touches the default branch directly.
 
       # night-zen-1 hotfix law, widened by night-zen-2 and
       # night-learning-into-darkness-1: the artifacts land OUTSIDE the
@@ -346,21 +353,21 @@ jobs:
           name: axp1-address-note
           path: ${{ runner.temp }}/axp1-address-note
 
-      - name: Maintenance deps weekly commit
+      - name: Restore the validated lane and commit it
         shell: bash
         run: |
           set -Eeuo pipefail
           # night-zen-2, widened by night-learning-into-darkness-1:
           # restore the validated lane from the out-of-tree artifact -
-          # every workspace lockfile by copy, the prebuilt lane and the
-          # repos-for-ci catalog by rsync --delete so a retired object
-          # or a tombstoned address cannot linger in the checkout.
-          # --checksum defeats the size+mtime quick check: the lane is
-          # tiny, and a same-size same-mtime content change (a fresh
-          # checkout and a fresh download land in the same second) must
-          # never be silently skipped. Staging stays exact-path: the
-          # walked lockfiles plus the lane plus the catalog, never a
-          # glob (the 9708883 staging-leak law).
+          # every workspace lockfile by copy, the prebuilt lane and
+          # the repos-for-ci catalog by rsync --delete so a retired
+          # object or a tombstoned address cannot linger in the
+          # checkout. --checksum defeats the size+mtime quick check:
+          # the lane is tiny, and a same-size same-mtime content change
+          # (a fresh checkout and a fresh download land in the same
+          # second) must never be silently skipped. Staging stays
+          # exact-path: the walked lockfiles plus the lane plus the
+          # catalog, never a glob (the 9708883 staging-leak law).
           lane_dir="${RUNNER_TEMP}/validated-dependency-lane"
           find "$lane_dir" -name Cargo.lock -type f | while IFS= read -r artifact_file; do
             rel="${artifact_file#"$lane_dir"/}"
@@ -376,7 +383,7 @@ jobs:
 
           git diff --name-only | tee /tmp/changed-files.txt
           if grep -vE '(^|/)Cargo\.lock$|^ebpf-prebuilt/|^repos-for-ci/' /tmp/changed-files.txt; then
-            echo "::error::Commit job may only modify Cargo.lock files, the prebuilt lane and the address catalog"
+            echo "::error::Ship job may only modify Cargo.lock files, the prebuilt lane and the address catalog"
             exit 1
           fi
 
@@ -399,24 +406,37 @@ jobs:
             message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/axp1-address-note/axp1-address-note.txt")"
           fi
           git commit -m "${message}"
-          # A push landing on main between the checkout and this push
-          # used to fail the whole weekly run non-fast-forward, with
-          # no self-heal until the next Sunday (night-zen-lts-2):
-          # rebase onto the fetched tip first.
-          git fetch origin "${DEFAULT_BRANCH}"
-          git rebase "origin/${DEFAULT_BRANCH}"
-          # night-simple-2: the push rides the owner's own repo-scoped
-          # PAT (checked out above), so the push is evaluated as the
-          # quality ruleset's always-bypass user - direct to main, no
-          # PR, while every rule still binds every other actor. The
-          # built-in bot identity cannot enter a bypass list at all:
-          # the sibling's run 46364076567 died on the PR gate and run
-          # 46376783688 was remote-rejected as github-actions[bot]
-          # even under a dispatch by the very user the bypass names -
-          # the ruleset evaluates the push identity, not the dispatch
-          # actor. This lane's own gates (the strict diff allow-list,
-          # the wholesale check suite, the AXP1-ZnQ verdict) all ran
-          # above on the exact tree being pushed. The commit author
-          # below stays the built-in bot identity: only the push's
-          # credential carries the owner's identity.
-          git push origin "HEAD:${DEFAULT_BRANCH}"
+
+      - name: Write the lane pull request body
+        shell: bash
+        run: |
+          note_file="${RUNNER_TEMP}/axp1-address-note/axp1-address-note.txt"
+          {
+            echo "Weekly dependency sweep - the validated lane (auto-merge armed)."
+            echo
+            echo "- validation run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- the sweep froze the serde family at its committed versions (night-independent-5)"
+            echo "- green required check merges the lane automatically"
+            echo "- red required check closes and deletes the lane automatically"
+            if [ -s "$note_file" ]; then
+              echo
+              echo "Address catalog note:"
+              echo
+              sed 's/^/> /' "$note_file"
+            fi
+          } > "${RUNNER_TEMP}/lane-pr-body.md"
+
+      # The shipping lifecycle (night-independent-4) - supersede any
+      # stale lane pull request, push the lane branch, open the pull
+      # request, answer the approval-required state, dispatch the
+      # fast lane on the branch, arm auto-merge, and ride the watchdog
+      # to the verdict. The whole contract, with its two GitHub facts,
+      # lives in scripts/ci/ship-dependency-lane.sh.
+      - name: Ship the lane (supersede, branch, pull request, dispatch, auto-merge, watchdog)
+        shell: bash
+        run: |
+          ./scripts/ci/ship-dependency-lane.sh \
+            --head "chore/deps-weekly-$(date -u +%Y-%m-%d)" \
+            --base "${DEFAULT_BRANCH}" \
+            --title "chore(deps): maintenance deps weekly ($(date -u +%Y-%m-%d))" \
+            --body-file "${RUNNER_TEMP}/lane-pr-body.md"
