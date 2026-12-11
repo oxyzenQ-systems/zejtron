@@ -128,7 +128,7 @@ their siblings).
 
 ## Dependency Maintenance
 
-The `zejtron - Dependency Maintenance` workflow runs every Sunday at 10:00 WIB (03:00 UTC, the estate's one clock) and can also be run manually. It checks out the default branch, runs `cargo update` in every workspace (the refresh script `scripts/ci/refresh-cargo-deps.sh` auto-detects each committed `Cargo.toml` - root, `ebpf/`, `fuzz/`, and any future subfolder workspace), then re-probes the `repos-for-ci/` address catalog through the AXP1-ZnQ (Architect's eXecution Protocol 1) refresher (`scripts/ci/axp1znq_refresh.py`, night-learning-into-darkness-1 - the tested address pool, see [AXP1-ZnQ.md](../AXP1-ZnQ.md)), then proves the prebuilt lane through the ONE WRITER (the parity rider: the read-only verdict first, a rebuild only when the manifest pin lags the swept tree - see the sweep-staled prebuilt lane class in `MAINTENANCE.md`), executes `./scripts/build.sh`, and ships the validated dependency lane - every workspace `Cargo.lock`, `ebpf-prebuilt/`, and the re-probed `repos-for-ci/` catalog - through a lane pull request with auto-merge armed (night-independent-4): merged automatically when the required check concludes green, closed with the branch deleted automatically when it goes red, never a direct commit to the default branch (this sentence described the retired MAINTENANCE_PAT era's direct push until 2026-12-11).
+The `zejtron - Dependency Maintenance` workflow runs every Sunday at 10:00 WIB (03:00 UTC, the estate's one clock) and can also be run manually. It checks out the default branch, runs `cargo update` in every workspace (the refresh script `scripts/ci/refresh-cargo-deps.sh` auto-detects each committed `Cargo.toml` - root, `ebpf/`, `fuzz/`, and any future subfolder workspace), then re-probes the `repos-for-ci/` address catalog through the AXP1-ZnQ (Architect's eXecution Protocol 1) refresher (`scripts/ci/axp1znq_refresh.py`, night-learning-into-darkness-1 - the tested address pool, see [AXP1-ZnQ.md](../AXP1-ZnQ.md)), then proves the prebuilt lane through the ONE WRITER (the parity rider: the read-only verdict first, a rebuild only when the manifest pin lags the swept tree - see the sweep-staled prebuilt lane class in `MAINTENANCE.md`), executes `./scripts/build.sh`, and ships the validated dependency lane - every workspace `Cargo.lock`, `ebpf-prebuilt/`, and the re-probed `repos-for-ci/` catalog - through a lane pull request with auto-merge armed (night-independent-4): merged automatically when the required check concludes green, closed with the branch deleted automatically when it goes red, closed with an explanatory comment by the lane expiry pass when it outlives its one-day TTL (night-independent-8, riding the daily lane janitor run), never a direct commit to the default branch (this sentence described the retired MAINTENANCE_PAT era's direct push until 2026-12-11).
 
 Maintenance workflow commits use:
 
@@ -149,9 +149,29 @@ daily at 03:00 UTC (the estate's one clock hour) and on manual
 dispatch, it deletes every lane branch (`chore/deps-weekly-*`) no
 open pull request claims, guarded by the open-pull rule (a live
 lane is never touched) and a 90-minute tip-age floor (a mid-flight
-ship is never bitten). The contract lives in
-`scripts/ci/lane-janitor.sh`; the pass is verdict-less hygiene -
-it carries no report for the owner's Sunday, only deleted branches.
+ship is never bitten). The branch contract lives in
+`scripts/ci/lane-janitor.sh`; both passes are verdict-less hygiene -
+the run carries no report for the owner's Sunday, only expired lane
+pull requests and deleted branches.
+
+night-independent-8, the lane expiry: the same daily run opens
+with a second pass (`scripts/ci/lane-expiry.sh`) that owns what no
+other seat could reach - an open lane pull request whose required
+check never concludes (the approval-required state whose approval
+was refused, an auto-merge arming that never fired, a watchdog that
+died) once lingered until the next Sunday supersede: up to a week.
+The pass closes every open lane pull request of the
+`chore/deps-weekly-*` family (never a human one) older than the
+expiry TTL - 86400 seconds, one day - with an explanatory comment,
+and the branch sweep riding the same run deletes its head branch:
+the never-linger law holds day-by-day, not week-by-week. Three
+guards keep the pass from biting a live lane: the lane-prefix
+guard, the draft guard (a draft is the owner's parking brake), and
+the TTL clock itself (a healthy lane resolves in minutes to hours,
+so a lane older than a day is always a dark state, never a slow
+one). The manual dispatch accepts an `expiry_sec` override - the
+owner's instant lever for a forensic close beside the instant
+branch cleanup.
 
 ## Security Audit
 

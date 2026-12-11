@@ -16,8 +16,13 @@ name: zejtron - Dependency Maintenance
 # GitHub's auto-delete setting never fires for a job-token merge,
 # so the ship deletes the branch on the merge it observes, and the
 # lane janitor - .github/workflows/lane-janitor.yml, daily 03:00
-# UTC - owns a merge that outlives the watchdog window). A red
-# verdict closes the pull request and deletes the
+# UTC - owns a merge that outlives the watchdog window). An
+# unresolved lane never lingers either: the same daily janitor run
+# opens with the expiry pass (night-independent-8,
+# scripts/ci/lane-expiry.sh), which closes every open lane pull
+# request older than the expiry TTL - one day - with an explanatory
+# comment, so a lane nobody approves cannot sit open for weeks. A
+# red verdict closes the pull request and deletes the
 # branch automatically - the owner's Sunday posture is hands off
 # while everything stays green, and one decision (CALL OWNER) while
 # it is not. The whole ship rides the Actions job token: no stored
@@ -424,6 +429,7 @@ jobs:
             echo "- green required check merges the lane automatically"
             echo "- red required check closes and deletes the lane automatically"
             echo "- the merged branch is deleted by the ship itself or the daily lane janitor"
+            echo "- an open lane unresolved after one day expires: closed and swept by the daily lane hygiene pass"
             if [ -s "$note_file" ]; then
               echo
               echo "Address catalog note:"
