@@ -173,7 +173,17 @@ except Exception:
 		kept=$((kept + 1))
 		continue
 	fi
-	if api DELETE "/branches/${branch}" >/dev/null 2>&1; then
+	# The deletion rides the git refs endpoint (the nested-name
+	# law): the REST branches endpoint does not resolve a nested
+	# branch name in its deletion path - a raw nested name and
+	# its URL-encoded form both answer 404 there, while the GET
+	# shape coincidentally tolerates raw slashes (proven live by
+	# the janitor's first dispatched pass, run 48813091625,
+	# 2026-12-11, both lane branches refused). The git refs
+	# endpoint owns the hierarchy: DELETE /git/refs/heads/<name>
+	# resolves every nested shape and answers 204 (proven on the
+	# same repository the same hour).
+	if api DELETE "/git/refs/heads/${branch}" >/dev/null 2>&1; then
 		echo "deleted ${branch} (${age}s old, no open pull request claims it)"
 		deleted=$((deleted + 1))
 	else

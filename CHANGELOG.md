@@ -94,6 +94,29 @@ v11.0.0
 
 ### Fixed
 
+- **ci: the branch deletion seats ride the git refs endpoint - the
+  nested lane name's deletion law (night-independent-8's out-hunt,
+  the janitor's first dispatched pass proven live,
+  2026-12-11).** The lane janitor and the ship's own-hand deletion
+  seats called the REST branches endpoint
+  (`DELETE /branches/{name}`), which does not resolve a nested
+  branch name in its deletion path: the lane family's names
+  (`chore/deps-weekly-...`) are nested by definition, and both the
+  raw and the URL-encoded forms answer 404 - while the GET shape
+  coincidentally tolerates raw slashes, so the seat looked healthy
+  in every review and never ran live before. The janitor's first
+  dispatched pass (run 48813091625) exposed it: the expiry pass
+  closed its probe pull request cleanly (1 expired, 0 refused) and
+  the branch sweep's two deletions were both refused. The three
+  deletion seats (the janitor's sweep, the ship's watchdog merge
+  path, the ship's direct-merge fallback) now ride the git refs
+  endpoint (`DELETE /git/refs/heads/{name}`), which owns the
+  hierarchy and answers 204 for every nested shape (proven on the
+  same repository the same hour: a scratch branch deleted raw
+  204, and the post-fix dispatched pass swept the real lingered
+  lane branches). The supersede pass's `git push origin --delete`
+  was already correct - native git resolves nested names.
+
 - **ci: the merged-lane branch linger class closes - GitHub's
   auto-delete setting never fires for a job-token merge
   (night-independent-4, lane pull request #8 proven live).** The
