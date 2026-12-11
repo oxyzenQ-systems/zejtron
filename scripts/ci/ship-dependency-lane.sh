@@ -275,7 +275,14 @@ while :; do
 		# hand, while the run is still alive to see the merge. A
 		# refusal is loud, never fatal - the lane janitor's daily
 		# pass owns the branch from there.
-		if api DELETE "/branches/${head_branch}" >/dev/null 2>&1; then
+		# The deletion rides the git refs endpoint (the
+		# nested-name law, night-independent-8's out-hunt): the
+		# branches endpoint does not resolve a nested branch
+		# name in its deletion path - raw and URL-encoded
+		# forms both answer 404 - while DELETE
+		# /git/refs/heads/<name> resolves every nested shape
+		# (proven live, 2026-12-11).
+		if api DELETE "/git/refs/heads/${head_branch}" >/dev/null 2>&1; then
 			echo "deleted the merged lane branch ${head_branch}"
 		else
 			echo "::warning::the merged lane branch ${head_branch} refused deletion - the lane janitor owns it"
@@ -306,7 +313,11 @@ else:
 				# The same fact-3 deletion as the merged path above: a
 				# direct merge is still a job-token merge, so the branch
 				# goes by the ship's own hand, not GitHub's setting.
-				if api DELETE "/branches/${head_branch}" >/dev/null 2>&1; then
+				# The same nested-name law as the seat
+				# above: the git refs endpoint resolves
+				# the hierarchical lane name, the
+				# branches endpoint does not.
+				if api DELETE "/git/refs/heads/${head_branch}" >/dev/null 2>&1; then
 					echo "deleted the merged lane branch ${head_branch}"
 				else
 					echo "::warning::the merged lane branch ${head_branch} refused deletion - the lane janitor owns it"
