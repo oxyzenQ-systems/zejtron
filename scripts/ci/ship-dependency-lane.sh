@@ -39,7 +39,7 @@
 #    on the merge it observes (the watchdog below), and the lane
 #    janitor (scripts/ci/lane-janitor.sh, daily 03:00 UTC) owns a
 #    merge that outlives the watchdog window: the branch never
-#    outlives the week.
+#    outlives the day.
 #
 # The never-linger law: a failed pass may leave a lane pull request
 # or a lane branch behind - the supersede step closes and deletes
@@ -47,7 +47,14 @@
 # request exists at any time and a red Sunday never stacks debris. A
 # green Sunday stacks nothing either: the two fact-3 deletion
 # seats (the watchdog, the janitor) keep a merged branch from ever
-# lingering longer than a day.
+# lingering longer than a day. And (night-independent-8) an open
+# lane pull request outlives nothing either: the expiry pass
+# (scripts/ci/lane-expiry.sh, riding the same daily janitor run)
+# closes every open lane pull request older than the expiry TTL
+# (default 86400 seconds, one day) with an explanatory comment, so
+# a lane whose required check never concludes - the approval nobody
+# clicks, the arming that never fired, the watchdog that died - is
+# closed and swept within a day, not a week.
 #
 # The script must run from the repository root of the checked-out
 # default branch with the lane commit already made (it pushes the

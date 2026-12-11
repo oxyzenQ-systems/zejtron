@@ -294,7 +294,20 @@ every human ships through, with the job token alone:
   merged, closed or orphaned - guarded by the open-pull rule (a
   live lane is never touched) and a 90-minute tip-age floor (a
   mid-flight ship is never bitten), so a merged branch lingers at
-  most a day instead of a week.
+  most a day instead of a week. The pull request side of the
+  never-linger law (night-independent-8): the same daily janitor run
+  now opens with the lane expiry pass (scripts/ci/lane-expiry.sh),
+  which closes every open lane pull request older than the expiry
+  TTL (86400 seconds, one day) with an explanatory comment - an
+  approval-required lane nobody clicks alive, an arming that never
+  fired, a watchdog that died can no longer sit open until the next
+  Sunday supersede: an unresolved lane pull request lingers at most
+  a day, not a week. Three guards keep the pass from biting a live
+  lane: the lane-prefix guard (only the chore/deps-weekly- family is
+  judged, a human pull request is never touched), the draft guard (a
+  draft is the owner's parking brake) and the TTL clock itself (a
+  healthy lane resolves in minutes to hours, so a lane older than a
+  day is always a dark state, never a slow one).
 
 The serde-family freeze (night-independent-5) rides the same lane:
 the weekly sweep may move every lockfile except the serde family -
@@ -312,6 +325,10 @@ The recovery rituals, one decision each:
 - a stuck lane pull request (checks pending, auto-merge armed, the
   watchdog already gone): dispatch the lane again - the supersede
   pass closes it, and a fresh sweep ships a fresh one;
+- an aged lane pull request (open past its day, the expiry pass
+  closed it and the branch sweep deleted the branch): nothing to
+  recover - the next Sunday sweep ships a fresh lane, or dispatch
+  the maintenance workflow any day to ship one now;
 - a red Sunday (the required check failed): the pull request is
   already closed and the branch already deleted - read the red
   fast-lane run and the AXP1-ZnQ verdict in the validation run,

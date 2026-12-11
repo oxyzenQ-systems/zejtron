@@ -104,9 +104,12 @@ the lane pull request, and dispatching the fast lane on it - and ships
 through the same ruleset as every other pull request: no bypass actor, no
 stored token, no direct commit to the default branch. The lane
 janitor workflow (daily 03:00 UTC, verdict-less hygiene) may use
-`contents: write` and `pull-requests: read` only to delete the
-lane's own merged and stale branches - the never-linger law's
-out-of-window seat.
+`contents: write`, `pull-requests: write` and `issues: write` only
+for the lane's own lifecycle - deleting the lane's own merged and
+stale branches (the never-linger law's out-of-window seat) and
+closing, with the explanatory comment, every open lane pull request
+of the `chore/deps-weekly-*` family older than the expiry TTL
+(night-independent-8; a human pull request is never touched).
 
 Every job in every workflow declares `timeout-minutes`; no lane runs
 unbounded, and **15 minutes is the hard ceiling** (the owner's
@@ -119,7 +122,7 @@ calendar slot (the only scheduled lanes left are the maintenance,
 advisory-watch, CodeQL, and lane-janitor lanes - the janitor the
 one verdict-less lane among them: it rides the same 03:00 UTC hour
 every day but carries no verdict for the owner to read, only
-deleted lane branches).
+expired lane pull requests and deleted lane branches).
 
 ## Supply-Chain Surface
 

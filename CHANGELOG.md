@@ -60,6 +60,38 @@ v11.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **ci: the unapproved lane pull request expires on a one-day clock
+  (night-independent-8).** The zero-touch ship lane resolves the
+  healthy shapes - a green required check merges by auto-merge, a
+  red one closes by the watchdog - but a lane pull request whose
+  required check never concluded (the approval-required state whose
+  approval was refused, an auto-merge arming that never fired, a
+  watchdog that died) lingered until the next Sunday supersede: up
+  to a week of open pull request, the exact spam the owner refused
+  ("if I do not approve the bot deps pull request for months, it
+  must not sit there"). The lane janitor workflow now hosts two
+  passes, one clock: the lane expiry (`scripts/ci/lane-expiry.sh`)
+  closes every open lane pull request of the `chore/deps-weekly-*`
+  family (never a human one) older than the expiry TTL (86400
+  seconds, one day) with an explanatory comment, and the branch
+  sweep riding the same run deletes its head branch - the
+  never-linger law now holds day-by-day, not week-by-week. Three
+  guards keep the pass from biting a live lane: the lane-prefix
+  guard (a human pull request is never touched), the draft guard (a
+  draft is the owner's parking brake), and the TTL clock itself (a
+  healthy lane resolves in minutes to hours, so a lane older than a
+  day is always a dark state, never a slow one). The manual dispatch
+  gains an `expiry_sec` override - the owner's instant lever for a
+  forensic close - and the pass is fail-closed exactly like the
+  janitor: a refused enumeration fails the run (CALL OWNER), while
+  a refused close or comment is a loud warning the next pass
+  retries. The janitor workflow's job gains `pull-requests: write`
+  and `issues: write` beside its `contents: write`, documented use
+  by use. RULES.md, MAINTENANCE.md, about-ci.md, the ship script's
+  header and the lane pull request body are synced to the new seat.
+
 ### Fixed
 
 - **ci: the merged-lane branch linger class closes - GitHub's
