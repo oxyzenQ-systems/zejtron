@@ -95,6 +95,36 @@ v11.0.0
 
 ### Fixed
 
+- **license: the -V report's License line returns to the one
+  canonical SPDX form - the release probe's bytes were missing from
+  the artifact (night-cyber-blade-11, the license-form audit's
+  verification pass).** The finding under audit called the family's
+  mixed license forms cosmetic - same meaning, wording only - and
+  the verification proved that label wrong for this repository: the
+  version report's `License:` line had been rewritten to the
+  human-readable form `AGPL-3.0-only OR Commercial` (bac8f18, the
+  metadata-header consistency pass), while the manifest's
+  `license` field, all 410 file headers, the unit pin
+  (`info::tests::license_line_is_the_contiguous_bytes_the_release_probe_greps`),
+  and the release lane's byte-exact artifact probe (release.yml's
+  v4 Verify step, `grep -aFq "License: AGPL-3.0-only OR
+  LicenseRef-Commercial"`) all carry the canonical SPDX form. The
+  drift was proven live, not read: the unit test failed on HEAD
+  (`left: "License: AGPL-3.0-only OR Commercial"`, `right:
+  "License: AGPL-3.0-only OR LicenseRef-Commercial"`), so every
+  `cargo test` run on main was red on the info pin and the next
+  release's v4 artifact verification would have failed on the
+  missing literal. The close restores the canonical expression in
+  the const and its doc-comment sample (the check-headers.sh law:
+  one machine-validated SPDX form, never a human-readable variant
+  beside it). Proof after the fix: 71/71 info tests green,
+  `zejtron -V` renders `License: AGPL-3.0-only OR
+  LicenseRef-Commercial`, the release lane's exact `grep -aFq`
+  probe passes against the built artifact, and the drifted
+  `OR Commercial` form is absent from the binary's bytes. No
+  version, tag, or license meaning changed - the expression names
+  the same two doors it always did.
+
 - **ci: the branch deletion seats ride the git refs endpoint - the
   nested lane name's deletion law (night-independent-8's out-hunt,
   the janitor's first dispatched pass proven live,
