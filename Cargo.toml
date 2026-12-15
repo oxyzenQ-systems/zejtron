@@ -29,11 +29,11 @@ categories = ["command-line-utilities", "os::linux-apis"]
 # MSRV, pinned to the same version as rust-toolchain.toml's channel so
 # the manifest contract and the default local toolchain cannot drift.
 rust-version = "1.98.1"
-# documentation = "https://docs.rs/zejtron" - withheld until the crate
-# is published to the registry. The docs.rs link is verified live
-# before it ships (the sibling manifest's rule), and the registry
-# lookup (2026-10-17, re-verified this same day) reports the crate
-# does not exist yet. Add the field in the same change that publishes.
+# The docs.rs link is verified live before the field ships (the
+# sibling manifest's rule): the crate published 2026-10-19 and
+# https://docs.rs/zejtron answered HTTP 200 on 2026-12-15
+# (night-depth-cleanup-Z-1), so the field is no longer withheld.
+documentation = "https://docs.rs/zejtron"
 # The crates.io ship set (sibling-manifest include/exclude lineage).
 # A curated allowlist beats an exclude list here: the tarball carries
 # exactly what a source consumer needs and nothing else. Structural

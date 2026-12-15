@@ -29,10 +29,11 @@ and serious."
 
 The manifest carries the full ship set (curated `include`, the
 autotests/autobenches/autoexamples axes off, MSRV pinned, categories
-validated against the live registry API). The `documentation` field is
-withheld until the crate is actually published - the docs.rs link is
-verified live before it ships, never pre-claimed. The publish lane
-(crates-io.yml) is the CI arm; the owner cuts the actual release.
+validated against the live registry API). The `documentation` field
+names the docs.rs page, added once the crate was actually published
+and the link verified live (2026-12-15) - never pre-claimed. The
+publish lane (crates-io.yml) is the CI arm; the owner cuts the
+actual release.
 
 ## Q3 - Why do the commits read "Internal research: ..." instead of
 conventional commits (feat:/fix:)?
