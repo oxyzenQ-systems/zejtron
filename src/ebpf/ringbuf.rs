@@ -45,8 +45,10 @@ use super::events::{
 /// events, newest kept, oldest dropped. More than either ring's
 /// whole capacity - the sock ring holds 3640 records at the D5
 /// 72-byte stride over its 256 KiB (the loss-certificate arithmetic,
-/// re-derived for the widened record), the file ring holds 6553 at
-/// its 80-byte stride over 512 KiB (night-frontier-Z8's re-pin) - so
+/// re-derived for the widened record), the file ring holds 6898 at
+/// its 152-byte stride over 1 MiB (night-frontier-Z13's re-pin: the
+/// record grew to 144 bytes carrying the rename destination name,
+/// and the ring doubled so the held-record window GREW) - so
 /// ONE drain hands back EVERY record either ring held. The cap stays
 /// a window-shaped bound, not a log-shaped one - but a drain can
 /// never set aside records the render never saw, which is what makes

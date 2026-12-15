@@ -131,6 +131,20 @@ v11.0.0
 
 ### Changed
 
+- **comments: the rolling cap's own invariant rides the current ring
+  arithmetic (night-depth-cleanup-Z-2).** src/ebpf/ringbuf.rs's
+  ROLLING_CAP doc comment justifies the 8192 cap against each ring's
+  whole capacity - and the file ring's stated capacity was two
+  re-pins behind the source: 6553 records at the 80-byte stride
+  over 512 KiB (night-frontier-Z8's shape) where the rings the
+  loader actually plants hold 6898 at the 152-byte aya stride over
+  1 MiB since Z13's rename-destination arm (the sock ring's 3640
+  at the 72-byte stride is unchanged - the D5 arithmetic holds).
+  The invariant itself still holds (8192 > 6898 - one drain hands
+  back every record either ring held); the comment now speaks the
+  numbers the pinned cost contract publishes, and names Z13's
+  re-pin as the reason the file ring's window grew.
+
 - **docs+test: the Evidence Ledger's JSON surface speaks the code's
   whole kind vocabulary, and the list learns to pin itself
   (night-depth-cleanup-Z-2).** The spec's section 5 kind list
