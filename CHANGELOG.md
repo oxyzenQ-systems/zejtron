@@ -131,6 +131,25 @@ v11.0.0
 
 ### Changed
 
+- **docs: the cost-contract row's stale census yields to the tell-once
+  law (night-depth-cleanup-Z-2).** INNOVATIONS.md's row 17 restated
+  the camera's instruction census and ring bytes inside the mechanism
+  prose (3161 + 583 shared = 3744 total, 1 MiB of rings at 512 KiB
+  + 2 x 256 KiB) - the pre-Z13 numbers, two conscious re-pins behind
+  the source's truth (the whole camera is 3887 instructions at 3174
+  + 713 shared since Z13's arm and wall fix, the rings 1.5 MiB since
+  the file ring's double), while the CAMERA-COST.md table - the
+  census's one home, pinned by `test/ebpf/cost_tests.rs` - carried the
+  current arithmetic the whole time. The DOC_AUDIT tell-once fix: the
+  restated numerals come OUT of the mechanism row and yield to the
+  home table (never a re-sync of both copies - a re-sync is just the
+  next drift waiting for its day). The 2B-1 pass had deferred this
+  class as over-engineering while the numbers were still true; Z13
+  moved them twice since, and a restated census that is now FALSE is
+  no longer a stylistic choice. The runtime budget ceilings (2000 ms
+  / 64 MiB / 16 MiB) stay in the row's own mechanism prose - still
+  true, still the recorded deferral.
+
 - **docs: the O_PATH funnel archaeology, answered from the corpus
   (night-frontier-Z13).** The research question the residual
   carried: is there ONE non-inlined funnel every open crosses,
