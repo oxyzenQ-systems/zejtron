@@ -161,6 +161,42 @@ still replay claims - but it cannot forge the D5 verdict's
 signature evidence, and a consumer who follows the chain catches
 the swap.
 
+## The registry lane's sig verdict (crates.io installs)
+
+A registry install reports what the registry can prove, and the
+honest answer is a partial one: `cargo install zejtron --locked`
+then `zejtron sig` answers **5/6 depths - TAMPERED, exit 1 - by
+design**, never a defect (observed live on the published v80.7.2
+install, 2026-12-15). The refusing row is the channel's own
+physics: a registry tarball carries no `.git`, so at build time
+`build/gpg.rs` records the `no-vcs` state ("no git checkout
+answered (registry tarball)") and `src/info/commit_sig.rs` renders
+the refusal "built from a source snapshot without VCS evidence -
+the commit signature cannot be verified here". Every artifact-byte
+depth passes - D4 included, because unlike a proof-pack scheme the
+probe object rides inside the binary on every lane (the "Pure eBPF
+builtin" voice on the `Signature:` line), so the camera-object
+depth verifies on a lone installed binary with nothing beside it.
+The verdict class stays two-state and fail-closed: a build from a
+git checkout whose HEAD commit is unsigned reads UNSIGNED (a
+missing provenance link), while a build with no VCS evidence at all
+reads TAMPERED (the provenance chain cannot even be attempted -
+tampering class, never diluted to an "unverified" tier).
+
+Two facts complete the picture. First, the `-V` lane still works
+whole: the registry tarball's `.cargo_vcs_info.json` recovers the
+real commit (the v80.7.2 install answered
+`Build: local-linux-amd64-gnu (71ac5d0)`), and the Depth-matrix
+line carries `status=verified` for the artifact-byte depths d0-d3
+with the printed hand-off "(runtime depths; d4/d5 ride
+zejtron sig)". Second, the refusal names missing evidence, not a
+condemned artifact: the commit a registry build claims is the real
+published commit and it is signed (71ac5d0, "release v80.7.2",
+2026-12-12 - GitHub's own commit API reports its GPG verification
+valid), a registry build simply cannot re-verify a commit
+signature without the repository. The 6/6 AUTHENTIC lane remains
+the release tarball plus its GPG signature - the sections above.
+
 ## Checksum files
 
 | File | Algorithm | Family | Quantum-safe? |

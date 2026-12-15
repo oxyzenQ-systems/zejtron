@@ -162,6 +162,8 @@ cargo install zejtron --locked
 ```
 The registry lane ships the full eBPF binary (maintainer-built object in `ebpf-prebuilt/`). No nightly, no bpf-linker on the target. The eBPF support is unconditional; no feature opt-out exists.
 
+One expectation to carry before checking provenance on a registry install: `zejtron sig` there answers 5/6 depths with verdict TAMPERED, exit 1 - by design, never a defect. A registry tarball carries no `.git`, so the D5 commit-signature depth finds no VCS evidence to verify; every artifact-byte depth passes (D4 included - the probe object rides inside the binary). The 6/6 AUTHENTIC lane is the release tarball plus its GPG signature; the contract is written once in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md).
+
 ### Install from source
 
 ```sh
