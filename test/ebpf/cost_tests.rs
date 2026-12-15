@@ -63,15 +63,15 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
     // framing the compiler laid down beside the identity fill. The
     // price of closing the tmpfs/ramfs/memfd residual: one probe, 287
     // instructions, zero new maps, zero new rings.
-    ("kprobe/__set_page_dirty_nobuffers", 225),
-    ("kprobe/fault_dirty_shared_page", 287),
-    ("kprobe/filemap_dirty_folio", 211),
-    ("kprobe/vfs_open", 225),
-    ("kprobe/vfs_rename", 23),
-    ("kprobe/vfs_unlink", 39),
-    ("kprobe/vfs_writev", 219),
-    ("tracepoint/io_uring/io_uring_submit_sqe", 261),
-    ("tracepoint/raw_syscalls/sys_enter", 1323),
+    ("kprobe/__set_page_dirty_nobuffers", 239),
+    ("kprobe/fault_dirty_shared_page", 303),
+    ("kprobe/filemap_dirty_folio", 225),
+    ("kprobe/vfs_open", 239),
+    ("kprobe/vfs_rename", 25),
+    ("kprobe/vfs_unlink", 40),
+    ("kprobe/vfs_writev", 233),
+    ("tracepoint/io_uring/io_uring_submit_sqe", 275),
+    ("tracepoint/raw_syscalls/sys_enter", 1361),
     ("tracepoint/sched/sched_process_exec", 12),
     ("tracepoint/sched/sched_process_exit", 75),
     ("tracepoint/sock/inet_sock_set_state", 261),
@@ -85,20 +85,30 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
 // budget). The stubs ride their original stub sizes (21 -> 23 and
 // 36 -> 39, one map lookup each), the shared tail owns the one set
 // (583 -> 582), and the whole chain sums inside the floor's budget.
-const SHARED_TEXT_PIN: usize = 583;
+// night-frontier-Z13, the conscious re-pin: the where-did-it-go arm
+// rides the record's tail - every FileEvent constructor grew its
+// three extra field stores (the inline-only probes each grew 13-16),
+// the shared publish tail carries the new-name walk beside the
+// widened record's copy (582 -> 696), the rename stub gained its
+// aggregate-pointer argument (23 -> 25), the unlink stub one slot
+// read (39 -> 40). The combined rename chain's stack frame measures
+// 372 bytes against the verifier's 512-byte wall (the objdump
+// proof), and the file ring doubles (the ring re-pin below) so the
+// held-record window GROWS under the wider record.
+const SHARED_TEXT_PIN: usize = 696;
 
 /// The kernel-side ring contract: three bounded rings - the file
-/// events ring at 512 KiB (night-frontier-Z8, D5's conscious re-pin:
-/// the record grew 40 -> 72 bytes carrying the actor identity, and
-/// the ring doubled so the held-record window GREW - 6553 records at
-/// the 80-byte aya stride versus the 5461 the old 256 KiB held at
-/// the 48-byte stride - the +256 KiB is the price of identity riding
-/// every record), the sock events ring at 256 KiB (kept: its filter
-/// bounds it to LISTEN/UDP-close transitions too rare to need the
-/// memory), and the process exit ring at 256 KiB (its record did not
-/// grow).
+/// events ring at 1 MiB (night-frontier-Z13's conscious re-pin: the
+/// record grew 72 -> 144 bytes carrying the rename destination name,
+/// and the ring doubled so the held-record window GREW - 6898 records
+/// at the 152-byte aya stride versus the 6553 the old 512 KiB held at
+/// the 80-byte stride - the +512 KiB is the price of "where did it
+/// go" riding every rename record), the sock events ring at 256 KiB
+/// (kept: its filter bounds it to LISTEN/UDP-close transitions too
+/// rare to need the memory), and the process exit ring at 256 KiB
+/// (its record did not grow).
 const RING_COUNT_PIN: usize = 3;
-const RING_TOTAL_BYTES_PIN: usize = 512 * 1024 + 256 * 1024 + 256 * 1024;
+const RING_TOTAL_BYTES_PIN: usize = 1024 * 1024 + 256 * 1024 + 256 * 1024;
 
 #[test]
 fn the_camera_instruction_cost_is_pinned_per_program() {
@@ -163,5 +173,5 @@ fn the_cost_derivation_table_renders_whole() {
     println!("=== the camera cost table (night-frontier-Z4) ===");
     println!("{table}");
     assert!(table.contains("programs total:"));
-    assert!(table.contains("kernel-side rings: 3 rings, 1048576 bytes total"));
+    assert!(table.contains("kernel-side rings: 3 rings, 1572864 bytes total"));
 }

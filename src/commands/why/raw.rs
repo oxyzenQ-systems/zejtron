@@ -62,7 +62,7 @@ pub(crate) fn raw_section(parts: &lane::LaneParts) -> String {
             } else {
                 event.netns_inum.to_string()
             };
-            lines.push(format!(
+            let mut line = format!(
                 "  {} {}{} {}{} {}{} {}{} {}{} {}{} {}{}",
                 event.timestamp_ns,
                 grey_out("op="),
@@ -79,7 +79,27 @@ pub(crate) fn raw_section(parts: &lane::LaneParts) -> String {
                 cgroup_hex,
                 grey_out("netns="),
                 netns
-            ));
+            );
+            // night-frontier-Z13: the rename record's own
+            // destination name rides the raw row beside its op -
+            // the where-did-it-go arm's own bytes, as drained:
+            // the name whole, the fill edge's marker, or the honest
+            // named absence for a host whose walk stood down.
+            if event.op == crate::ebpf::events::FILE_OP_RENAME {
+                let name = event
+                    .new_name
+                    .iter()
+                    .position(|b| *b == 0)
+                    .map(|end| String::from_utf8_lossy(&event.new_name[..end]).into_owned())
+                    .unwrap_or_else(|| String::from_utf8_lossy(&event.new_name).into_owned());
+                let value = match event.new_name_state {
+                    crate::ebpf::events::FILE_NAME_COMPLETE => name,
+                    crate::ebpf::events::FILE_NAME_UNCERTAIN => format!("{name}..."),
+                    _ => "unavailable".to_owned(),
+                };
+                line.push_str(&format!(" {}{}", grey_out("new-name="), value));
+            }
+            lines.push(line);
         }
         format!("\n{}", lines.join("\n"))
     }

@@ -24,6 +24,9 @@ fn file_event(ts: u64, op: u8, inode: u64, device: u64, pid: u32) -> FileEvent {
         comm: [0; 16],
         netns_inum: 0,
         _pad3: 0,
+        new_name: [0; 64],
+        new_name_state: crate::ebpf::events::FILE_NAME_ABSENT,
+        _pad4: [0; 7],
     }
 }
 

@@ -252,6 +252,9 @@ fn raw_section_renders_the_records_as_drained() {
                 comm: [0; 16],
                 netns_inum: 0,
                 _pad3: 0,
+                new_name: [0; 64],
+                new_name_state: crate::ebpf::events::FILE_NAME_ABSENT,
+                _pad4: [0; 7],
             },
             FileEvent {
                 timestamp_ns: 123_456_789_013,
@@ -265,6 +268,9 @@ fn raw_section_renders_the_records_as_drained() {
                 comm: [0; 16],
                 netns_inum: 0,
                 _pad3: 0,
+                new_name: [0; 64],
+                new_name_state: crate::ebpf::events::FILE_NAME_ABSENT,
+                _pad4: [0; 7],
             },
         ],
     };

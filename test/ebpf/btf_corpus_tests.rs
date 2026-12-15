@@ -65,6 +65,10 @@ struct Dialect {
     identity: [u64; 4],
     dentry_arg: u32,
     old_dentry_offset: u64,
+    /// The where-did-it-go walk (night-frontier-Z13): renamedata's
+    /// new_dentry, dentry's d_name, qstr's name - the three members
+    /// the destination-name arm walks, per real kernel, frozen.
+    new_name: Option<[u64; 3]>,
 }
 
 const CORPUS: [Dialect; 5] = [
@@ -75,6 +79,7 @@ const CORPUS: [Dialect; 5] = [
         identity: [2944, 40, 120, 16],
         dentry_arg: 2,
         old_dentry_offset: 16,
+        new_name: Some([40, 32, 8]),
     },
     Dialect {
         blob: "6.1.0-50-amd64.btf",
@@ -83,6 +88,7 @@ const CORPUS: [Dialect; 5] = [
         identity: [3064, 40, 128, 16],
         dentry_arg: 2,
         old_dentry_offset: 16,
+        new_name: Some([40, 32, 8]),
     },
     Dialect {
         blob: "6.6.95-060695-generic.btf",
@@ -91,6 +97,7 @@ const CORPUS: [Dialect; 5] = [
         identity: [3072, 40, 128, 16],
         dentry_arg: 2,
         old_dentry_offset: 16,
+        new_name: Some([40, 32, 8]),
     },
     Dialect {
         blob: "6.8.0-31-generic.btf",
@@ -99,6 +106,7 @@ const CORPUS: [Dialect; 5] = [
         identity: [3096, 40, 120, 16],
         dentry_arg: 2,
         old_dentry_offset: 16,
+        new_name: Some([40, 32, 8]),
     },
     Dialect {
         blob: "7.3.3-1-cachyos.btf",
@@ -107,6 +115,7 @@ const CORPUS: [Dialect; 5] = [
         identity: [3576, 40, 192, 88],
         dentry_arg: 2,
         old_dentry_offset: 16,
+        new_name: Some([32, 32, 8]),
     },
 ];
 
@@ -159,6 +168,15 @@ fn the_parser_reads_every_committed_dialect_whole() {
             "{}",
             dialect.blob
         );
+        // The where-did-it-go arm (night-frontier-Z13): the three
+        // members, per committed kernel, frozen.
+        let walk = lane
+            .new_name
+            .unwrap_or_else(|| panic!("{} must vouch the new-name walk", dialect.blob));
+        let [new_dentry, d_name, qstr_name] = dialect.new_name.unwrap_or([0, 0, 0]);
+        assert_eq!(walk.new_dentry_offset, new_dentry, "{}", dialect.blob);
+        assert_eq!(walk.dentry_d_name_offset, d_name, "{}", dialect.blob);
+        assert_eq!(walk.qstr_name_offset, qstr_name, "{}", dialect.blob);
     }
 }
 
@@ -244,6 +262,26 @@ fn the_committed_dialects_disagree_where_the_generations_moved() {
         assert_eq!(dialect.dentry_arg, 2, "the unlink anchor stayed");
         assert_eq!(dialect.old_dentry_offset, 16, "the rename anchor stayed");
     }
+    // And the where-did-it-go walk's own migration, the whole reason
+    // the arm rides the offsets law (night-frontier-Z13):
+    // renamedata.new_dentry sits at 40 through the whole 5.15..6.8
+    // span and the 7.x line re-packs it to 32 - a parser pinned to
+    // one era would misread the other, silently, exactly the class
+    // the offsets map exists to prevent.
+    let new_dentry: Vec<u64> = CORPUS
+        .iter()
+        .map(|d| d.new_name.map(|w| w[0]).unwrap_or(0))
+        .collect();
+    assert_eq!(new_dentry[0], 40, "5.15 rides the wide packing");
+    assert_eq!(new_dentry[3], 40, "6.8 still rides the wide packing");
+    assert_eq!(new_dentry[4], 32, "the 7.x line re-packed new_dentry");
+    // dentry.d_name and qstr.name never moved: 32 and 8 across the
+    // whole span, the same stability dentry.d_inode carries - and the
+    // reference 5.10 dialect below the floor agrees on both.
+    for dialect in &CORPUS {
+        assert_eq!(dialect.new_name.map(|w| w[1]), Some(32), "d_name stayed");
+        assert_eq!(dialect.new_name.map(|w| w[2]), Some(8), "qstr.name stayed");
+    }
 }
 
 #[test]
@@ -263,6 +301,16 @@ fn the_btf_corpus_derivation_tables() {
         println!(
             "dentry_arg: {} old_dentry_offset: {}",
             lane.dentry_arg, lane.old_dentry_offset
+        );
+        println!(
+            "new_name: {:?}",
+            lane.new_name.map(|w| {
+                (
+                    w.new_dentry_offset,
+                    w.dentry_d_name_offset,
+                    w.qstr_name_offset,
+                )
+            })
         );
     }
 }

@@ -351,7 +351,10 @@ impl EvidenceKind {
 /// scan instant for state rows, the event's own time for event rows,
 /// the mtime for an mtime row. The actor is the acting identity -
 /// the typed [`EvidenceActor`] triple for processes, [`
-/// EvidenceActor::none`] for pure state that has no actor.
+/// EvidenceActor::none`] for pure state that has no actor. The note
+/// (night-frontier-Z13) is the one fact a specific row renders beside
+/// its phrase - the rename record's destination name - `None` on
+/// every other row: the vocabulary's append-only tail.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EvidenceRow {
     /// Unix seconds of the fact; `None` renders `unknown`.
@@ -363,6 +366,10 @@ pub struct EvidenceRow {
     pub actor: EvidenceActor,
     /// Exactly one tier.
     pub provenance: Provenance,
+    /// The row's own note (night-frontier-Z13): `None` on every row
+    /// but the ones whose fact needs it - the rename row's
+    /// destination name ("renamed -> <name>").
+    pub note: Option<String>,
 }
 
 impl EvidenceRow {
@@ -378,7 +385,16 @@ impl EvidenceRow {
             kind,
             actor,
             provenance,
+            note: None,
         }
+    }
+
+    /// Attach the row's note (night-frontier-Z13): the builder the
+    /// rename rows chain - "where did it go" rides the row beside
+    /// its own phrase.
+    pub fn with_note(mut self, note: impl Into<String>) -> Self {
+        self.note = Some(note.into());
+        self
     }
 
     /// Render the row line (no leading indent; the renderer adds
@@ -417,11 +433,17 @@ impl EvidenceRow {
         };
         // The actor renders through Display - the locked text
         // grammar's one implementation, byte-identical to the
-        // pre-typed strings.
+        // pre-typed strings. The note (night-frontier-Z13) renders
+        // beside the phrase it belongs to - "renamed -> <name>" -
+        // and every other row's phrase stands as it was.
+        let phrase = match &self.note {
+            Some(note) => format!("{} -> {}", self.kind.phrase(), note),
+            None => self.kind.phrase(),
+        };
         format!(
             "{}  {}  {}  {tag}",
             crate::output::grey_out(&timestamp),
-            self.kind.phrase(),
+            phrase,
             self.actor
         )
     }

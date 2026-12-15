@@ -19,16 +19,16 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-15T08:50:28Z"
+generated = "2026-12-15T15:38:30Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "20635de70f233538db37dd520e7a390982611d8344c06d8f2add0d77e7ccfc15"
-built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
+ebpf_tree_blake3 = "7a883e11984b0b89b49c6f77f7d6e955831c462d1e67453f93b6459ddf317ae2"
+built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zejtron-ebpf"
-blake3 = "480e6fb563f6d377c2e84e57e2a57f9f89201faf7245b97b71d76be01875ba19"
-size = 36584
+blake3 = "1f09234cb016b04617d6ddb5e6492bc505a51c1bf5603ad5662ffc030d519086"
+size = 38856
 
 [contract]
 # The thirteen attach targets the loader plants (src/ebpf/loader.rs; the

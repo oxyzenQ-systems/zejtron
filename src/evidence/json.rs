@@ -216,6 +216,14 @@ fn write_row(out: &mut String, row: &EvidenceRow) {
     write_kind_fields(out, &row.kind);
     out.push_str(",\"actor\":");
     write_actor(out, &row.actor);
+    // The row's note (night-frontier-Z13): the rename row's
+    // destination name, JSON null on every other row - jq reads
+    // `.changes.events[] | select(.note != null)` in one filter.
+    out.push_str(",\"note\":");
+    match &row.note {
+        Some(note) => write_string(out, note),
+        None => out.push_str("null"),
+    }
     out.push_str(",\"provenance\":");
     write_string(out, row.provenance.tag());
     out.push('}');

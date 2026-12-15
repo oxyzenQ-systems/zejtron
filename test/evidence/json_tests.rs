@@ -75,7 +75,7 @@ fn the_typed_actions_serialize_their_raw_fields_at_the_row_root() {
     let cases: &[(super::super::row::EvidenceKind, &str)] = &[
         (
             super::super::row::EvidenceKind::Size { bytes: 884 },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"size\",\"bytes\":884,\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"size\",\"bytes\":884,\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Owner {
@@ -84,32 +84,32 @@ fn the_typed_actions_serialize_their_raw_fields_at_the_row_root() {
                 uid: 1000,
                 gid: 1000,
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"owner\",\"user\":\"rezky\",\"group\":\"rezky\",\"uid\":1000,\"gid\":1000,\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"owner\",\"user\":\"rezky\",\"group\":\"rezky\",\"uid\":1000,\"gid\":1000,\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Inode {
                 id: 1_624_968,
                 dev: 66_308,
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"inode\",\"id\":1624968,\"dev\":66308,\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"inode\",\"id\":1624968,\"dev\":66308,\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Permissions {
                 octal: "0644".to_owned(),
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"perms\",\"octal\":\"0644\",\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"perms\",\"octal\":\"0644\",\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Type {
                 file_type: "regular file".to_owned(),
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"type\",\"file_type\":\"regular file\",\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"type\",\"file_type\":\"regular file\",\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Wrote {
                 via: Some("writev"),
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"wrote\",\"via\":\"writev\",\"actor\":null,\"provenance\":\"observed\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"wrote\",\"via\":\"writev\",\"actor\":null,\"note\":null,\"provenance\":\"observed\"}",
         ),
         (
             super::super::row::EvidenceKind::Runs {
@@ -117,7 +117,7 @@ fn the_typed_actions_serialize_their_raw_fields_at_the_row_root() {
                 unit: Some("sshd".to_owned()),
                 container: None,
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"sshd\",\"container\":null,\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"sshd\",\"container\":null,\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Runs {
@@ -125,15 +125,15 @@ fn the_typed_actions_serialize_their_raw_fields_at_the_row_root() {
                 unit: Some("docker-abc123.scope".to_owned()),
                 container: Some(("docker", "abc123".to_owned())),
             },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"docker-abc123.scope\",\"container\":{\"runtime\":\"docker\",\"id\":\"abc123\"},\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"runs\",\"cmd\":null,\"unit\":\"docker-abc123.scope\",\"container\":{\"runtime\":\"docker\",\"id\":\"abc123\"},\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::Cwd { path: None },
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"cwd\",\"path\":null,\"actor\":null,\"provenance\":\"measured\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"cwd\",\"path\":null,\"actor\":null,\"note\":null,\"provenance\":\"measured\"}",
         ),
         (
             super::super::row::EvidenceKind::JournalMention,
-            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"journal-mention\",\"actor\":null,\"provenance\":\"inferred\"}",
+            "{\"unix_secs\":null,\"timestamp_utc\":null,\"kind\":\"journal-mention\",\"actor\":null,\"note\":null,\"provenance\":\"inferred\"}",
         ),
     ];
     for (kind, want) in cases {
@@ -320,10 +320,10 @@ fn the_report_serializes_one_deterministic_line() {
 \"lane\":\"journal fallback\",\"window\":\"10s\",\"measured\":[{\"unix_secs\":1760463767,\
 \"timestamp_utc\":\"2025-10-14 17:42:47 (UTC)\",\"kind\":\"type\",\
 \"file_type\":\"file\",\"actor\":\
-null,\"provenance\":\"measured\"}],\"changes\":{\"available\":true,\
+null,\"note\":null,\"provenance\":\"measured\"}],\"changes\":{\"available\":true,\
 \"events\":[{\"unix_secs\":1760463770,\"timestamp_utc\":\"2025-10-14 17:42:50 (UTC)\",\
 \"kind\":\"opened\",\"actor\":{\"name\":\"systemd\",\"pid\":1,\"user\":\"root\"},\
-\"provenance\":\"observed\"}],\"unaccounted\":0},\"unaccounted\":[{\"count\":2,\"category\":\"processes\",\
+\"note\":null,\"provenance\":\"observed\"}],\"unaccounted\":0},\"unaccounted\":[{\"count\":2,\"category\":\"processes\",\
 \"reason\":\"unreadable - try sudo for complete holder details\"}],\"verdict\":{\
 \"supports\":\"1 process holds the path now (systemd)\",\"cannot_support\":\"changes the \
 log does not record - actor inference is best-effort\"}}"

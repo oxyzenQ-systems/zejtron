@@ -43,6 +43,55 @@ fn rename_half(w: &mut TypeWriter, s: &mut StrTab) {
     w.func(s, "vfs_rename", proto);
 }
 
+/// The where-did-it-go walk's three members (night-frontier-Z13):
+/// struct qstr with its name pointer, struct dentry carrying the
+/// embedded qstr as d_name, and the extended rename_half whose
+/// renamedata carries new_dentry - the chain the new_name arm
+/// walks, shaped after the committed dialects (d_name at 32, the
+/// qstr's name at 8, new_dentry riding beside old_dentry).
+fn new_name_chain(w: &mut TypeWriter, s: &mut StrTab) -> u32 {
+    let qstr_id = w.peek_id();
+    w.strukt_typed(s, "qstr", 24, &[("hash", 1, 0), ("name", 1, 8 * 8)]);
+    let dentry_id = w.peek_id();
+    w.strukt_typed(
+        s,
+        "dentry",
+        208,
+        &[
+            ("d_flags", 1, 0),
+            ("d_inode", 1, 48 * 8),
+            ("d_name", qstr_id, 32 * 8),
+        ],
+    );
+    let renamedata_id = w.peek_id();
+    w.strukt(
+        s,
+        "renamedata",
+        96,
+        &[
+            ("old_dir", 0),
+            ("old_dentry", 8 * 8),
+            ("new_dentry", 24 * 8),
+            ("new_dir", 32 * 8),
+        ],
+    );
+    let rd_ptr = w.ptr(renamedata_id);
+    let proto = w.peek_id();
+    w.func_proto(s, 1, &[("rd", rd_ptr), ("flags", 1), ("delegated", 1)]);
+    w.func(s, "vfs_rename", proto);
+    dentry_id
+}
+
+/// The unlink half the new-name blobs carry: vfs_unlink with its
+/// dentry parameter at the modern index (the scan the lane always
+/// rides).
+fn unlink_modern(w: &mut TypeWriter, s: &mut StrTab, dentry_id: u32) {
+    let dentry_ptr = w.ptr(dentry_id);
+    let proto = w.peek_id();
+    w.func_proto(s, 1, &[("idmap", 1), ("dir", 1), ("de", dentry_ptr)]);
+    w.func(s, "vfs_unlink", proto);
+}
+
 #[test]
 fn the_modern_idmap_shape_resolves_dentry_at_arg_two() {
     let mut w = TypeWriter::new();
@@ -351,12 +400,144 @@ fn the_live_host_verifies_the_lane_when_btf_exists() {
         "the old_dentry member offset must be a nonzero byte-aligned u64, got {}",
         lane.old_dentry_offset
     );
+    // The where-did-it-go arm (night-frontier-Z13), the live twin of
+    // the corpus pin: above the floor the three members resolve, and
+    // the whole mainline range carries d_name at 32 and qstr.name at
+    // 8 (the corpus's own never-moved pair) - new_dentry is the one
+    // that moves, so only its bounds are asserted, not its value.
+    let walk = lane
+        .new_name
+        .expect("the at/above-floor host vouches the new-name walk");
+    assert!(
+        walk.new_dentry_offset > 0 && walk.new_dentry_offset.is_multiple_of(8),
+        "the new_dentry member offset must be a nonzero byte-aligned u64, got {}",
+        walk.new_dentry_offset
+    );
+    assert_eq!(walk.dentry_d_name_offset, 32, "dentry.d_name stayed at 32");
+    assert_eq!(walk.qstr_name_offset, 8, "qstr.name stayed at 8");
 }
 
 #[test]
 fn a_wrong_magic_refuses_before_any_scan() {
     let err = verify_unlink_lane_in(&[0; 64]).expect_err("non-BTF refuses");
     assert!(err.contains("not a BTF file"), "got: {err}");
+}
+
+#[test]
+fn the_new_name_walk_resolves_all_three_offsets() {
+    let mut w = TypeWriter::new();
+    let mut s = StrTab::new();
+    let dentry_id = new_name_chain(&mut w, &mut s);
+    unlink_modern(&mut w, &mut s, dentry_id);
+    let lane = verify_unlink_lane_in(&build_btf(w, s)).expect("the full chain verifies");
+    // The old-side anchors stand as ever (the modern idmap shape
+    // carries the dentry at argument 2).
+    assert_eq!(lane.dentry_arg, 2);
+    assert_eq!(lane.old_dentry_offset, 8);
+    // The where-did-it-go walk resolves all three members: the
+    // destination dentry inside renamedata, the embedded qstr's
+    // seat inside the dentry, and the name pointer inside the qstr
+    // - the same member walk the anchors ride, three more hops.
+    let walk = lane.new_name.expect("the new-name arm vouches");
+    assert_eq!(
+        walk.new_dentry_offset, 24,
+        "renamedata.new_dentry at byte 24"
+    );
+    assert_eq!(walk.dentry_d_name_offset, 32, "dentry.d_name at byte 32");
+    assert_eq!(walk.qstr_name_offset, 8, "qstr.name at byte 8");
+}
+
+#[test]
+fn a_missing_new_dentry_member_folds_the_arm_to_none() {
+    let mut w = TypeWriter::new();
+    let mut s = StrTab::new();
+    let qstr_id = w.peek_id();
+    w.strukt_typed(&mut s, "qstr", 24, &[("hash", 1, 0), ("name", 1, 8 * 8)]);
+    let dentry_id = w.peek_id();
+    w.strukt_typed(
+        &mut s,
+        "dentry",
+        208,
+        &[
+            ("d_flags", 1, 0),
+            ("d_inode", 1, 48 * 8),
+            ("d_name", qstr_id, 32 * 8),
+        ],
+    );
+    // renamedata carries old_dentry but NOT new_dentry: the anchors
+    // stand, the lane verifies, and the arm folds to None - the
+    // refusal never reaches the attach.
+    let renamedata_id = w.peek_id();
+    w.strukt(
+        &mut s,
+        "renamedata",
+        64,
+        &[("old_dir", 0), ("old_dentry", 8 * 8)],
+    );
+    let rd_ptr = w.ptr(renamedata_id);
+    let proto = w.peek_id();
+    w.func_proto(&mut s, 1, &[("rd", rd_ptr), ("flags", 1)]);
+    w.func(&mut s, "vfs_rename", proto);
+    unlink_modern(&mut w, &mut s, dentry_id);
+    let lane = verify_unlink_lane_in(&build_btf(w, s)).expect("the anchors still stand");
+    assert_eq!(lane.old_dentry_offset, 8);
+    assert!(lane.new_name.is_none(), "no new_dentry member, no walk");
+}
+
+#[test]
+fn a_missing_qstr_name_member_folds_the_arm_to_none() {
+    let mut w = TypeWriter::new();
+    let mut s = StrTab::new();
+    // qstr without its name member: the walk's last hop has no
+    // vouchable member, the arm folds to None.
+    let qstr_id = w.peek_id();
+    w.strukt_typed(&mut s, "qstr", 24, &[("hash", 1, 0)]);
+    let dentry_id = w.peek_id();
+    w.strukt_typed(
+        &mut s,
+        "dentry",
+        208,
+        &[
+            ("d_flags", 1, 0),
+            ("d_inode", 1, 48 * 8),
+            ("d_name", qstr_id, 32 * 8),
+        ],
+    );
+    let renamedata_id = w.peek_id();
+    w.strukt(
+        &mut s,
+        "renamedata",
+        96,
+        &[
+            ("old_dir", 0),
+            ("old_dentry", 8 * 8),
+            ("new_dentry", 24 * 8),
+        ],
+    );
+    let rd_ptr = w.ptr(renamedata_id);
+    let proto = w.peek_id();
+    w.func_proto(&mut s, 1, &[("rd", rd_ptr), ("flags", 1)]);
+    w.func(&mut s, "vfs_rename", proto);
+    unlink_modern(&mut w, &mut s, dentry_id);
+    let lane = verify_unlink_lane_in(&build_btf(w, s)).expect("the anchors still stand");
+    assert!(lane.new_name.is_none(), "no qstr.name member, no walk");
+}
+
+#[test]
+fn the_new_name_refusals_name_their_own_member() {
+    use crate::ebpf::btf::BtfFile;
+    use crate::ebpf::btf_unlink::verify_rename_new_name;
+    // The detailed refusals the fold hides: each member names
+    // itself, the tests ride the pub fn directly.
+    let mut w = TypeWriter::new();
+    let mut s = StrTab::new();
+    new_name_chain(&mut w, &mut s);
+    let data = build_btf(w, s);
+    let ctx = BtfFile::new(&data).expect("the blob parses");
+    let walk = verify_rename_new_name(&ctx).expect("the full chain vouches");
+    assert_eq!(walk.new_dentry_offset, 24);
+    assert_eq!(walk.dentry_d_name_offset, 32);
+    assert_eq!(walk.qstr_name_offset, 8);
 }
 
 #[test]

@@ -34,9 +34,19 @@
 // new_dir, new_dentry. At entry the file still sits at its OLD name,
 // so the old dentry's (inode, device) is the side the filter map
 // knows; the record says the file the ledger is watching was renamed
-// away by this pid, at this time. The new name is a path - metadata
-// the record contract deliberately does not carry (the main.rs map
-// discipline: inode + device + action + pid, nothing else).
+// away by this pid, at this time. night-frontier-Z13 appends the
+// where-did-it-go arm: the destination dentry (renamedata.
+// new_dentry, its member offset BTF-derived beside the old side's)
+// walks to its own d_name (dentry.d_name -> qstr.name, two more
+// BTF-derived offsets), and the kernel's string helper copies the
+// destination name into the record's tail at event time - the
+// forensic pair's second half, "where did it go" beside "who moved
+// it". The walk is a field capability, not a probe: a host whose
+// BTF cannot vouch the three offsets (or whose record-verify fails
+// at attach) leaves them zero, the walk gates on zero, and every
+// rename record still rides with the honest named absence - the
+// comm discipline, never a guessed destination and never a dropped
+// rename.
 //
 // THE HONEST BOUNDARY: a kprobe argument read reaches the six
 // register arguments (x86_64 SysV); a dentry parameter living past
@@ -51,7 +61,7 @@
 
 use aya_ebpf::{
     EbpfContext,
-    helpers::{bpf_get_current_pid_tgid, bpf_ktime_get_ns},
+    helpers::{bpf_get_current_pid_tgid, bpf_ktime_get_ns, bpf_probe_read_kernel_str_bytes},
     macros::kprobe,
     programs::ProbeContext,
 };
@@ -75,8 +85,10 @@ const PT_REGS_RDI: usize = 112;
 
 use super::{read_offset_set, read_offset_slot, read_ptr_at, read_u32_at, read_u64_at};
 use crate::events::{
-    FILE_OP_RENAME, FILE_OP_UNLINK, FileEvent, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_INODE_I_INO,
-    OFF_SLOT_INODE_I_SB, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_DEV,
+    FILE_OP_RENAME, FILE_OP_UNLINK, FILE_NAME_ABSENT, FILE_NAME_COMPLETE,
+    FILE_NAME_UNCERTAIN, FileEvent, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_DENTRY_D_NAME,
+    OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_QSTR_NAME,
+    OFF_SLOT_RENAMEDATA_NEW_DENTRY, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_DEV,
     OFF_SLOT_UNLINK_DENTRY_ARG, device_token_from_kernel, pack_filter_key,
 };
 use crate::{file_events, tracked_inodes};
@@ -107,14 +119,21 @@ unsafe fn identity_of(
 /// The filter-and-publish tail, shared verbatim by both probes: the
 /// tracked_inodes check happens in the kernel, before a single byte
 /// of ring traffic is spent (the open probe's price control), and a
-/// pass publishes the 72-byte record with the acting process's pid
-/// and its identity block (night-frontier-Z8, D5).
+/// pass publishes the 144-byte record (night-frontier-Z13's width)
+/// with the acting process's pid and its identity block
+/// (night-frontier-Z8, D5).
 /// The filter-and-publish tail owns THE one offset set of the chain
 /// (night-frontier-Z11, D8): the stub shapes read their own context
 /// slot straight from the map and carry no array at all, so the 5.15
-/// verifier's combined-stack budget carries one 200-byte set, not the
+/// verifier's combined-stack budget carries one 224-byte set, not the
 /// three copies the floor's first real attach refused.
-unsafe fn publish_if_tracked(dentry: usize, op: u8) {
+///
+/// `renamedata` carries the rename probe's aggregate pointer (the
+/// where-did-it-go walk's base, night-frontier-Z13) or `None` on the
+/// unlink side. The walk fills the record's new_name tail in place -
+/// one frame, no second buffer - so the widened record stays inside
+/// the same combined-stack budget the estate's frames already carry.
+unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
     // SAFETY: the offset reads run through the probe-read helpers (a
     // bad address returns None, never a fault) at BTF-verified
     // offsets, tracked_inodes.get is a typed map lookup the verifier
@@ -139,25 +158,66 @@ unsafe fn publish_if_tracked(dentry: usize, op: u8) {
         // probes. The identity block (night-frontier-Z8, D5) rides
         // the same record: cgroup id, comm, netns inode.
         let actor = super::identity::actor_identity(Some(&o));
-        if file_events
-            .output::<FileEvent>(
-                &FileEvent {
-                    timestamp_ns: bpf_ktime_get_ns(),
-                    op,
-                    _pad: [0; 7],
-                    inode: ino,
-                    device,
-                    pid: (bpf_get_current_pid_tgid() >> 32) as u32,
-                    _pad2: 0,
-                    cgroup_id: actor.cgroup_id,
-                    comm: actor.comm,
-                    netns_inum: actor.netns_inum,
-                    _pad3: 0,
-                },
-                0,
-            )
-            .is_err()
-        {
+        let mut record = FileEvent {
+            timestamp_ns: bpf_ktime_get_ns(),
+            op,
+            _pad: [0; 7],
+            inode: ino,
+            device,
+            pid: (bpf_get_current_pid_tgid() >> 32) as u32,
+            _pad2: 0,
+            cgroup_id: actor.cgroup_id,
+            comm: actor.comm,
+            netns_inum: actor.netns_inum,
+            _pad3: 0,
+            new_name: [0; 64],
+            new_name_state: FILE_NAME_ABSENT,
+            _pad4: [0; 7],
+        };
+        // night-frontier-Z13, the where-did-it-go arm: renamedata ->
+        // new_dentry -> d_name -> qstr.name -> the string helper. All
+        // three offsets must be nonzero (the host vouched the walk at
+        // attach, and the record-verify proved it fires); any zero, or
+        // any failed hop, or a failed string read leaves the field at
+        // its zeros - the honest named absence, never a guessed
+        // destination, and never a dropped rename record (a passive
+        // probe never drops evidence it already holds because one
+        // auxiliary field refused - the comm precedent).
+        if let Some(renamedata) = renamedata {
+            let slot_new_dentry = o[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize];
+            let slot_d_name = o[OFF_SLOT_DENTRY_D_NAME as usize];
+            let slot_qstr_name = o[OFF_SLOT_QSTR_NAME as usize];
+            if slot_new_dentry != 0 && slot_d_name != 0 && slot_qstr_name != 0 {
+                if let Some(new_dentry) = read_ptr_at(renamedata, slot_new_dentry)
+                    .filter(|p| *p != 0)
+                {
+                    // The name pointer's address: the qstr's seat
+                    // inside the dentry plus its own name member - the
+                    // sum IS the name pointer's own address (the
+                    // netns-inum walk's composed-hop precedent).
+                    let name_at = slot_d_name + slot_qstr_name;
+                    if let Some(name_ptr) = read_ptr_at(new_dentry, name_at).filter(|p| *p != 0)
+                    {
+                        if let Ok(filled) = bpf_probe_read_kernel_str_bytes(
+                            name_ptr as *const u8,
+                            &mut record.new_name,
+                        ) {
+                            // The helper returns the bytes it wrote,
+                            // NUL included: a whole return means the
+                            // source filled the buffer (at least 63
+                            // bytes of name, possibly more), anything
+                            // shorter is a whole name.
+                            record.new_name_state = if filled.len() >= 64 {
+                                FILE_NAME_UNCERTAIN
+                            } else {
+                                FILE_NAME_COMPLETE
+                            };
+                        }
+                    }
+                }
+            }
+        }
+        if file_events.output::<FileEvent>(&record, 0).is_err() {
             super::count_ring_drop(crate::events::DROP_SLOT_FILE);
         }
     }
@@ -237,7 +297,7 @@ pub fn unlink_probe(ctx: ProbeContext) -> u32 {
         if dentry == 0 {
             return 0;
         }
-        publish_if_tracked(dentry, FILE_OP_UNLINK);
+        publish_if_tracked(dentry, None, FILE_OP_UNLINK);
     }
     0
 }
@@ -246,8 +306,11 @@ pub fn unlink_probe(ctx: ProbeContext) -> u32 {
 /// aggregate (arg0, the shape func_arg0_struct pinned at attach);
 /// the old_dentry member offset (BTF-derived, anonymous-descent
 /// hardened) turns it into the dentry the filter map knows. The op
-/// is FILE_OP_RENAME - the ledger learns the file moved, and which
-/// process moved it.
+/// is FILE_OP_RENAME - the ledger learns the file moved, which
+/// process moved it, and (night-frontier-Z13, when this host
+/// vouched the walk) WHERE it went: the aggregate pointer rides
+/// into the publish tail beside the old side, and the record's
+/// new_name arm answers the forensic pair's second half.
 #[kprobe(function = "vfs_rename")]
 pub fn rename_probe(ctx: ProbeContext) -> u32 {
     // SAFETY: the renamedata register read is a fixed-offset volatile
@@ -279,7 +342,7 @@ pub fn rename_probe(ctx: ProbeContext) -> u32 {
         if dentry == 0 {
             return 0;
         }
-        publish_if_tracked(dentry, FILE_OP_RENAME);
+        publish_if_tracked(dentry, Some(renamedata), FILE_OP_RENAME);
     }
     0
 }

@@ -56,8 +56,9 @@ use aya::maps::{Array, Map, MapData};
 
 use super::estate;
 use super::events::{
-    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_FS_TYPE_NAME, OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS,
-    OFF_SLOT_NS_COMMON_INUM, OFF_SLOT_NSPROXY_NET, OFF_SLOT_PAGE_MAPPING,
+    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FS_TYPE_NAME,
+    OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS, OFF_SLOT_NS_COMMON_INUM, OFF_SLOT_NSPROXY_NET,
+    OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
     OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_TYPE, OFF_SLOT_TASK_NSPROXY,
     OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOT_VM_FAULT_PAGE, OFF_SLOTS,
 };
@@ -68,17 +69,17 @@ use super::{PIN_MAP_OFFSETS, btf, btf_offpath, btf_unlink};
 /// the class, never the prose.
 pub const OFFSETS_DRIFT: &str = "offsets drift at the drain boundary";
 
-/// The twenty-five slots the re-derivation covers, in events.rs
+/// The twenty-eight slots the re-derivation covers, in events.rs
 /// OFF_SLOT_* order: the thirteen core struct offsets the attach
 /// trace (src/ebpf/loader.rs's OFF_TRACE) names, the two anchor
 /// slots the symbol walk resolves, the three off-path slots
 /// night-frontier-Z7 appends, the four identity-walk slots
-/// night-frontier-Z8 appends at the tail, and the three
-/// memory-backed-walk slots night-frontier-Z9 appends after them
-/// (the append-only law: the legacy indices never renumber). A
-/// slot's name is the refusal's own word for the slot - `struct
-/// member` for the byte offsets, the position/offset phrasing for
-/// the two anchors.
+/// night-frontier-Z8 appends at the tail, the three memory-backed-
+/// walk slots night-frontier-Z9 appends after them, and the three
+/// where-did-it-go slots night-frontier-Z13 appends (the append-only
+/// law: the legacy indices never renumber). A slot's name is the
+/// refusal's own word for the slot - `struct member` for the byte
+/// offsets, the position/offset phrasing for the two anchors.
 const SLOT_NAMES: [&str; OFF_SLOTS as usize] = [
     "dentry.d_inode",
     "inode.i_ino",
@@ -105,10 +106,13 @@ const SLOT_NAMES: [&str; OFF_SLOTS as usize] = [
     "vm_fault.page",
     "super_block.s_type",
     "file_system_type.name",
+    "renamedata.new_dentry offset",
+    "dentry.d_name offset",
+    "qstr.name offset",
 ];
 
 /// The planted walk table, exactly as the pinned offsets map holds
-/// it right now: all twenty-five slots, read through the pin (the same
+/// it right now: all twenty-eight slots, read through the pin (the same
 /// `MapData::from_pin` lane as every readback - no capability
 /// needed). Slot = index, the night-hunter-3 lesson's own contract
 /// (the writer rides the parsed array whole, so the map's order IS
@@ -147,6 +151,17 @@ fn derived_offsets() -> Result<[u64; OFF_SLOTS as usize], String> {
     derived[..struct_walk.len()].copy_from_slice(&struct_walk);
     derived[OFF_SLOT_UNLINK_DENTRY_ARG as usize] = u64::from(lane.dentry_arg);
     derived[OFF_SLOT_RENAMEDATA_OLD_DENTRY as usize] = lane.old_dentry_offset;
+    // The where-did-it-go slots (night-frontier-Z13): the same lane's
+    // field arm re-derives - None derives zeros, which is exactly
+    // what a named-down arm's planted slots hold (the verify door can
+    // also zero them post-verification), so the compare below stays
+    // honest in both directions (a planted arm whose chain MOVED
+    // still refuses by slot).
+    if let Some(walk) = lane.new_name {
+        derived[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize] = walk.new_dentry_offset;
+        derived[OFF_SLOT_DENTRY_D_NAME as usize] = walk.dentry_d_name_offset;
+        derived[OFF_SLOT_QSTR_NAME as usize] = walk.qstr_name_offset;
+    }
     // The off-path slots (night-frontier-Z7, D4): the dirty pair and
     // the io_kiocb hop re-derive from the same blob. A host whose
     // BTF cannot vouch for them derives zeros - which is exactly

@@ -2,20 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 //! The probe loader - attach and detach (night-improve-1, the
-//! zylaxion orchestration lineage; night-improve-2 grows the chain
-//! to two tracepoints and a ring buffer; night-improve-3 grows it
-//! to four programs and five maps, and teaches attach to verify the
-//! struct offsets against the host's own BTF before planting;
-//! night-improve-34 shrinks it back to four programs and five maps -
-//! the two sched_process lifecycle tracepoints and their ring went
-//! with the lifecycle stream surface's removal, and the offsets
-//! contract shrinks to the eight file-walk slots; night-improve-42
-//! grows it to five programs and the same five maps - the writev
-//! probe, whose attach symbol is verified from the host's own BTF
-//! before anything is planted, the argument-position sibling of
-//! the offsets law; night-improve-47 grows it to six programs and
-//! six maps - the post-mortem exit probe (ebpf/src/exits.rs) and its
-//! proc_events ring, the drain the doctor's ram symptom reads).
+//! zylaxion orchestration lineage; every later era grew the chain -
+//! the unlink/rename pair, the off-path set, the exit probe - and
+//! taught attach to verify the struct offsets and the kprobe
+//! anchors against the host's own BTF before planting).
 //!
 //! This is the privileged one-shot. `doctor --attach` first answers
 //! the supply-chain question (night-netrunner-Z1): the camera anchor
@@ -23,16 +13,9 @@
 //! verdict) refuses the whole attach unless the embedded probe
 //! object recomputes the BLAKE3 digest the build stamped over the
 //! staged bytes. Only then it loads the
-//! embedded probe object, loads the core eight programs (phase 1's
-//! sched/sched_process_exec counter, phase 2's
-//! sock/inet_sock_set_state socket-event probe, phase 3's
-//! vfs_open/vfs_write file probes, night-improve-42's vfs_writev
-//! vectorized-write probe, night-improve-47's
-//! sched/sched_process_exit post-mortem exit probe, night-frontier-2's
-//! unlink and rename probes), attaches each,
-//! and pins
-//! EVERYTHING to bpffs - programs, links, maps - then writes the
-//! BTF-parsed struct offsets into the `offsets` map, and the
+//! embedded probe object, loads the estate's programs, attaches each,
+//! and pins EVERYTHING to bpffs - programs, links, maps - then writes
+//! the BTF-parsed struct offsets into the `offsets` map, and the
 //! process may exit, because the pinned links keep the probes alive
 //! and the pinned maps keep the counters, the rings, the filter
 //! map, and the offsets alive. After `attach` returns, nothing of
@@ -254,9 +237,14 @@ pub fn attach() -> Result<String, String> {
     vlog!(
         "btf",
         "unlink anchor verified from BTF: vfs_unlink's struct dentry * rides \
-         argument {}; rename anchor verified: renamedata.old_dentry at offset {}",
+         argument {}; rename anchor verified: renamedata.old_dentry at offset {}; {}",
         lane.dentry_arg,
-        lane.old_dentry_offset
+        lane.old_dentry_offset,
+        if lane.new_name.is_some() {
+            "new-name walk vouched (new_dentry + d_name + qstr.name)"
+        } else {
+            "new-name walk named down - the record rides the honest absence"
+        }
     );
 
     // 1.75. The off-path lanes (night-frontier-Z7, D4): the mmap-dirty
@@ -492,6 +480,19 @@ pub fn attach() -> Result<String, String> {
             super::estate::write_offpath_mask(verdict.mask).map_err(fail)?;
             for reason in &verdict.named_down {
                 vlog!("engine", "{reason}");
+            }
+            // 6.7. The where-did-it-go arm's record door (night-
+            //      frontier-Z13): the slots ride only when a real
+            //      rename's record carries its destination name -
+            //      the write probe's door, killing the silent mis-walk
+            //      class. A failure zeroes the slots: the field stands
+            //      down, never the probe, never the attach - every
+            //      rename record then names the honest absence.
+            if lane.new_name.is_some()
+                && let Err(reason) = super::verify_rename::verify_rename_new_name()
+            {
+                super::plant::zero_rename_name_slots().map_err(fail)?;
+                vlog!("engine", "rename new-name named down: {reason}");
             }
             let offpath_mask = verdict.mask;
             // 7. The fresh counter read: the verification battery's

@@ -120,7 +120,7 @@ use aya_ebpf::{
 
 use super::{count_ring_drop, read_ptr_at, read_u32_at, read_u64_at, tracked_inodes};
 use crate::events::{
-    DROP_SLOT_FILE, FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY, FILE_OP_SPLICE_IN,
+    DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY, FILE_OP_SPLICE_IN,
     FILE_OP_SPLICE_OUT, FileEvent, OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_FDT_FD,
     OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT,
     OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_PAGE_MAPPING,
@@ -218,6 +218,9 @@ unsafe fn dirty_publish(mapping: usize) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )
@@ -359,6 +362,9 @@ unsafe fn splice_publish(file: usize, op: u8) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )
@@ -490,6 +496,9 @@ pub fn iouring_probe(ctx: TracePointContext) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )

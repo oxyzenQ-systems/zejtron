@@ -60,7 +60,7 @@ use super::{
     stats,
 };
 use crate::events::{
-    FILE_OP_WRITE, FileEvent, OFF_SLOT_FDT_FD, OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE,
+    FILE_NAME_ABSENT, FILE_OP_WRITE, FileEvent, OFF_SLOT_FDT_FD, OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE,
     OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT, OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_MNT,
     OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES, OFF_SLOT_VFSMOUNT_MNT_SB,
     device_token_from_kernel, pack_filter_key,
@@ -248,6 +248,9 @@ pub fn write_probe(ctx: TracePointContext) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )

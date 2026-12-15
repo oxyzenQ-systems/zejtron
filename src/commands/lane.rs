@@ -97,16 +97,13 @@ pub struct LaneQuery<'a> {
     pub device: u64,
 }
 
-/// Walk the ladder for one window. `Err` only from the live half
-/// when the chain died mid-command (a chain that failed under the
-/// command is worth an error, never a silent lane switch); the log
-/// half degrades honestly instead of failing. The one pre-flight
-/// exception (night-hunter-5): the pins exist but this caller may
-/// not open them (EPERM/EACCES at BPF_OBJ_GET - a non-root run
-/// against a root attach session). That is an unavailability, not a
-/// death: the ladder steps down to the snapshot lane, and the
-/// Unaccounted block names the event window this caller could not
-/// have.
+/// Walk the ladder for one window. `Err` only from the live half;
+/// the log half degrades honestly instead of failing. The exception
+/// (night-hunter-5): the pins exist but this caller cannot open
+/// them (EPERM/EACCES at BPF_OBJ_GET - a non-root run against a
+/// root attach session) - an unavailability, not a death: the
+/// ladder steps down to the snapshot lane, the Unaccounted block
+/// naming the window this caller could not have.
 pub fn collect(
     query: &LaneQuery<'_>,
     window: Duration,
@@ -209,27 +206,21 @@ fn collect_live(
         .flatten();
     for event in &events {
         let is_open = event.op == crate::ebpf::events::FILE_OP_OPEN;
-        // Both write paths are writes: the plain write probe (op=2) and
-        // the vectorized writev probe (op=4, night-improve-42). The
-        // filter must never re-open the gap the second probe closed -
-        // a Writes-only window that dropped writev rows would be the
-        // false negative reborn one layer up.
+        // Every write truth rides the Writes filter: the plain and
+        // vectorized syscalls, and the off-path set (mmap dirties,
+        // memory-backed stores, splice-into, io_uring) - a
+        // Writes-only window dropping one would be the
+        // false-negative reborn one layer up.
         let is_write = event.op == crate::ebpf::events::FILE_OP_WRITE
             || event.op == crate::ebpf::events::FILE_OP_WRITEV
-            // The off-path write truths ride the Writes filter too
-            // (night-frontier-Z7, D4): a Writes-only window that
-            // dropped the mmap/io_uring/splice-into rows would be
-            // the false-negative reborn one layer up - the exact
-            // gap these ops exist to close.
             || event.op == crate::ebpf::events::FILE_OP_MMAP_DIRTY
             || event.op == crate::ebpf::events::FILE_OP_MMAP_MEMBACKED
             || event.op == crate::ebpf::events::FILE_OP_SPLICE_IN
             || event.op == crate::ebpf::events::FILE_OP_IO_URING_WRITE;
         // And the forensic pair (op=3 / op=5, night-frontier-2): the
-        // unlink and rename probes closed the ledger's oldest hole -
-        // the death and movement of the watched file. Both-filter
-        // runs (the why surface) see them as the changes they are;
-        // the Opens and Writes filters keep their exact meanings.
+        // unlink and rename probes closed the ledger's oldest hole.
+        // Both-filter runs (the why surface) see them as changes; the
+        // Opens and Writes filters keep their exact meanings.
         let is_change = is_write
             || event.op == crate::ebpf::events::FILE_OP_UNLINK
             || event.op == crate::ebpf::events::FILE_OP_RENAME;
@@ -272,12 +263,18 @@ fn collect_live(
             });
         }
         match actor {
-            Some(actor) => slots.push(Some(EvidenceRow::new(
-                crate::ebpf::fileprobe::event_unix_secs_with(event, render_offset),
-                event_kind(event.op),
-                actor,
-                Provenance::Observed,
-            ))),
+            Some(actor) => {
+                let row = EvidenceRow::new(
+                    crate::ebpf::fileprobe::event_unix_secs_with(event, render_offset),
+                    event_kind(event.op),
+                    actor,
+                    Provenance::Observed,
+                );
+                slots.push(Some(match rename_note(event) {
+                    Some(note) => row.with_note(note),
+                    None => row,
+                }));
+            }
             None => {
                 post_mortem.push((slots.len(), event));
                 slots.push(None);
@@ -286,19 +283,11 @@ fn collect_live(
     }
 
     // The exit-ring pass (night-improve-61): the post-mortem
-    // attribution for the events whose record comm is absent (a
-    // failed helper read leaves the field zeroed - the D5 ladder's
-    // honest hole). The sched/sched_process_exit probe (the
-    // night-improve-47 estate) records every process exit - pid and
-    // comm, the same pair a /proc read would have named - into the
-    // proc_events ring, and this is the consumer that answers the
-    // question the unaccounted block used to shrug at: WHICH
-    // short-lived process wrote the file. The exit record carries
-    // no uid, so the row's user stays an honest absence (the
-    // recorded-actor shape, "name (pid N)"); the event itself stays
-    // [observed] - the kernel saw the write. The ring is drained
-    // ONLY when some parked event needs it: a fully-live window
-    // never consumes the doctor's exit stream.
+    // attribution for the events whose record comm is absent - the
+    // exit probe records every process exit (pid and comm), and this
+    // consumer answers WHICH short-lived process wrote the file. No
+    // uid rides the exit record, the event stays [observed], and the
+    // ring drains ONLY when some parked event needs it.
     if !post_mortem.is_empty() {
         let exits = match crate::ebpf::ringbuf::drain_proc_exits() {
             Ok(exits) => exits,
@@ -321,12 +310,17 @@ fn collect_live(
             match crate::ebpf::ringbuf::exit_names_event(&exits, event.pid, event.timestamp_ns) {
                 Some(exit) => {
                     let comm = crate::commands::doctor::memory::exits::comm_string(&exit.comm);
-                    slots[slot] = Some(EvidenceRow::new(
+                    let row = EvidenceRow::new(
                         crate::ebpf::fileprobe::event_unix_secs_with(event, render_offset),
                         event_kind(event.op),
                         EvidenceActor::recorded(Some(comm), Some(event.pid), None),
                         Provenance::Observed,
-                    ));
+                    );
+                    let note = rename_note(event);
+                    slots[slot] = Some(match note {
+                        Some(note) => row.with_note(note),
+                        None => row,
+                    });
                 }
                 None => {
                     if event.op == crate::ebpf::events::FILE_OP_OPEN {
@@ -562,6 +556,36 @@ fn event_kind(op: u8) -> EvidenceKind {
 /// actor already outlived. `None` when the field is zeroed - a
 /// failed helper read - the honest hole the exit-ring pass still
 /// serves.
+/// The rename row's note (night-frontier-Z13): the record's
+/// destination name. COMPLETE renders it whole; UNCERTAIN marks the
+/// fill edge (63+ bytes, possibly longer); ABSENT names the honest
+/// absence on the row itself - never a guessed destination. `None`
+/// on every other op's record.
+fn rename_note(event: &crate::ebpf::events::FileEvent) -> Option<String> {
+    use crate::ebpf::events::{
+        FILE_NAME_ABSENT, FILE_NAME_COMPLETE, FILE_NAME_UNCERTAIN, FILE_OP_RENAME,
+    };
+    if event.op != FILE_OP_RENAME {
+        return None;
+    }
+    let name = event
+        .new_name
+        .iter()
+        .position(|b| *b == 0)
+        .map(|end| String::from_utf8_lossy(&event.new_name[..end]).into_owned());
+    match (event.new_name_state, name) {
+        // No NUL in the field is the fill edge's own shape: the
+        // buffer is whole name bytes, 63 of them.
+        (_, None) => Some(format!("{}...", String::from_utf8_lossy(&event.new_name))),
+        (FILE_NAME_ABSENT, _) => Some("(destination unavailable)".to_owned()),
+        (FILE_NAME_UNCERTAIN, Some(name)) => Some(format!("{name}...")),
+        (FILE_NAME_COMPLETE, Some(name)) => Some(name),
+        // A state byte outside the vocabulary is corruption-class:
+        // the row names the absence, never a guessed destination.
+        _ => Some("(destination unavailable)".to_owned()),
+    }
+}
+
 fn record_actor_name(event: &crate::ebpf::events::FileEvent) -> Option<String> {
     // A real comm always starts with a name byte: the helper
     // NUL-terminates and zero-fills past the end, so a first byte of

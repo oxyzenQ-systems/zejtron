@@ -325,10 +325,34 @@ pub struct FileEvent {
     pub netns_inum: u32,
     /// Padding to 72 bytes (pinned by test at 68..72).
     pub _pad3: u32,
+    /// The rename record's destination name (night-frontier-Z13):
+    /// `renamedata.new_dentry->d_name.name`'s bytes, read at event
+    /// time through the kernel's own string helper (NUL-terminated,
+    /// zeroed past the end - the comm discipline). Sixty-four bytes
+    /// holds every NAME_MAX name up to 63 chars; a longer one fills
+    /// the buffer and rides the UNCERTAIN state. Zeroed otherwise.
+    pub new_name: [u8; 64],
+    /// The new-name field's state: FILE_NAME_ABSENT, COMPLETE, or
+    /// UNCERTAIN (the buffer filled: at least 63 bytes, possibly
+    /// longer - marked, never a silent truncation).
+    pub new_name_state: u8,
+    /// Padding to 144 bytes (pinned by test at 137..144).
+    pub _pad4: [u8; 7],
 }
 
 /// The size of one file_events ring record, in bytes.
 pub const FILE_EVENT_BYTES: usize = core::mem::size_of::<FileEvent>();
+
+/// `new_name_state`: no destination name rides this record (not a
+/// rename, or the walk is unverified/failed on this host).
+pub const FILE_NAME_ABSENT: u8 = 0;
+/// `new_name_state`: the read returned before the buffer's end - a
+/// whole, NUL-terminated destination name.
+pub const FILE_NAME_COMPLETE: u8 = 1;
+/// `new_name_state`: the read filled the buffer - at least 63 bytes
+/// of name, possibly longer (the helper's bound); marked, never
+/// truncated silently.
+pub const FILE_NAME_UNCERTAIN: u8 = 2;
 
 /// The canonical device token from the kernel's own dev_t
 /// (super_block.s_dev): the kernel form already IS
@@ -363,16 +387,13 @@ pub fn pack_filter_key(inode: u64, device: u64) -> u64 {
 // kprobe anchors src/ebpf/btf_unlink.rs and src/ebpf/btf_offpath.rs
 // resolve). The programs read their offsets from the map; the slot
 // indices below are the contract between the host writers and the
-// BPF readers. The eight file-walk slots are frozen; night-improve-57
-// appended the four fd-walk slots at 8..11, night-frontier-2 the
-// three unlink/rename slots at 12..14, night-frontier-Z7 the three
-// off-path slots at 15..17, night-frontier-Z8 the four identity-walk
-// slots at 18..21, and night-frontier-Z9 the three memory-backed
-// slots at 22..24 - the legacy indices never renumber. The host
-// writer rides the parsed array whole (slot = index, the
-// night-hunter-3 lesson), so the host crate no longer names the
-// eight file-walk constants - the readers below are BPF-side, and
-// the allows name that split.
+// BPF readers. The eight file-walk slots are frozen; every later era
+// appended its own (fd-walk 8..11, unlink/rename 12..14, off-path
+// 15..17, identity 18..21, memory-backed 22..24, the new-name walk
+// 25..27) - the legacy indices never renumber. The host writer
+// rides the parsed array whole (slot = index, the night-hunter-3
+// lesson); the readers below are BPF-side, the allows name that
+// split.
 
 /// `offsets[0]`: struct dentry, member d_inode.
 #[allow(dead_code)]
@@ -492,20 +513,33 @@ pub const OFF_SLOT_SUPER_BLOCK_S_TYPE: u32 = 23;
 #[allow(dead_code)]
 pub const OFF_SLOT_FS_TYPE_NAME: u32 = 24;
 
+/// `offsets[25]`: struct renamedata, member new_dentry (night-
+/// frontier-Z13, the rename record's where-did-it-go arm): the
+/// destination dentry - BTF-derived at attach (40 on the 5.15..6.8
+/// dialects, 32 on the 7.x line); zero = the walk unverified here.
+#[allow(dead_code)]
+pub const OFF_SLOT_RENAMEDATA_NEW_DENTRY: u32 = 25;
+/// `offsets[26]`: struct dentry, member d_name (night-frontier-Z13):
+/// the embedded struct qstr's seat inside the destination dentry.
+#[allow(dead_code)]
+pub const OFF_SLOT_DENTRY_D_NAME: u32 = 26;
+/// `offsets[27]`: struct qstr, member name (night-frontier-Z13): the
+/// const string pointer the string helper reads the name through.
+#[allow(dead_code)]
+pub const OFF_SLOT_QSTR_NAME: u32 = 27;
+
 /// The number of slots the offsets map carries (the map's
 /// max_entries on the BPF side, the write count on the host side).
-/// Twenty-five: the twenty-two the estate carried through
-/// night-frontier-Z8 plus the three memory-backed-walk slots
-/// night-frontier-Z9 appends (22..24). The file slots were never
-/// renumbered - the vocabulary's append-only law holds: a capability
-/// the host cannot verify leaves its slots zero, and the programs
-/// that would read them are never attached.
+/// Twenty-eight: the twenty-five through night-frontier-Z9 plus the
+/// three new-name-walk slots night-frontier-Z13 appends (25..27).
+/// The slots were never renumbered - the append-only law holds: a
+/// capability the host cannot verify leaves its slots zero.
 ///
 /// BPF-side-only by design (the BPF crate sizes the offsets Array
 /// with it; the host writes the slots by OFF_SLOT_* index and never
 /// needs the count); the scoped allow names the split.
 #[allow(dead_code)]
-pub const OFF_SLOTS: u32 = 25;
+pub const OFF_SLOTS: u32 = 28;
 
 // ── The drop-census map slots ───────────────────────────────────────
 //
@@ -548,51 +582,17 @@ pub const DROP_SLOT_PROC: u32 = 2;
 pub const DROP_SLOTS: u32 = 3;
 
 // ─────────────────────────────────────────────────────────────────────
-// night-improve-47, the process-exit record (the post-mortem doctor
-// pass). Same file, same discipline: the record the proc_events
-// ring carries is compiled into the bpfel object AND into the host
-// binary through #[path] - one truth for both sides of the ring.
+// night-improve-47, the process-exit record, split into its own file
+// under the 600-LOC cap at night-frontier-Z13 (the btf_unlink seam
+// precedent: a pure move, gates green in between). The child rides
+// the parent's #[path] chain on both sides of the ring; the
+// re-export below keeps every consumer's path as it was.
 // ─────────────────────────────────────────────────────────────────────
 
-/// One process exit, as the kernel recorded it at the moment it
-/// happened - the post-mortem doctor's evidence, and the only thing
-/// that survives the exit: a second later /proc has no entry to
-/// read, so the process's own name (the comm, the same bytes
-/// /proc's `Name:` field would have shown) rides the record itself.
-///
-/// Offsets (repr(C), natural alignment, pinned by test):
-/// timestamp_ns 0, pid 8, _pad 12, comm 16..32; total 32 bytes.
-/// The pads are EXPLICIT fields, the SockEvent discipline: the ring
-/// record's every byte is written by the probe constructor, because
-/// the 5.15 verifier (the documented kernel floor) rejects an
-/// `output` read whose stack bytes were never initialized.
-///
-/// `pid` is the tgid half of bpf_get_current_pid_tgid - the process
-/// (thread group), not the exiting thread: the probe's leader-only
-/// filter (ebpf/src/exits.rs) keeps one record per process exit, so
-/// the pid IS the process identity and the comm IS the leader's
-/// name, exactly the pair a /proc read would have named before the
-/// exit.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ProcExitEvent {
-    /// CLOCK_MONOTONIC nanoseconds at the exit.
-    pub timestamp_ns: u64,
-    /// The exiting process (tgid).
-    pub pid: u32,
-    /// Padding to 8-byte alignment for `comm` (pinned by test at 12).
-    pub _pad: u32,
-    /// The process's comm (`bpf_get_current_comm`, TASK_COMM_LEN =
-    /// 16 bytes), NUL-terminated by the helper's contract and
-    /// zeroed past its end - the host renders up to the first NUL.
-    pub comm: [u8; 16],
-}
-
-/// The size of one proc_events ring record, in bytes - the number
-/// both the kernel side's `output` call and the host side's
-/// record-length check agree on.
-pub const PROCEXIT_EVENT_BYTES: usize = core::mem::size_of::<ProcExitEvent>();
-
+// The explicit #[path] pins the child for both crate shapes.
+#[path = "events/procexit.rs"]
+pub mod procexit;
+pub use procexit::{PROCEXIT_EVENT_BYTES, ProcExitEvent};
 // The contract pins live in test/ebpf/file_events_tests.rs, wired
 // from src/ebpf/mod.rs (night-datapath-1): this file is a leaf law
 // library - plain core Rust the proofs package compiles through

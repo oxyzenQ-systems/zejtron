@@ -522,6 +522,7 @@ pub mod ringbuf;
 pub mod summary;
 pub mod tracked;
 mod verify_offpath;
+mod verify_rename;
 mod verify_write;
 
 /// The verb surface: the loader's attach/detach, the doctor's and

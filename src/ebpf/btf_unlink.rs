@@ -34,6 +34,18 @@
 //! sits at its old name, so the OLD dentry is the side the
 //! tracked_inodes filter knows; the record carries the old identity.
 //!
+//! night-frontier-Z13 appends the where-did-it-go arm: the same
+//! renamedata carries new_dentry (the destination dentry), and the
+//! destination's own d_name (dentry.d_name, the embedded struct
+//! qstr's seat) and the qstr's name pointer (qstr.name) are
+//! resolvable through the same member walk. The corpus proves the
+//! members MOVE across the generations (new_dentry at 40 on the
+//! 5.15..6.8 dialects, 32 on the 7.x line) - the whole reason the
+//! walk is data. These three are a FIELD capability, not a probe:
+//! a kernel whose BTF cannot vouch them leaves the lane's new_name
+//! arm None, the rename probe still rides the old side, and every
+//! rename record carries the honest named absence instead.
+//!
 //! The file is path-included by the fuzz harness beside its
 //! siblings (fuzz/fuzz_targets/btf_parser.rs), so the include law
 //! holds here too: pure std, the sibling reach is `super::`, never
@@ -42,16 +54,18 @@
 //! btf.rs (the harness's compile graph stays minimal); this file is
 //! the parameter-index generalization of that walk.
 
-use super::btf::{BtfFile, FuncEntry, member_offset};
+use super::btf::{BtfFile, FuncEntry, StructEntry, member_offset};
 use super::btf_decode::{decode_info, u32_at};
 
 /// The verified unlink/rename anchors, in the offsets-map slots they
 /// ride: the vfs_unlink parameter index that carries the
-/// `struct dentry *`, and the struct renamedata member offset of
-/// old_dentry. The loader merges both into the offsets map at the
-/// slots events.rs names (OFF_SLOT_UNLINK_DENTRY_ARG,
-/// OFF_SLOT_RENAMEDATA_OLD_DENTRY); the BPF probes read them from
-/// the map, never from a compiled constant.
+/// `struct dentry *`, the struct renamedata member offset of
+/// old_dentry, and (night-frontier-Z13) the where-did-it-go walk's
+/// own three offsets. The loader merges them into the offsets map at
+/// the slots events.rs names (OFF_SLOT_UNLINK_DENTRY_ARG,
+/// OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
+/// OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_QSTR_NAME); the BPF probes read
+/// them from the map, never from a compiled constant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UnlinkLane {
     /// The vfs_unlink argument index whose type is a pointer to
@@ -60,6 +74,27 @@ pub struct UnlinkLane {
     /// The byte offset of struct renamedata's old_dentry member,
     /// direct or through anonymous aggregates.
     pub old_dentry_offset: u64,
+    /// The where-did-it-go walk's offsets (night-frontier-Z13), or
+    /// None when this kernel's BTF cannot vouch all three - the
+    /// rename probe still rides the old side, and every rename
+    /// record carries the honest named absence.
+    pub new_name: Option<NewNameWalk>,
+}
+
+/// The rename record's destination-name walk (night-frontier-Z13):
+/// renamedata.new_dentry, dentry.d_name (the embedded struct qstr's
+/// seat), and qstr.name (the string pointer inside the qstr). Every
+/// offset member-walked from the host's own BTF; the probe sums the
+/// latter two into the name pointer's own address inside the
+/// destination dentry (the netns-inum walk's composed-hop law).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NewNameWalk {
+    /// struct renamedata, member new_dentry: the destination dentry.
+    pub new_dentry_offset: u64,
+    /// struct dentry, member d_name: the embedded qstr's seat.
+    pub dentry_d_name_offset: u64,
+    /// struct qstr, member name: the const string pointer.
+    pub qstr_name_offset: u64,
 }
 
 /// Verify the unlink/rename probes' anchors from the host's own BTF:
@@ -75,15 +110,58 @@ pub fn verify_unlink_lane() -> Result<UnlinkLane, String> {
 /// verified lane. Separated from [`verify_unlink_lane`] so the tests
 /// and the fuzz harness can drive it with synthetic blobs end to
 /// end. Both anchors are verified from the same parse; a refusal on
-/// either names its own stage.
+/// either names its own stage. The new-name arm (night-frontier-Z13)
+/// is a FIELD capability beside the two anchors: its refusal folds
+/// to None - the old-side anchors stand, the probe still rides them,
+/// and the rename record carries the named absence - never an
+/// attach refusal over an auxiliary field.
 pub fn verify_unlink_lane_in(data: &[u8]) -> Result<UnlinkLane, String> {
     let ctx = BtfFile::new(data)?;
     let dentry_arg = verify_unlink_dentry_arg(&ctx)?;
     let old_dentry_offset = verify_rename_old_dentry(&ctx)?;
+    let new_name = verify_rename_new_name(&ctx).ok();
     Ok(UnlinkLane {
         dentry_arg,
         old_dentry_offset,
+        new_name,
     })
+}
+
+/// The where-did-it-go walk's three member offsets (night-
+/// frontier-Z13): renamedata.new_dentry, dentry.d_name, qstr.name -
+/// each member-walked from the same parse the anchors rode, each
+/// refusal naming its own member. Pub for the tests and the fuzz
+/// harness beside the lane they fold into.
+pub fn verify_rename_new_name(ctx: &BtfFile<'_>) -> Result<NewNameWalk, String> {
+    let new_dentry_offset = member_offset(ctx, renamedata_id(ctx)?, "renamedata", "new_dentry")?;
+    let dentry_d_name_offset = member_offset(ctx, dentry_id(ctx)?, "dentry", "d_name")?;
+    let qstr_name_offset = member_offset(ctx, qstr_id(ctx)?, "qstr", "name")?;
+    Ok(NewNameWalk {
+        new_dentry_offset,
+        dentry_d_name_offset,
+        qstr_name_offset,
+    })
+}
+
+/// struct renamedata's BTF entry - the anchor verifier's own find,
+/// shared by the where-did-it-go walk.
+fn renamedata_id(ctx: &BtfFile<'_>) -> Result<StructEntry, String> {
+    ctx.find_struct("renamedata")
+        .ok_or_else(|| "struct renamedata not found in BTF".to_owned())
+}
+
+/// struct dentry's BTF entry - the file walk's own subject, found
+/// by name for the d_name member walk.
+fn dentry_id(ctx: &BtfFile<'_>) -> Result<StructEntry, String> {
+    ctx.find_struct("dentry")
+        .ok_or_else(|| "struct dentry not found in BTF".to_owned())
+}
+
+/// struct qstr's BTF entry - the embedded name container the d_name
+/// member resolves into.
+fn qstr_id(ctx: &BtfFile<'_>) -> Result<StructEntry, String> {
+    ctx.find_struct("qstr")
+        .ok_or_else(|| "struct qstr not found in BTF".to_owned())
 }
 
 /// vfs_unlink's dentry parameter: exactly one parameter whose type

@@ -42,12 +42,17 @@
 //      path->mnt->mnt_sb->s_dev for the device, checks the
 //      tracked_inodes filter map FIRST (the price control: vfs_open
 //      fires on every open on the host - only the queried file's
-//      events are allowed to cross), and publishes a 72-byte
+//      events are allowed to cross), and publishes the 144-byte
 //      file that anyone asked about. The probe records the binding
 //      attempt at entry; whether the open later failed is not
 //      recorded (the same residual class as the write probe at
 //      entry). O_PATH peeks never reach vfs_open and are not
-//      recorded - an O_PATH fd is not an open in the data sense.
+//      recorded - an O_PATH fd is not an open in the data sense
+//      (the funnel answer night-frontier-Z13's archaeology pins:
+//      no single vouchable funnel serves the whole floor-to-now
+//      range, and do_sys_openat2 - present on every committed
+//      dialect - is the future close's primary arm; the docs
+//      carry the verdict).
 //
 //   4. write_probe on the raw_syscalls/sys_enter tracepoint,
 //      filtering __x64_sys_write (night-improve-57, the second
@@ -119,10 +124,10 @@
 //   file_events     (RingBuf)          — phase 3's event stream. The
 //                                    kernel-side filter is the bound
 //                                    (only tracked inodes cross);
-//                                    512 KiB holds 6553 72-byte
-//                                    records of history (D5's own
+//                                    1 MiB holds 6898 144-byte
+//                                    records of history (Z13's own
 //                                    re-pin; see the map below).
-//   offsets         (Array<u64>, 25)   — phase 3's struct offsets, the
+//   offsets         (Array<u64>, 28)   — phase 3's struct offsets, the
 //                                    file-walk slots plus every
 //                                    appended walk, written
 //                                    once at attach from the host's
@@ -278,11 +283,12 @@ mod filelane;
 use events::{DROP_SLOTS, FILE_EVENT_BYTES, OFF_SLOTS};
 
 // The compile-time layout pins on the BPF side: the sock record the
-// ring carries is exactly 64 bytes, the file record exactly 72
+// ring carries is exactly 64 bytes, the file record exactly 144
 // (night-frontier-Z8, D5: the identity block rides the appended
-// tail), asserted where the output() calls live (their internal align
-// asserts cover the 8-byte halves).
-const _: () = assert!(FILE_EVENT_BYTES == 72);
+// tail; night-frontier-Z13: the rename record's destination-name arm
+// rides the same tail), asserted where the output() calls live (their
+// internal align asserts cover the 8-byte halves).
+const _: () = assert!(FILE_EVENT_BYTES == 144);
 
 /// The stats slot contract (the userspace read side
 /// src/ebpf/readback.rs reads the same slots; keep both sides in
@@ -347,19 +353,21 @@ pub(crate) static tracked_inodes: HashMap<u64, u8> = HashMap::with_max_entries(1
 
 /// The file_events ring buffer (night-improve-3; resized
 /// night-frontier-Z8, D5 - the conscious re-pin the cost contract
-/// mandates): 512 KiB. The record is 72 bytes since D5 (the actor
-/// identity rides every record), and aya's ring accounting (the
-/// 8-byte length header, the page framing) decides the real
-/// capacity - at the D5 record shape the same arithmetic the old
-/// contract measured (5461 held records at the 48-byte stride a
-/// 40-byte record produced) gives 6553 held records at the 80-byte
-/// stride: the ring was DOUBLED precisely so the held-record window
-/// would GROW, not shrink, under the wider record. The filter map is
-/// the bound; a failed reservation drops the event without failing
-/// the probe.
+/// mandates; resized AGAIN at night-frontier-Z13 for the same law):
+/// 1 MiB. The record is 144 bytes since Z13 (the rename record's
+/// destination-name arm rides every record's tail), and aya's ring
+/// accounting (the 8-byte length header, the page framing) decides
+/// the real capacity - at the D5 shape the 512 KiB ring held 6553
+/// records at the 80-byte stride, and the doubled ring holds 6898
+/// at the 152-byte stride: the window GROWS under the wider record,
+/// exactly the D5 precedent's own law (a re-pin that shrank the
+/// held-record window would trade history for width - the conscious
+/// choice the era makes the other way). The filter map is still the
+/// bound; a failed reservation drops the event without failing the
+/// probe.
 #[allow(non_upper_case_globals)]
 #[map(name = "file_events")]
-pub(crate) static file_events: RingBuf = RingBuf::with_byte_size(512 * 1024, 0);
+pub(crate) static file_events: RingBuf = RingBuf::with_byte_size(1024 * 1024, 0);
 
 /// The offsets config map (night-improve-3, grown through
 /// night-improve-57 and the off-path, identity, and memory-backed

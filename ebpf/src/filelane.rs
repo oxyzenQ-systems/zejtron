@@ -23,7 +23,7 @@ use aya_ebpf::{
 
 use super::{count_ring_drop, read_offset_set, read_ptr_at, read_u32_at, read_u64_at};
 use crate::events::{
-    DROP_SLOT_FILE, FILE_OP_OPEN, FILE_OP_WRITEV, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_FILE_F_INODE,
+    DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_OPEN, FILE_OP_WRITEV, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_FILE_F_INODE,
     OFF_SLOT_FILE_F_PATH, OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_DENTRY, OFF_SLOT_PATH_MNT,
     OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_VFSMOUNT_MNT_SB, device_token_from_kernel,
     pack_filter_key,
@@ -107,6 +107,9 @@ pub fn open_probe(ctx: ProbeContext) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )
@@ -189,6 +192,9 @@ pub fn writev_probe(ctx: ProbeContext) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )

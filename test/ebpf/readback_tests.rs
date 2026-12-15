@@ -125,8 +125,20 @@ fn fd_walk_slots_are_the_offsets_map_contract() {
         crate::ebpf::events::OFF_SLOT_NET_NS + 1
     );
     assert_eq!(
-        crate::ebpf::events::OFF_SLOTS,
+        crate::ebpf::events::OFF_SLOT_RENAMEDATA_NEW_DENTRY,
         crate::ebpf::events::OFF_SLOT_FS_TYPE_NAME + 1
+    );
+    assert_eq!(
+        crate::ebpf::events::OFF_SLOT_DENTRY_D_NAME,
+        crate::ebpf::events::OFF_SLOT_RENAMEDATA_NEW_DENTRY + 1
+    );
+    assert_eq!(
+        crate::ebpf::events::OFF_SLOT_QSTR_NAME,
+        crate::ebpf::events::OFF_SLOT_DENTRY_D_NAME + 1
+    );
+    assert_eq!(
+        crate::ebpf::events::OFF_SLOTS,
+        crate::ebpf::events::OFF_SLOT_QSTR_NAME + 1
     );
     assert_eq!(
         std::mem::size_of::<crate::ebpf::btf::ProbeOffsets>() / std::mem::size_of::<u64>(),

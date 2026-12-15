@@ -131,6 +131,9 @@ fn file_event_at(timestamp_ns: u64, pid: u32, op: u8) -> crate::ebpf::events::Fi
         comm: [0; 16],
         netns_inum: 0,
         _pad3: 0,
+        new_name: [0; 64],
+        new_name_state: crate::ebpf::events::FILE_NAME_ABSENT,
+        _pad4: [0; 7],
     }
 }
 

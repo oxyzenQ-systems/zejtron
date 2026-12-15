@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! FileEvent contract pins (night-improve-3; grown by night-frontier-
-//! Z8, D5): the 72-byte layout, every offset, the filter key packing,
+//! Z8, D5, and night-frontier-Z13): the 144-byte layout, every offset,
+//! the filter key packing,
 //! the device-token cross-encoding proof (st_dev and s_dev are two
 //! encodings of one (major, minor) pair - both sides must land on the
 //! same canonical integer or the filter never matches), the op
@@ -16,9 +17,12 @@ use core::mem::offset_of;
 use std::os::unix::fs::MetadataExt;
 
 #[test]
-fn file_event_is_exactly_72_bytes() {
-    assert_eq!(FILE_EVENT_BYTES, 72);
-    assert_eq!(core::mem::size_of::<FileEvent>(), 72);
+fn file_event_is_exactly_144_bytes() {
+    // 72 through Z8, 144 since night-frontier-Z13: the rename
+    // record's destination-name arm (new_name + state) rides the
+    // appended tail, the legacy head never renumbered.
+    assert_eq!(FILE_EVENT_BYTES, 144);
+    assert_eq!(core::mem::size_of::<FileEvent>(), 144);
 }
 
 #[test]
@@ -36,6 +40,11 @@ fn file_event_offsets_are_pinned_field_by_field() {
     assert_eq!(offset_of!(FileEvent, comm), 48);
     assert_eq!(offset_of!(FileEvent, netns_inum), 64);
     assert_eq!(offset_of!(FileEvent, _pad3), 68);
+    // The where-did-it-go arm's tail (night-frontier-Z13): the
+    // destination name, its own state byte, and the pad to 144.
+    assert_eq!(offset_of!(FileEvent, new_name), 72);
+    assert_eq!(offset_of!(FileEvent, new_name_state), 136);
+    assert_eq!(offset_of!(FileEvent, _pad4), 137);
 }
 
 #[test]
@@ -51,8 +60,14 @@ fn op_numbering_is_open_write_unlink_writev_rename() {
     // raw lane and "wrote (writev)" in the ledger row.
     assert_eq!(FILE_OP_WRITEV, 4);
     // The rename probe (night-frontier-2): the movement half of the
-    // forensic pair, the old dentry's identity in the record.
+    // forensic pair, the old dentry's identity in the record - and
+    // since night-frontier-Z13 the destination name in the tail.
     assert_eq!(FILE_OP_RENAME, 5);
+    // The new-name field's own state vocabulary (night-frontier-
+    // Z13): absent, complete, or the fill edge - never renumbered.
+    assert_eq!(FILE_NAME_ABSENT, 0);
+    assert_eq!(FILE_NAME_COMPLETE, 1);
+    assert_eq!(FILE_NAME_UNCERTAIN, 2);
     // The memory-backed rung (night-frontier-Z9, D6): the op the
     // shared-write-fault anchor publishes for tmpfs/ramfs/memfd mmap
     // stores, rendered "write (mmap memory-backed page)" on the raw
@@ -162,7 +177,14 @@ fn offsets_slots_are_frozen_then_appended() {
     assert_eq!(OFF_SLOT_VM_FAULT_PAGE, 22);
     assert_eq!(OFF_SLOT_SUPER_BLOCK_S_TYPE, 23);
     assert_eq!(OFF_SLOT_FS_TYPE_NAME, 24);
-    assert_eq!(OFF_SLOTS, 25);
+    // The where-did-it-go walk's slots (night-frontier-Z13): the
+    // destination dentry, its embedded qstr's seat, and the name
+    // pointer inside the qstr, appended at the tail - the append-only
+    // law holds.
+    assert_eq!(OFF_SLOT_RENAMEDATA_NEW_DENTRY, 25);
+    assert_eq!(OFF_SLOT_DENTRY_D_NAME, 26);
+    assert_eq!(OFF_SLOT_QSTR_NAME, 27);
+    assert_eq!(OFF_SLOTS, 28);
 }
 
 // ── night-frontier-Z1, the drop-census slots ────────────────────────

@@ -39,7 +39,7 @@ use aya_ebpf::{
 
 use super::{count_ring_drop, read_ptr_at, read_u32_at, read_u64_at, tracked_inodes};
 use crate::events::{
-    device_token_from_kernel, pack_filter_key, FileEvent, FILE_OP_MMAP_MEMBACKED,
+    device_token_from_kernel, pack_filter_key, FileEvent, FILE_NAME_ABSENT, FILE_OP_MMAP_MEMBACKED,
     OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_FS_TYPE_NAME, OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB,
     OFF_SLOT_PAGE_MAPPING, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_SUPER_BLOCK_S_TYPE,
     OFF_SLOT_VM_FAULT_PAGE, DROP_SLOT_FILE,
@@ -159,6 +159,9 @@ unsafe fn membacked_publish(vmf: usize) -> u32 {
                     comm: actor.comm,
                     netns_inum: actor.netns_inum,
                     _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
                 },
                 0,
             )
