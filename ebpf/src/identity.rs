@@ -93,6 +93,71 @@ pub(crate) unsafe fn netns_inum_of(task: usize, o: &[u64; OFF_SLOTS as usize]) -
     }
 }
 
+/// The publish tail's own identity fill (night-frontier-Z13's wall
+/// fix): the same three facts, the four netns hops reading their own
+/// slots straight from the map (the D8 stub law - one hop, one slot)
+/// instead of through a whole-set array - the 5.15 verifier's
+/// combined-stack wall (each frame rounded to 32 bytes) refused the
+/// unlink chain's 224-byte set beside the 144-byte record, and the
+/// record never needed the other twenty-four slots. The offset-set
+/// shapes keep this fill for the probes that hold their sets anyway.
+#[inline(always)]
+pub(crate) unsafe fn actor_identity_from_map() -> ActorIdentity {
+    // SAFETY: the same helper contracts as actor_identity
+    // (bpf_get_current_comm's Result degraded honestly, the integer
+    // helpers, and the netns walk's probe-read hops) - only the
+    // offsets' source moved: the map's own slots, read one hop at a
+    // time, the verifier re-proving each read at load time.
+    unsafe {
+        let mut comm = [0u8; 16];
+        if let Ok(name) = aya_ebpf::helpers::bpf_get_current_comm() {
+            comm = name;
+        }
+        let task = aya_ebpf::helpers::bpf_get_current_task() as usize;
+        ActorIdentity {
+            cgroup_id: aya_ebpf::helpers::bpf_get_current_cgroup_id(),
+            netns_inum: netns_inum_of_task(task),
+            comm,
+        }
+    }
+}
+
+/// The netns inode walk for one task, the hops reading their own
+/// slots straight from the map (the D8 stub law carried to the walk
+/// itself): task_struct.nsproxy -> nsproxy.net_ns -> net.ns.inum,
+/// the last two composed into one probe read (net.ns is the embedded
+/// ns_common, inum its member - the sum IS the inum's own address).
+/// Every hop probe-read (a bad address returns None, never a fault);
+/// zero on any unresolved hop or unreadable slot.
+#[inline(always)]
+unsafe fn netns_inum_of_task(task: usize) -> u32 {
+    // SAFETY: every hop is a probe-read helper call (a bad address
+    // returns None, never a fault) at a BTF-verified offset read from
+    // the attach-time map (one slot per hop); the verifier re-proves
+    // the chain at load time.
+    unsafe {
+        let Some(nsproxy_off) = super::read_offset_slot(OFF_SLOT_TASK_NSPROXY) else {
+            return 0;
+        };
+        let Some(nsproxy) = read_ptr_at(task, nsproxy_off).filter(|p| *p != 0) else {
+            return 0;
+        };
+        let Some(net_ns_off) = super::read_offset_slot(OFF_SLOT_NSPROXY_NET) else {
+            return 0;
+        };
+        let Some(net) = read_ptr_at(nsproxy, net_ns_off).filter(|p| *p != 0) else {
+            return 0;
+        };
+        let Some(net_ns) = super::read_offset_slot(OFF_SLOT_NET_NS) else {
+            return 0;
+        };
+        let Some(inum) = super::read_offset_slot(OFF_SLOT_NS_COMMON_INUM) else {
+            return 0;
+        };
+        read_u32_at(net, net_ns + inum).unwrap_or(0)
+    }
+}
+
 /// Fill one record's identity block. `offsets` is the BTF-verified
 /// set the caller already holds (the file probes) or None (the sock
 /// probe, which reads no offsets on its core path and refuses no

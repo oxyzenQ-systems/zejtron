@@ -83,35 +83,36 @@ const PT_REGS_RDX: usize = 96;
 const PT_REGS_RSI: usize = 104;
 const PT_REGS_RDI: usize = 112;
 
-use super::{read_offset_set, read_offset_slot, read_ptr_at, read_u32_at, read_u64_at};
+use super::{read_offset_slot, read_ptr_at, read_u32_at, read_u64_at};
 use crate::events::{
     FILE_OP_RENAME, FILE_OP_UNLINK, FILE_NAME_ABSENT, FILE_NAME_COMPLETE,
     FILE_NAME_UNCERTAIN, FileEvent, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_DENTRY_D_NAME,
     OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_QSTR_NAME,
     OFF_SLOT_RENAMEDATA_NEW_DENTRY, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_DEV,
-    OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOTS, device_token_from_kernel, pack_filter_key,
+    OFF_SLOT_UNLINK_DENTRY_ARG, device_token_from_kernel, pack_filter_key,
 };
 use crate::{file_events, tracked_inodes};
 
 /// The shared identity walk: from the dentry in hand to the
 /// (inode, device) pair the filter map keys on - dentry->d_inode for
 /// the inode, d_inode->i_ino for the number, d_inode->i_sb->s_dev
-/// for the canonical device token. Every hop a BTF-verified offset
-/// from the offsets map, every read probe-read (a bad address
-/// returns None, never a fault). `None` drops the event.
-unsafe fn identity_of(
-    dentry: usize,
-    o: &[u64; crate::events::OFF_SLOTS as usize],
-) -> Option<(u64, u64)> {
+/// for the canonical device token. Every hop reads its OWN slot
+/// straight from the map (the D8 stub law, night-frontier-Z13's wall
+/// fix: the publish tail holds no offset-set array at all - the
+/// 5.15 verifier's combined-stack wall, each frame rounded to 32
+/// bytes, refused the unlink chain at 544 with the 224-byte set
+/// beside the 144-byte record) and every read is probe-read (a bad
+/// address returns None, never a fault). `None` drops the event.
+unsafe fn identity_of(dentry: usize) -> Option<(u64, u64)> {
     // SAFETY: every hop is a probe-read helper call (bpf_probe_read_kernel
     // beneath, a bad address returns None, never a fault) at a
-    // BTF-verified offset from the attach-time map; the verifier
-    // re-proves the chain at load time.
+    // BTF-verified offset read from the attach-time map, one slot per
+    // hop; the verifier re-proves the chain at load time.
     unsafe {
-        let inode = read_ptr_at(dentry, o[OFF_SLOT_DENTRY_D_INODE as usize])?;
-        let ino = read_u64_at(inode, o[OFF_SLOT_INODE_I_INO as usize])?;
-        let sb = read_ptr_at(inode, o[OFF_SLOT_INODE_I_SB as usize])?;
-        let s_dev = read_u32_at(sb, o[OFF_SLOT_SUPER_BLOCK_S_DEV as usize])?;
+        let inode = read_ptr_at(dentry, read_offset_slot(OFF_SLOT_DENTRY_D_INODE)?)?;
+        let ino = read_u64_at(inode, read_offset_slot(OFF_SLOT_INODE_I_INO)?)?;
+        let sb = read_ptr_at(inode, read_offset_slot(OFF_SLOT_INODE_I_SB)?)?;
+        let s_dev = read_u32_at(sb, read_offset_slot(OFF_SLOT_SUPER_BLOCK_S_DEV)?)?;
         Some((ino, device_token_from_kernel(s_dev)))
     }
 }
@@ -122,17 +123,18 @@ unsafe fn identity_of(
 /// pass publishes the 144-byte record (night-frontier-Z13's width)
 /// with the acting process's pid and its identity block
 /// (night-frontier-Z8, D5).
-/// The filter-and-publish tail owns THE one offset set of the chain
-/// (night-frontier-Z11, D8): the stub shapes read their own context
-/// slot straight from the map and carry no array at all, so the 5.15
-/// verifier's combined-stack budget carries one 224-byte set, not the
-/// three copies the floor's first real attach refused.
+/// The publish tail carries NO offset set at all (night-frontier-Z13's
+/// wall fix, the D8 stub law carried through the whole chain): every
+/// hop - the identity walk, the actor identity's netns chain, the
+/// where-did-it-go arm - reads its own slot straight from the map,
+/// so the frame holds the record alone against the 5.15 verifier's
+/// 512-byte combined wall (each frame rounded to 32 bytes; the
+/// array-bearing shape measured 544 and the floor attach refused).
 ///
 /// `renamedata` carries the rename probe's aggregate pointer (the
 /// where-did-it-go walk's base, night-frontier-Z13) or `None` on the
 /// unlink side. The walk fills the record's new_name tail in place -
-/// one frame, no second buffer - so the widened record stays inside
-/// the same combined-stack budget the estate's frames already carry.
+/// one frame, no second buffer.
 unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
     // SAFETY: the offset reads run through the probe-read helpers (a
     // bad address returns None, never a fault) at BTF-verified
@@ -141,11 +143,7 @@ unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
     // and bpf_ktime_get_ns is an infallible integer helper - the
     // verifier re-proves the whole body at load time.
     unsafe {
-        let mut o = [0u64; OFF_SLOTS as usize];
-        if read_offset_set(&mut o).is_none() {
-            return;
-        }
-        let Some((ino, device)) = identity_of(dentry, &o) else {
+        let Some((ino, device)) = identity_of(dentry) else {
             return;
         };
         let key = pack_filter_key(ino, device);
@@ -159,8 +157,9 @@ unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
         // earned that one) is a different instrument: this counter is
         // the ring's own reserve truth, and the ring serves five
         // probes. The identity block (night-frontier-Z8, D5) rides
-        // the same record: cgroup id, comm, netns inode.
-        let actor = super::identity::actor_identity(Some(&o));
+        // the same record - its netns hops read their own slots from
+        // the map (the wall-fix shape above).
+        let actor = super::identity::actor_identity_from_map();
         let mut record = FileEvent {
             timestamp_ns: bpf_ktime_get_ns(),
             op,
@@ -187,9 +186,12 @@ unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
         // probe never drops evidence it already holds because one
         // auxiliary field refused - the comm precedent).
         if let Some(renamedata) = renamedata {
-            let slot_new_dentry = o[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize];
-            let slot_d_name = o[OFF_SLOT_DENTRY_D_NAME as usize];
-            let slot_qstr_name = o[OFF_SLOT_QSTR_NAME as usize];
+            // Each slot read degrades to the honest absence on an
+            // unreadable map - the named-down posture's own zeros.
+            let slot_new_dentry =
+                read_offset_slot(OFF_SLOT_RENAMEDATA_NEW_DENTRY).unwrap_or(0);
+            let slot_d_name = read_offset_slot(OFF_SLOT_DENTRY_D_NAME).unwrap_or(0);
+            let slot_qstr_name = read_offset_slot(OFF_SLOT_QSTR_NAME).unwrap_or(0);
             if slot_new_dentry != 0 && slot_d_name != 0 && slot_qstr_name != 0 {
                 if let Some(new_dentry) = read_ptr_at(renamedata, slot_new_dentry)
                     .filter(|p| *p != 0)
@@ -244,11 +246,13 @@ pub fn unlink_probe(ctx: ProbeContext) -> u32 {
     // offsets map written at attach, and the verifier re-proves the
     // whole body at load time.
     unsafe {
-        // The stub's own slot, read straight from the map: the whole
-        // 25-slot set lives in the publish tail's frame alone, so the
-        // verifier's combined-stack budget carries one copy, not three
-        // (night-frontier-Z11, D8 - the floor kernel's first real
-        // attach refused the by-value copies).
+        // The stub's own slot, read straight from the map: the
+        // publish tail carries no offset set at all (night-frontier-
+        // Z13's wall fix, the D8 stub law through the whole chain),
+        // so the verifier's combined-stack budget carries the record
+        // alone - never the by-value copies the floor's first real
+        // attach refused, nor the 224-byte set the second refusal
+        // named.
         let Some(arg_raw) = read_offset_slot(OFF_SLOT_UNLINK_DENTRY_ARG) else {
             return 0;
         };

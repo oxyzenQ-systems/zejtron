@@ -104,19 +104,17 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
 // the class at the subprog boundary: read_offset_set now writes
 // through the CALLER's array (its own frame near zero), the page
 // stub reads its single slot straight from the map (the D8 stub
-// law's own shape), and every chain re-fits the wall with margin
-// (the largest single frame 456, the deepest chain 464). The price
-// is honest and named: each probe now declares and owns its array
-// explicitly (the probes each grew 4-12 instructions) while the
-// shared text shed the double handling (696 -> 628) and the stub
-// shapes shed their sets entirely (the dirty anchors 239 -> 232
-// and 225 -> 216, the fault anchor 303 -> 285, vfs_open 239 -> 227,
-// vfs_writev 233 -> 221, io_uring 275 -> 261, the sys_enter section
-// 1361 -> 1314); the whole camera grows 3984 -> 4430 (+446, the
-// programs' own arrays counted: programs total 3288 -> 3802) - the
-// price of every chain fitting the floor verifier's wall, paid in
+// law's own shape), and the publish tail drops its array ENTIRELY
+// (the unlink chain's second refusal at 544, the frames rounded to
+// 32 bytes: every hop - identity, netns, where-did-it-go - reads
+// its own slot straight from the map, the frame holding the record
+// alone at 224 bytes). The whole camera nets out SMALLER: 3984 ->
+// 3802 (the rows 3288 -> 3174 as the stub shapes shed their sets,
+// the shared text 696 -> 628) then 3887 (the publish tail's own
+// hops inlined, .text 628 -> 713) - the price of every chain
+// fitting the floor verifier's wall, paid and re-paid in
 // instructions rather than in refused attaches.
-const SHARED_TEXT_PIN: usize = 628;
+const SHARED_TEXT_PIN: usize = 713;
 
 /// The kernel-side ring contract: three bounded rings - the file
 /// events ring at 1 MiB (night-frontier-Z13's conscious re-pin: the

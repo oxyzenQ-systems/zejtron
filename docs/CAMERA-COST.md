@@ -39,9 +39,9 @@ instruction is 8 bytes. The derivation harness prints this table
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
 | `tracepoint/sock/inet_sock_set_state` | 266 |
-| programs total | **3802** |
-| `.text` (shared helper text) | 628 |
-| **the whole camera** | **4430** |
+| programs total | **3174** |
+| `.text` (shared helper text) | 713 |
+| **the whole camera** | **3887** |
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice
@@ -89,20 +89,22 @@ of "where did it go" beside "who moved it": 240 instructions and
 
 night-frontier-Z13's wall fix re-pinned the table a fifth time: the
 offsets map's growth 25 -> 28 slots pushed every probe's CALL CHAIN
-past the 5.15 verifier's 512-byte wall (the kernel-floor lane's live
-refusal: inet_sock_set_state at 544 - the by-value return buffer in
-the caller beside the subprog's own array, both grown by the 24 new
-bytes). The out-param law fixes the class: read_offset_set writes
-through the CALLER's array (the callee's frame near zero), the page
-stub reads its single slot straight from the map (the D8 stub law's
-own shape), and every chain re-fits the wall with margin (the largest
-single frame 456, the deepest chain 464). The price is honest and
-named: the whole camera grows 3984 -> 4430 (+446) as every probe
-carries its own array explicitly while the shared text sheds its
-double handling (696 -> 628) and the stub shapes shed their sets
-entirely - instructions paid instead of attaches refused.
+past the 5.15 verifier's 512-byte wall (two live refusals: the sock
+chain at 544, then the unlink chain at 544 again - the by-value
+return buffer beside the subprog's own array for the first, the
+224-byte set beside the 144-byte record for the second, every frame
+rounded to 32 bytes). The out-param law fixes the class twice over:
+read_offset_set writes through the CALLER's array (the callee's frame
+near zero), the page stub reads its single slot straight from the map
+(the D8 stub law's own shape), and the publish tail drops its array
+entirely - every hop (identity, netns, where-did-it-go) reads its own
+slot straight from the map, the frame holding the record alone at
+224 bytes. The camera nets out SMALLER: 3984 -> 3887 (the rows 3288
+-> 3174 as the stub shapes shed their sets, the shared text 696 ->
+628 -> 713 as the publish tail's own hops inlined) - instructions
+paid and re-paid instead of attaches refused.
 
-For scale: a 4430-instruction camera is still a few microseconds of
+For scale: a 3887-instruction camera is still a few microseconds of
 work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.
