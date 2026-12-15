@@ -24,6 +24,7 @@ fn section_shape_pins_every_row() {
         "/sys/fs/bpf/zejtron (present: probe_link, sock_probe_link, open_probe_link, write_probe_link, \
 probe, sock_probe, open_probe, write_probe, stats, sock_events, tracked_inodes, file_events, offsets)",
         "verified (10 pins, 34 public ids)",
+        "verified (0 live modules, 108 built-in, 108 sysfs entries)",
     );
     assert_eq!(
         section,
@@ -40,7 +41,8 @@ probe, sock_probe, open_probe, write_probe, stats, sock_events, tracked_inodes, 
          Pins:        /sys/fs/bpf/zejtron (present: probe_link, sock_probe_link, open_probe_link, \
 write_probe_link, probe, sock_probe, open_probe, write_probe, stats, sock_events, tracked_inodes, \
 file_events, offsets)
-  ID Plane:    verified (10 pins, 34 public ids)"
+  ID Plane:    verified (10 pins, 34 public ids)
+  Modules:     verified (0 live modules, 108 built-in, 108 sysfs entries)"
     );
 }
 
@@ -54,8 +56,8 @@ fn live_section_renders_the_separated_block() {
     let lines: Vec<&str> = section.lines().collect();
     assert_eq!(
         lines.len(),
-        13,
-        "the section is the blank line + header + 11 rows"
+        14,
+        "the section is the blank line + header + 12 rows"
     );
     assert_eq!(lines[0], "", "one blank line separates the section");
     assert_eq!(lines[1], "  [eBPF]", "the header rides the KV indent");

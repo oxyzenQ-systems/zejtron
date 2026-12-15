@@ -309,6 +309,10 @@ fn write_ebpf_facts(out: &mut String, facts: &ebpf::EbpfFactsJson) {
     write_string(out, facts.id_plane_state);
     out.push_str(",\"id_plane_detail\":");
     write_string(out, &facts.id_plane_detail);
+    out.push_str(",\"modules_state\":");
+    write_string(out, facts.modules_state);
+    out.push_str(",\"modules_detail\":");
+    write_string(out, &facts.modules_detail);
     out.push('}');
 }
 

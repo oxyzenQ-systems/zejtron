@@ -27,6 +27,7 @@
 //!   Probes:      sched_process_exec, inet_sock_set_state, vfs_open, raw_syscalls/sys_enter, vfs_writev
 //!   Pins:        /sys/fs/bpf/zejtron (present: probe, probe_link, stats, sock_probe, sock_probe_link, sock_events)
 //!   ID Plane:    verified (10 pins, 34 public ids)
+//!   Modules:     verified (0 live modules, 108 built-in, 108 sysfs entries)
 //! ```
 //!
 //! One probe feeds every row (the same `probe_kernel` + `lane_verdict`
@@ -57,6 +58,7 @@ pub(super) fn section() -> String {
         &probes_row(),
         &pins_row(),
         &id_plane_row(),
+        &modules_row(),
     )
 }
 
@@ -100,6 +102,12 @@ pub(super) struct EbpfFactsJson {
     /// The ID Plane row's detail: the counts and the cloaked names,
     /// or the named absence's reason.
     pub id_plane_detail: String,
+    /// The Modules row's verdict token (night-frontier-Z13): the
+    /// same three-word vocabulary the ID Plane rides.
+    pub modules_state: &'static str,
+    /// The Modules row's detail: the counts and the disagreeing
+    /// names, or the named absence's reason.
+    pub modules_detail: String,
 }
 
 /// Probe once and classify once, as [`section`] does - the JSON
@@ -114,6 +122,7 @@ pub(super) fn facts_json() -> EbpfFactsJson {
     };
     let (pins_state, pins, pins_missing) = pin_facts();
     let id_plane_state = ebpf::plane_reader::read().label_parts();
+    let modules = ebpf::module_plane::read().label_parts();
     EbpfFactsJson {
         feature: "enabled",
         kernel: facts.release_label().to_owned(),
@@ -135,6 +144,8 @@ pub(super) fn facts_json() -> EbpfFactsJson {
         pins_missing,
         id_plane_state: id_plane_state.0,
         id_plane_detail: id_plane_state.1,
+        modules_state: modules.0,
+        modules_detail: modules.1,
     }
 }
 
@@ -373,6 +384,34 @@ fn id_plane_row() -> String {
     format!("{painted} {detail}")
 }
 
+/// The Modules row (night-frontier-Z13): the kernel's two module
+/// views reconciled - /proc/modules (the list the seq_file walks)
+/// against /sys/module (the kset every kobject rides, built-ins
+/// included, the initstate attribute the kernel's own classifier).
+/// Verified is the affirmative seat (bold green); a disagreement
+/// between the two views is the serious seat (bold red - the two
+/// kernel views disagreeing about the same module set); the named
+/// absence rides the attention seat (bold yellow). The row is
+/// additive like its ID Plane sibling: a view that cannot be read
+/// still prints, with the reason named - and the caution the hidden
+/// verdict carries is cross-validate, never an accusation.
+fn modules_row() -> String {
+    let verdict = crate::ebpf::module_plane::read();
+    let (token, detail) = verdict.label_parts();
+    let painted = match verdict {
+        crate::ebpf::module_plane::ModulePlaneVerdict::Verified { .. } => {
+            crate::output::ok_bold_out(token)
+        }
+        crate::ebpf::module_plane::ModulePlaneVerdict::Hidden { .. } => {
+            crate::output::error_bold_out(token)
+        }
+        crate::ebpf::module_plane::ModulePlaneVerdict::Unavailable { .. } => {
+            crate::output::warn_bold_out(token)
+        }
+    };
+    format!("{painted} {detail}")
+}
+
 /// The pure row renderer - separated from [`section`] so the shape is
 /// unit-pinnable without probing the host. The alignment is the KV
 /// discipline: fixed label column. Roles (night-weekly-maintenance-2,
@@ -381,9 +420,9 @@ fn id_plane_row() -> String {
 /// keys), the verdict tokens inside the values ride the bold tiers
 /// their rows paint, and the remaining facts stay unwrapped (white).
 /// In Mono every wrap is the identity - the plain bytes the shape
-/// shipped with. Eleven rows is the contract (the ID Plane row
-/// joined at night-frontier-Z11, phase b); the allow is the honest
-/// count, not an escape hatch.
+/// shipped with. Twelve rows is the contract (the ID Plane row
+/// joined at night-frontier-Z11; the Modules row at night-frontier-
+/// Z13); the allow is the honest count, not an escape hatch.
 #[allow(clippy::too_many_arguments)]
 fn format_section(
     feature: &str,
@@ -397,6 +436,7 @@ fn format_section(
     probes: &str,
     pins: &str,
     id_plane: &str,
+    modules: &str,
 ) -> String {
     let mut out = String::new();
     // The separated sub-report (night-improve-42): one blank line
@@ -417,6 +457,7 @@ fn format_section(
         ("  Probes:      ", probes),
         ("  Pins:        ", pins),
         ("  ID Plane:    ", id_plane),
+        ("  Modules:     ", modules),
     ] {
         out.push_str(label);
         out.push_str(value);

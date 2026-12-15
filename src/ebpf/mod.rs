@@ -503,6 +503,10 @@ pub mod fileprobe;
 /// readers, the BTF offsets parser, the filter-map writer, and the
 /// file-window capture.
 pub mod loader;
+/// The module plane reader (night-frontier-Z13): the kernel's two
+/// module views - /proc/modules (the list) and /sys/module (the
+/// kset) - reconciled, the built-in class named.
+pub mod module_plane;
 /// The mount prerequisites (night-improve-61): the tracefs and
 /// bpffs seats the estate rides on, ensured at attach time and
 /// probed for the doctor's Tracefs row.
