@@ -53,7 +53,7 @@ to disk. No zejtron process exists between commands to receive
 anything, because there is nothing to receive: the events sit in
 the rings, inside the kernel, until a command drains them.
 
-The rings are rolling windows with hard bounds - 256 KiB each (the file ring rides 512 KiB, the D5 re-pin),
+The rings are rolling windows with hard bounds - 256 KiB each (the file ring rides 1 MiB, the D5 and Z13 re-pins, and the file record itself is 144 bytes since Z13 - the rename destination name riding the tail),
 where the oldest records are overwritten when a ring fills, and a
 failed reservation drops an event without failing the probed
 kernel path. Each ring is also filtered at the source, in the
@@ -358,7 +358,13 @@ hard way:
   whole) and named in the attach summary; a capability the host
   cannot vouch for is unplanted and named down, its mask bit never
   set, the presence law reading the mask so a named-down capability
-  is never mistaken for a crashed attach. The corpus pins the
+  is never mistaken for a crashed attach. Since night-frontier-Z13
+  the rename record's destination-name arm rides the same doctrine
+  at the field level (verify_rename.rs): a real rename(2) of a
+  tracked scratch must come back carrying its own destination
+  name, or the three offsets slots zero and every rename record
+  carries the honest named absence instead - the record contract's
+  "where did it go" arm, stated since night-frontier-2, closed. The corpus pins the
   chains per dialect (page.mapping at 24 and address_space.host at
   0 in every one of the five - the sturdiest walk values in the
   corpus - and the ladder's verdict: 5.15 rides the page shape,

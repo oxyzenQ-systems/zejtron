@@ -187,11 +187,13 @@ argument index at attach (2 on the idmap+ kernels, 1 before them),
 and `vfs_rename`'s `old_dentry` member offset resolves through the
 same anonymous-aggregate descent. One unlink(2) renders exactly one
 `unlinked` row and drains exactly one `op=unlink` record; one
-rename(2) the renamed twin (the record carries who acted, not the
-new name - stated, not hidden). The rings are gated by the
-`tracked_inodes` filter - only inodes an operator asked about enter
-the record, so the camera's cost stays bounded by the questions,
-not by the host's file activity. Pinned by `test/ebpf/btf_unlink_tests.rs`;
+rename(2) the renamed twin - and since night-frontier-Z13 the
+record also answers WHERE it went (entry 31, the where-did-it-go
+arm closing this entry's own stated half-truth). The rings are
+gated by the `tracked_inodes` filter - only inodes an operator
+asked about enter the record, so the camera's cost stays bounded
+by the questions, not by the host's file activity. Pinned by
+`test/ebpf/btf_unlink_tests.rs`;
 hostile input is a fuzz surface (`fuzz/fuzz_targets/btf_parser.rs`,
 night-frontier-3, with the committed seeds driven through the real
 verifiers by unit test). Live proof, one command:
@@ -978,6 +980,85 @@ per push on every root CI leg
 (`scripts/netrunner/critical-sim.sh`, the sleep-gap leg) - the
 seat is the third leg of Z6's proof triangle, not a replacement
 for either of the other two.
+
+**31. The rename record's where-did-it-go arm** (night-frontier-Z13;
+`src/ebpf/btf_unlink.rs` + `ebpf/src/unlink.rs` + the record tail
+`src/ebpf/events.rs`). The forensic pair's own half-truth, named in
+entry 4 since night-frontier-2: the rename record answered WHO moved
+the watched file and WHEN, never WHERE it went - "the new name is a
+path - metadata the record contract deliberately does not carry".
+The close keeps the doctrine's every law while breaking its one
+half: the destination is carried as DATA, the same way the actor's
+comm is. At `vfs_rename` entry the destination dentry already lives
+in the aggregate (`renamedata.new_dentry`), so the probe walks it
+through THREE more BTF-derived offsets - new_dentry (40 on the
+5.15..6.8 dialects, 32 on the 7.x line: the member MOVED, which is
+exactly why it is data), the embedded `dentry.d_name` qstr seat (32,
+never moved across the whole span), and `qstr.name` (8) - and the
+kernel's own string helper copies the destination name into the
+record's appended tail at event time: 64 bytes, every NAME_MAX name
+up to 63 characters whole, the 63+ fill edge riding its own marked
+UNCERTAIN state, and a failed hop or an unvouchable host leaving the
+field at its zeros - the honest named absence, the comm discipline,
+never a guessed destination and never a dropped rename. The record
+grew 72 -> 144 bytes (the append-only tail; the layout is pinned
+field by field), and the ring doubled 512 KiB -> 1 MiB so the
+held-record window GROWS under the wider record (6898 records at the
+152-byte stride versus 6553 at the 80-byte - D5's own precedent
+applied again, the cost contract consciously re-pinned). The arm is
+a FIELD capability, not a probe: the rename probe still rides its
+old-side anchors, and a host whose BTF cannot vouch the three
+members (or whose record-verify fails) leaves the slots zero and
+every rename record still rides. The verify door is the write
+probe's own doctrine: at attach a REAL rename(2) of a tracked
+scratch must come back carrying its own destination name - op=5,
+the scratch's (inode, device), COMPLETE state, the exact bytes - or
+the three slots zero through the pin and the arm is named down, the
+silent mis-walk class killed at the door it enters. The combined
+rename chain's stack frame measures 372 bytes against the 5.15
+verifier's 512-byte wall (the objdump proof at the object level;
+the kernel-floor lane re-proves it per push on the real verifier).
+Pinned by `test/ebpf/btf_unlink_tests.rs` (the synthetic blobs, the
+folds, the refusal names), `test/ebpf/btf_corpus_tests.rs` (the
+five-dialect offsets, the 7.x move), `test/ebpf/
+file_events_tests.rs` (the 144-byte layout), and the cost pins;
+live proof rides the kernel-floor lane's attach door per push, the
+renamed row rendered `renamed -> <destination>` with the actor
+beside it - "where did it go" answered beside "who moved it" at
+last.
+
+**32. The module plane row** (night-frontier-Z13;
+`src/ebpf/module_plane.rs`, the doctor's `[eBPF]` section). The ID
+plane's own doctrine (Z11, D8) carried to a second plane: the
+kernel names its loaded modules TWICE, through two independent
+views - `/proc/modules` walks the kernel's `modules` LIST (the
+seq_file iteration), while `/sys/module` reflects the module KSET
+(every module kobject, built-ins included). A stealth mechanism
+that wants a module invisible to one view leaves it missing from
+that view while the other keeps naming it - and when one does, the
+two kernel views of the same module set disagree. The reader
+reconciles them with the built-in class NAMED (the expected
+divergence): a compiled-in driver has a kobject and no list entry,
+and the kernel's own `initstate` attribute is the classifier - a
+loaded module's sysfs dir carries it (live/coming/going), a
+built-in one does not (verified empirically against this repo's own
+runner kernel: 108 built-in entries, every one without it). A
+sysfs-only entry WITH a live initstate is the list-hidden class; a
+listed module missing from the kset is the kobject-removed class;
+both name their modules on the doctor's row beside the caution the
+verdict carries - cross-validate, never an accusation, the same
+posture as the ID plane and the silent-deletion reconciliation. No
+capability needed (both views world-readable, unlike the ID
+plane's privileged enumeration); the absences are the views' own
+availability. Pinned by `test/ebpf/module_plane_tests.rs` - the
+whole truth table (agree, both hidden classes, the built-in
+expected shape, the transitional exclusion that keeps a mid-load
+module from reading as stealth), plus the live twin reconciling
+the running host's real views. The row rides the doctor's eBPF
+section as its twelfth row, additive: `Modules: verified (0 live
+modules, 108 built-in, 108 sysfs entries)` on this repo's own
+module-less runner, the hidden verdict bold red beside the ID
+plane's own vocabulary.
 
 ## How a newcomer reads this tree
 

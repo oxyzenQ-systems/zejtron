@@ -27,21 +27,21 @@ instruction is 8 bytes. The derivation harness prints this table
 
 | program (its attach hook) | instructions |
 | --- | --- |
-| `kprobe/__set_page_dirty_nobuffers` (D4, the page-shape dirty anchor) | 225 |
-| `kprobe/fault_dirty_shared_page` (D6, the memory-backed fault anchor) | 287 |
-| `kprobe/filemap_dirty_folio` (D4, the folio-shape dirty anchor) | 211 |
-| `kprobe/vfs_open` | 225 |
-| `kprobe/vfs_rename` | 21 |
-| `kprobe/vfs_unlink` | 36 |
-| `kprobe/vfs_writev` | 219 |
-| `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 261 |
-| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe) | 1323 |
+| `kprobe/__set_page_dirty_nobuffers` (D4, the page-shape dirty anchor) | 239 |
+| `kprobe/fault_dirty_shared_page` (D6, the memory-backed fault anchor) | 303 |
+| `kprobe/filemap_dirty_folio` (D4, the folio-shape dirty anchor) | 225 |
+| `kprobe/vfs_open` | 239 |
+| `kprobe/vfs_rename` | 25 |
+| `kprobe/vfs_unlink` | 40 |
+| `kprobe/vfs_writev` | 233 |
+| `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 275 |
+| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe) | 1361 |
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
 | `tracepoint/sock/inet_sock_set_state` | 261 |
-| programs total | **3161** |
-| `.text` (shared helper text) | 583 |
-| **the whole camera** | **3744** |
+| programs total | **3288** |
+| `.text` (shared helper text) | 696 |
+| **the whole camera** | **3984** |
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice
@@ -78,7 +78,16 @@ backed class, data never a compiled guess). The shared text grew
 The price of closing the tmpfs/ramfs/memfd residual: 287
 instructions, bounded by questions like every walk before it.
 
-For scale: a 3744-instruction camera is still a few microseconds of
+night-frontier-Z13 re-pinned the table consciously a fourth time: the
+rename record's where-did-it-go arm rides the record's tail - every
+FileEvent constructor's three extra field stores grew the
+inline-only probes (13-16 each), the shared publish tail carries the
+new-name walk beside the widened record's copy (582 -> 696 in .text),
+and the file ring doubled to 1 MiB for the 144-byte record. The price
+of "where did it go" beside "who moved it": 240 instructions and
+512 KiB, bounded by questions as always.
+
+For scale: a 3984-instruction camera is still a few microseconds of
 work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.
@@ -87,10 +96,10 @@ which container - costs less bytecode than two screens of C.
 
 | what | where | size |
 | --- | --- | --- |
-| `file_events` ring | `ebpf/src/main.rs` | 512 KiB (D5's conscious re-pin: the record grew 40 -> 72 bytes, and the ring doubled so the held-record window GREW - 6553 records at the 80-byte aya stride versus the 5461 the old contract measured) |
+| `file_events` ring | `ebpf/src/main.rs` | 1 MiB (Z13's conscious re-pin: the record grew 72 -> 144 bytes carrying the rename destination name, and the ring doubled so the held-record window GREW - 6898 records at the 152-byte aya stride versus the 6553 the old 512 KiB held) |
 | `sock_events` ring | `ebpf/src/sock.rs` | 256 KiB (kept: the filter bounds it to LISTEN/UDP-close transitions too rare to need the memory; 3640 records at the 72-byte stride) |
 | `proc_events` ring | `ebpf/src/exits.rs` | 256 KiB (its record did not grow) |
-| **total kernel-side rings** | 3 rings | **1 MiB** |
+| **total kernel-side rings** | 3 rings | **1.5 MiB** |
 
 The pins read the SOURCE (not a copy): the scan walks `ebpf/src`
 for the `RingBuf::with_byte_size` sites, so a resize moves the sum

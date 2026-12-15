@@ -65,6 +65,92 @@ v11.0.0
 
 ### Added
 
+- **camera: the rename record's where-did-it-go arm (night-frontier-
+  Z13).** The forensic pair's own half-truth, stated since
+  night-frontier-2: the rename record answered WHO moved the
+  watched file and WHEN, never WHERE it went ("the new name is a
+  path - metadata the record contract deliberately does not
+  carry"). The close keeps the doctrine while breaking its one
+  half: the destination rides as DATA, the actor-comm's own shape.
+  The probe walks `renamedata.new_dentry` -> `dentry.d_name` ->
+  `qstr.name` at three more BTF-derived offsets (the corpus pins
+  new_dentry itself moving: 40 on the 5.15..6.8 dialects, 32 on
+  the 7.x line - the whole reason the walk is data), and the
+  kernel's string helper copies the destination name into the
+  record's appended tail at event time: 64 bytes, every NAME_MAX
+  name up to 63 characters whole, the 63+ fill edge riding its
+  own marked UNCERTAIN state, a failed hop or an unvouchable host
+  leaving the field zeroed - the honest named absence, never a
+  guessed destination and never a dropped rename. The record grew
+  72 -> 144 bytes (the append-only tail, pinned field by field)
+  and the ring doubled 512 KiB -> 1 MiB so the held-record window
+  GROWS under the wider record (6898 records at the 152-byte
+  stride versus 6553 at the 80-byte - D5's own precedent applied
+  again, the cost contract consciously re-pinned: the instruction
+  table rides the same object the build now measures, 3744 ->
+  3984 instructions). The arm is a FIELD capability, not a probe:
+  the rename probe still rides its old-side anchors, and a host
+  whose BTF cannot vouch the three members leaves its slots zero.
+  The verify door is the write probe's own doctrine: at attach a
+  REAL rename(2) of a tracked scratch must come back carrying its
+  own destination name - or the three slots zero through the pin
+  and the arm is named down, the silent mis-walk class killed at
+  the door it enters. The drain-boundary re-verification covers
+  the three new slots like every other. The renamed row renders
+  `renamed -> <destination>` beside its actor, the `why --raw` row
+  carries `new-name=` beside the op, and the JSON lane carries the
+  row's `note`. The combined rename chain's stack frame measures
+  372 bytes against the 5.15 verifier's 512-byte wall (the
+  objdump proof; the kernel-floor lane re-proves it per push).
+
+- **doctor: the module plane row (night-frontier-Z13).** The ID
+  plane's own doctrine carried to a second plane: the kernel names
+  its loaded modules TWICE, through two independent views -
+  `/proc/modules` (the modules LIST the seq_file walks) and
+  `/sys/module` (the module KSET, every kobject, built-ins
+  included). A stealth mechanism that wants a module invisible to
+  one view leaves it missing from that view while the other keeps
+  naming it, and when one does, the two kernel views of the same
+  module set disagree. The row reconciles them with the built-in
+  class NAMED (the expected divergence: a compiled-in driver has a
+  kobject and no list entry, and the kernel's own `initstate`
+  attribute is the classifier - verified empirically against this
+  repo's runner kernel, 108 built-in entries every one without
+  it): a sysfs-only entry with a live initstate is the
+  list-hidden class, a listed module missing from the kset is the
+  kobject-removed class, both name their modules beside the
+  caution the verdict carries (cross-validate, never an
+  accusation), and a transitional coming/going module is excluded
+  from both classes - mid-load lags are not stealth. No capability
+  needed: both views are world-readable, so the row answers on
+  every run, the absences being the views' own availability. The
+  doctor's `[eBPF]` section grows to twelve rows, the JSON lane
+  carries `modules_state`/`modules_detail`, and the whole truth
+  table is pinned by `test/ebpf/module_plane_tests.rs` plus the
+  live twin reconciling the running host's real views.
+
+### Changed
+
+- **docs: the O_PATH funnel archaeology, answered from the corpus
+  (night-frontier-Z13).** The research question the residual
+  carried: is there ONE non-inlined funnel every open crosses,
+  O_PATH included, that a vouchable probe could anchor? The
+  committed five-dialect corpus answers: no single funnel serves
+  the floor-to-now range - `do_filp_open` (the natural candidate,
+  carrying every struct-file open) exists as a FUNC record on the
+  5.15, 6.1, 6.6, and 6.8 dialects but is inlined away on the
+  7.3 -O3 build (the same class that inlined vfs_write on the
+  cachyos witness); `do_sys_openat2` exists on every committed
+  dialect 5.15 through 7.3 and serves the whole syscall plane
+  including O_PATH, but not the kernel-internal plane;
+  `vfs_open` serves the kernel-internal and normal syscall planes
+  but never sees an O_PATH peek. The verdict: the residual stays
+  named, and the future close's primary arm is named with it
+  (`do_sys_openat2` - a kretprobe shape, the fd walked to its
+  file's path at return) - also an answer, stated in the README's
+  Limitations and the probe's own source comment.
+
+
 - **ci: the real-suspend seat - the sleep blackout's live positive
   arm (night-frontier-Z12, D3).** The Z6 sleep blackout carried a
   named unavailability since the era it shipped ("until such a seat
