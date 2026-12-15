@@ -131,6 +131,21 @@ v11.0.0
 
 ### Changed
 
+- **docs: the registry closes its last three gaps - the estate's map
+  covers the whole tree (night-depth-cleanup-Z-2).** DOC_AUDIT rule
+  3: a doc not in the registry either gets a row or does not belong
+  in the tree. The Z-1 pass registered three docs; this pass's full
+  walk found three more riding without rows: CODE_OF_CONDUCT.md
+  (the governance table - the behavior contract beside
+  CONTRIBUTING, SECURITY, and TRADEMARK), IP-EVIDENCE/README.md
+  (the site-local table - the provenance record's own index, the
+  sub-registry that owns the five evidence files under it, the
+  same nested pattern corpus/ and fuzz/seeds/ ride), and
+  an-honor-to-curiosity.md (the owner's signed honor statement,
+  unreferenced by any doc since it landed). The registry and the
+  tree agree now: every tracked .md outside the frozen archive
+  either owns a row or is owned by a sub-index row.
+
 - **comments: the rolling cap's own invariant rides the current ring
   arithmetic (night-depth-cleanup-Z-2).** src/ebpf/ringbuf.rs's
   ROLLING_CAP doc comment justifies the 8192 cap against each ring's

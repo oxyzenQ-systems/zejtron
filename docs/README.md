@@ -60,6 +60,8 @@ carries the disclaimer and yields to it.
 | [../fuzz/seeds/README.md](../fuzz/seeds/README.md) | The fuzz lane's seed anchors: the committed corpus the runs seed from. |
 | [../scripts/labs-exp/README.md](../scripts/labs-exp/README.md) | The lab experiment bench: owner-facing, self-contained verification tools. |
 | [../scripts/labs-exp/VERIFY_NIGHT_CAFE_1.md](../scripts/labs-exp/VERIFY_NIGHT_CAFE_1.md) | The night-cafe-1 session handoff: the shell palette and the artifact walls, verified locally. |
+| [../IP-EVIDENCE/README.md](../IP-EVIDENCE/README.md) | The provenance record's own index: the IP-EVIDENCE directory map - the master identity's creation history (the original bytes, the iterations, the selected master, the human decisions, the manifests), under the governance standard that owns it. |
+| [../an-honor-to-curiosity.md](../an-honor-to-curiosity.md) | The owner's signed honor statement: the dated curiosity creed the README's closing line echoes. |
 | [../scripts/supermassive/README.md](../scripts/supermassive/README.md) | The supermassive contract's home: every surface, flag, and error path against the real binary. |
 
 ## Governance (repository root)
@@ -72,6 +74,7 @@ carries the disclaimer and yields to it.
 | [../CLA.md](../CLA.md) | The Contributor License Agreement (perpetual relicense grant; copyright stays with the contributor). |
 | [../SECURITY.md](../SECURITY.md) | The security policy: reporting routes, scope, the hardening posture, the forensics (DFIR) scope. |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute: the gates, the coding standards, the pre-commit contract. |
+| [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | The code of conduct: the community behavior contract for participation. |
 | [../QA.md](../QA.md) | The Q&A record: the claims a serious reader asks about, answered with sources. |
 | [../TRADEMARK.md](../TRADEMARK.md) | Trademark usage terms for the zejtron name and branding. |
 
