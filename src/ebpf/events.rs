@@ -592,6 +592,12 @@ pub const DROP_SLOTS: u32 = 3;
 // The explicit #[path] pins the child for both crate shapes.
 #[path = "events/procexit.rs"]
 pub mod procexit;
+// The scoped allow names the split: the binary tree consumes the
+// re-export (loader.rs, ringbuf.rs, exits.rs), but the proofs
+// package compiles this file through a PRIVATE #[path] module
+// (night-datapath-1's include law), where a re-export nothing
+// reaches is called unused by -D warnings.
+#[allow(unused_imports)]
 pub use procexit::{PROCEXIT_EVENT_BYTES, ProcExitEvent};
 // The contract pins live in test/ebpf/file_events_tests.rs, wired
 // from src/ebpf/mod.rs (night-datapath-1): this file is a leaf law
