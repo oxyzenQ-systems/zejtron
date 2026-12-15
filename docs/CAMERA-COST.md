@@ -27,21 +27,21 @@ instruction is 8 bytes. The derivation harness prints this table
 
 | program (its attach hook) | instructions |
 | --- | --- |
-| `kprobe/__set_page_dirty_nobuffers` (D4, the page-shape dirty anchor) | 239 |
-| `kprobe/fault_dirty_shared_page` (D6, the memory-backed fault anchor) | 303 |
-| `kprobe/filemap_dirty_folio` (D4, the folio-shape dirty anchor) | 225 |
-| `kprobe/vfs_open` | 239 |
+| `kprobe/__set_page_dirty_nobuffers` (D4, the page-shape dirty anchor) | 232 |
+| `kprobe/fault_dirty_shared_page` (D6, the memory-backed fault anchor) | 285 |
+| `kprobe/filemap_dirty_folio` (D4, the folio-shape dirty anchor) | 216 |
+| `kprobe/vfs_open` | 227 |
 | `kprobe/vfs_rename` | 25 |
 | `kprobe/vfs_unlink` | 40 |
-| `kprobe/vfs_writev` | 233 |
-| `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 275 |
-| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe) | 1361 |
+| `kprobe/vfs_writev` | 221 |
+| `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 261 |
+| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe) | 1314 |
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
-| `tracepoint/sock/inet_sock_set_state` | 261 |
-| programs total | **3288** |
-| `.text` (shared helper text) | 696 |
-| **the whole camera** | **3984** |
+| `tracepoint/sock/inet_sock_set_state` | 266 |
+| programs total | **3802** |
+| `.text` (shared helper text) | 628 |
+| **the whole camera** | **4430** |
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice
@@ -87,7 +87,22 @@ and the file ring doubled to 1 MiB for the 144-byte record. The price
 of "where did it go" beside "who moved it": 240 instructions and
 512 KiB, bounded by questions as always.
 
-For scale: a 3984-instruction camera is still a few microseconds of
+night-frontier-Z13's wall fix re-pinned the table a fifth time: the
+offsets map's growth 25 -> 28 slots pushed every probe's CALL CHAIN
+past the 5.15 verifier's 512-byte wall (the kernel-floor lane's live
+refusal: inet_sock_set_state at 544 - the by-value return buffer in
+the caller beside the subprog's own array, both grown by the 24 new
+bytes). The out-param law fixes the class: read_offset_set writes
+through the CALLER's array (the callee's frame near zero), the page
+stub reads its single slot straight from the map (the D8 stub law's
+own shape), and every chain re-fits the wall with margin (the largest
+single frame 456, the deepest chain 464). The price is honest and
+named: the whole camera grows 3984 -> 4430 (+446) as every probe
+carries its own array explicitly while the shared text sheds its
+double handling (696 -> 628) and the stub shapes shed their sets
+entirely - instructions paid instead of attaches refused.
+
+For scale: a 4430-instruction camera is still a few microseconds of
 work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.

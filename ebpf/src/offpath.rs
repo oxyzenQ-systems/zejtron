@@ -125,7 +125,7 @@ use crate::events::{
     OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT,
     OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_PAGE_MAPPING,
     OFF_SLOT_PATH_MNT, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES, OFF_SLOT_VFSMOUNT_MNT_SB,
-    device_token_from_kernel, pack_filter_key,
+    OFF_SLOTS, device_token_from_kernel, pack_filter_key,
 };
 use crate::file_events;
 
@@ -178,9 +178,10 @@ unsafe fn dirty_publish(mapping: usize) -> u32 {
     // the BTF-verified offsets map the host wrote at attach; the
     // verifier re-proves the whole body at load time.
     unsafe {
-        let Some(o) = super::read_offset_set() else {
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if super::read_offset_set(&mut o).is_none() {
             return 0;
-        };
+        }
         let Some(inode) =
             read_ptr_at(mapping, o[OFF_SLOT_ADDR_SPACE_HOST as usize]).filter(|p| *p != 0)
         else {
@@ -267,10 +268,16 @@ pub fn dirty_page_probe(ctx: ProbeContext) -> u32 {
         let Some(page) = ctx.arg::<u64>(0) else {
             return 0;
         };
-        let Some(o) = super::read_offset_set() else {
+        // The stub shape's own single slot, straight from the map
+        // (the D8 law: this probe touches the context only - one
+        // hop, one slot - and the inlined publish tail below reads
+        // its own set; holding a whole second set here would cross
+        // the 5.15 verifier's 512-byte frame wall, the exact
+        // refusal the kernel-floor lane catches live).
+        let Some(page_mapping) = super::read_offset_slot(OFF_SLOT_PAGE_MAPPING) else {
             return 0;
         };
-        let Some(mapping) = read_ptr_at(page as usize, o[OFF_SLOT_PAGE_MAPPING as usize]) else {
+        let Some(mapping) = read_ptr_at(page as usize, page_mapping) else {
             return 0;
         };
         dirty_publish(mapping)
@@ -298,7 +305,8 @@ unsafe fn resolve_fd(fd: u64) -> Option<usize> {
     // BTF-verified offsets map; the fd is bounds-checked against
     // max_fds before the fd array is indexed.
     unsafe {
-        let o = super::read_offset_set()?;
+        let mut o = [0u64; OFF_SLOTS as usize];
+        super::read_offset_set(&mut o)?;
         let task = aya_ebpf::helpers::bpf_get_current_task() as usize;
         let files = read_ptr_at(task, o[OFF_SLOT_TASK_FILES as usize]).filter(|p| *p != 0)?;
         let fdt = read_ptr_at(files, o[OFF_SLOT_FILES_FDT as usize]).filter(|p| *p != 0)?;
@@ -321,9 +329,10 @@ unsafe fn splice_publish(file: usize, op: u8) -> u32 {
     // crate: offsets from the attach-time map, probe reads that
     // return None on bad addresses, the verifier's load-time proof.
     unsafe {
-        let Some(o) = super::read_offset_set() else {
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if super::read_offset_set(&mut o).is_none() {
             return 0;
-        };
+        }
         let Some(inode) = read_ptr_at(file, o[OFF_SLOT_FILE_F_INODE as usize]) else {
             return 0;
         };
@@ -449,9 +458,10 @@ pub fn iouring_probe(ctx: TracePointContext) -> u32 {
         if req == 0 {
             return 0;
         }
-        let Some(o) = super::read_offset_set() else {
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if super::read_offset_set(&mut o).is_none() {
             return 0;
-        };
+        }
         let Some(file) = read_ptr_at(req, o[OFF_SLOT_IO_KIOCB_FILE as usize]).filter(|p| *p != 0)
         else {
             return 0;

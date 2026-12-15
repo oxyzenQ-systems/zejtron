@@ -42,7 +42,7 @@ use crate::events::{
     device_token_from_kernel, pack_filter_key, FileEvent, FILE_NAME_ABSENT, FILE_OP_MMAP_MEMBACKED,
     OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_FS_TYPE_NAME, OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB,
     OFF_SLOT_PAGE_MAPPING, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_SUPER_BLOCK_S_TYPE,
-    OFF_SLOT_VM_FAULT_PAGE, DROP_SLOT_FILE,
+    OFF_SLOT_VM_FAULT_PAGE, OFF_SLOTS, DROP_SLOT_FILE,
 };
 use crate::file_events;
 
@@ -84,9 +84,10 @@ unsafe fn membacked_publish(vmf: usize) -> u32 {
     // the BTF-verified offsets map the host wrote at attach; the
     // verifier re-proves the whole body at load time.
     unsafe {
-        let Some(o) = super::read_offset_set() else {
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if super::read_offset_set(&mut o).is_none() {
             return 0;
-        };
+        }
         let Some(page) = read_ptr_at(vmf, o[OFF_SLOT_VM_FAULT_PAGE as usize]).filter(|p| *p != 0)
         else {
             return 0;

@@ -19,7 +19,7 @@ use aya_ebpf::{
 };
 
 use super::count_ring_drop;
-use crate::events::{DROP_SLOT_SOCK, SockEvent, is_port_surface_event};
+use crate::events::{DROP_SLOT_SOCK, OFF_SLOTS, SockEvent, is_port_surface_event};
 
 // The compile-time layout pin on the BPF side: the sock record the
 // ring carries is exactly 64 bytes (night-frontier-Z8, D5: the
@@ -138,8 +138,14 @@ pub fn inet_sock_set_state(ctx: TracePointContext) -> u32 {
         // netns zero - the named unavailability, never a guessed
         // namespace number. A zero-cost refusal class: the record's
         // core facts (the transition) never depend on the identity
-        // aid.
-        let actor = super::identity::actor_identity(super::read_offset_set().as_ref());
+        // aid. The set fills the caller's own array through the
+        // reference (the call-chain wall law, night-frontier-Z13):
+        // the 5.15 verifier caps a CALL CHAIN's combined stack, and
+        // one array in the caller's frame - never a by-value second
+        // copy in the callee's - keeps the probe under the wall.
+        let mut set = [0u64; OFF_SLOTS as usize];
+        let offsets = super::read_offset_set(&mut set).map(|()| &set);
+        let actor = super::identity::actor_identity(offsets);
 
         SockEvent {
             timestamp_ns: bpf_ktime_get_ns(),

@@ -63,18 +63,18 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
     // framing the compiler laid down beside the identity fill. The
     // price of closing the tmpfs/ramfs/memfd residual: one probe, 287
     // instructions, zero new maps, zero new rings.
-    ("kprobe/__set_page_dirty_nobuffers", 239),
-    ("kprobe/fault_dirty_shared_page", 303),
-    ("kprobe/filemap_dirty_folio", 225),
-    ("kprobe/vfs_open", 239),
+    ("kprobe/__set_page_dirty_nobuffers", 232),
+    ("kprobe/fault_dirty_shared_page", 285),
+    ("kprobe/filemap_dirty_folio", 216),
+    ("kprobe/vfs_open", 227),
     ("kprobe/vfs_rename", 25),
     ("kprobe/vfs_unlink", 40),
-    ("kprobe/vfs_writev", 233),
-    ("tracepoint/io_uring/io_uring_submit_sqe", 275),
-    ("tracepoint/raw_syscalls/sys_enter", 1361),
+    ("kprobe/vfs_writev", 221),
+    ("tracepoint/io_uring/io_uring_submit_sqe", 261),
+    ("tracepoint/raw_syscalls/sys_enter", 1314),
     ("tracepoint/sched/sched_process_exec", 12),
     ("tracepoint/sched/sched_process_exit", 75),
-    ("tracepoint/sock/inet_sock_set_state", 261),
+    ("tracepoint/sock/inet_sock_set_state", 266),
 ];
 
 // night-frontier-Z11 (D8), the conscious re-pin: the unlink/rename
@@ -95,7 +95,28 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
 // 372 bytes against the verifier's 512-byte wall (the objdump
 // proof), and the file ring doubles (the ring re-pin below) so the
 // held-record window GROWS under the wider record.
-const SHARED_TEXT_PIN: usize = 696;
+// night-frontier-Z13 (the wall fix), the second conscious re-pin of
+// the same era: the offsets map's growth 25 -> 28 slots pushed every
+// probe's CALL CHAIN past the 5.15 verifier's 512-byte wall (the
+// kernel-floor lane's live refusal: inet_sock_set_state at 544 -
+// the caller's by-value return buffer beside the subprog's own
+// array, both grown by the 24 new bytes). The out-param law fixes
+// the class at the subprog boundary: read_offset_set now writes
+// through the CALLER's array (its own frame near zero), the page
+// stub reads its single slot straight from the map (the D8 stub
+// law's own shape), and every chain re-fits the wall with margin
+// (the largest single frame 456, the deepest chain 464). The price
+// is honest and named: each probe now declares and owns its array
+// explicitly (the probes each grew 4-12 instructions) while the
+// shared text shed the double handling (696 -> 628) and the stub
+// shapes shed their sets entirely (the dirty anchors 239 -> 232
+// and 225 -> 216, the fault anchor 303 -> 285, vfs_open 239 -> 227,
+// vfs_writev 233 -> 221, io_uring 275 -> 261, the sys_enter section
+// 1361 -> 1314); the whole camera grows 3984 -> 4430 (+446, the
+// programs' own arrays counted: programs total 3288 -> 3802) - the
+// price of every chain fitting the floor verifier's wall, paid in
+// instructions rather than in refused attaches.
+const SHARED_TEXT_PIN: usize = 628;
 
 /// The kernel-side ring contract: three bounded rings - the file
 /// events ring at 1 MiB (night-frontier-Z13's conscious re-pin: the

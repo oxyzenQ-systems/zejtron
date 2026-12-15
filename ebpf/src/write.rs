@@ -62,7 +62,7 @@ use super::{
 use crate::events::{
     FILE_NAME_ABSENT, FILE_OP_WRITE, FileEvent, OFF_SLOT_FDT_FD, OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE,
     OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT, OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_MNT,
-    OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES, OFF_SLOT_VFSMOUNT_MNT_SB,
+    OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES, OFF_SLOT_VFSMOUNT_MNT_SB, OFF_SLOTS,
     device_token_from_kernel, pack_filter_key,
 };
 use crate::{file_events, tracked_inodes};
@@ -155,10 +155,11 @@ pub fn write_probe(ctx: TracePointContext) -> u32 {
     // is a helper call the verifier types, and the verifier re-proves
     // the whole body at load time.
     unsafe {
-        let Some(o) = super::read_offset_set() else {
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if super::read_offset_set(&mut o).is_none() {
             zjw_drop(1, fdu);
             return 0;
-        };
+        }
         let task = bpf_get_current_task() as usize;
         let Some(files) = read_ptr_at(task, o[OFF_SLOT_TASK_FILES as usize]).filter(|f| *f != 0)
         else {

@@ -506,12 +506,31 @@ pub(crate) unsafe fn read_offset_slot(slot: u32) -> Option<u64> {
     offsets.get(slot).copied()
 }
 
-pub(crate) unsafe fn read_offset_set() -> Option<[u64; OFF_SLOTS as usize]> {
-    let mut set = [0u64; OFF_SLOTS as usize];
+/// Read the whole offset set from the `offsets` map into the CALLER's
+/// array, written through the reference. `None` (an unparsable or
+/// absent map) drops the event — the host wrote these at attach; an
+/// unreadable set this late is a chain that was never alive. The array
+/// length is the shared OFF_SLOTS contract (twenty-eight since
+/// night-frontier-Z13's where-did-it-go slots) — the kprobes read the
+/// same map, and a map resize cannot desync the two files.
+///
+/// THE CALL-CHAIN WALL LAW (night-frontier-Z13, the D8 by-reference
+/// doctrine carried to the subprog boundary itself): the 5.15 verifier
+/// caps a CALL CHAIN's combined stack at 512 bytes, and the by-VALUE
+/// return shape costs the set TWICE — the caller reserves the array
+/// for the return while the subprog materializes its own copy for the
+/// loop, so the offsets map's growth 25 -> 28 slots (200 -> 224
+/// bytes) pushed every probe's chain (caller + callee) past the wall
+/// on the floor kernel (the kernel-floor lane's live refusal:
+/// inet_sock_set_state at 544). The out-param keeps ONE array — the
+/// caller's own — and the subprog's frame near zero: every chain
+/// re-fits the wall while the camera carries ONE loop, not eleven
+/// inlined copies of it.
+pub(crate) unsafe fn read_offset_set(out: &mut [u64; OFF_SLOTS as usize]) -> Option<()> {
     for slot in 0..OFF_SLOTS {
-        set[slot as usize] = *offsets.get(slot)?;
+        out[slot as usize] = *offsets.get(slot)?;
     }
-    Some(set)
+    Some(())
 }
 
 #[cfg(not(test))]

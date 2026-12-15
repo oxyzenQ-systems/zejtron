@@ -89,7 +89,7 @@ use crate::events::{
     FILE_NAME_UNCERTAIN, FileEvent, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_DENTRY_D_NAME,
     OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_QSTR_NAME,
     OFF_SLOT_RENAMEDATA_NEW_DENTRY, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_DEV,
-    OFF_SLOT_UNLINK_DENTRY_ARG, device_token_from_kernel, pack_filter_key,
+    OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOTS, device_token_from_kernel, pack_filter_key,
 };
 use crate::{file_events, tracked_inodes};
 
@@ -141,7 +141,10 @@ unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
     // and bpf_ktime_get_ns is an infallible integer helper - the
     // verifier re-proves the whole body at load time.
     unsafe {
-        let Some(o) = read_offset_set() else { return };
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if read_offset_set(&mut o).is_none() {
+            return;
+        }
         let Some((ino, device)) = identity_of(dentry, &o) else {
             return;
         };
