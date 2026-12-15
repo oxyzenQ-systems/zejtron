@@ -108,6 +108,36 @@ find assets -type f \( \( -name '*.png' -o -name '*.webp' \
     > assets/signature.b3sum
 ```
 
+## The logo's detached signature (assets/zejtron-original-logo-2026.png.asc)
+
+The master logo carries an evidence lane the sidecar set does not
+and cannot own: a detached OpenPGP signature made by the owner's
+local SIGN-LOCAL subkey
+(`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle
+local signing subkey of the pinned master, expiring 2028-12-01 -
+the same role `docs/VERIFY_RELEASE.md` documents for the tarball
+lanes). The signature binds the exact tracked PNG bytes at commit
+time, and its verification needs only the repo-pinned key:
+
+    gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
+    gpg --verify assets/zejtron-original-logo-2026.png.asc \
+                 assets/zejtron-original-logo-2026.png
+
+A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
+primary fingerprint
+`42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` confirms
+the logo's provenance end to end - the same trust anchor the
+release tarballs and the commit signatures use, no keyserver trip
+required. The `.asc` itself stays OUTSIDE the sidecar signed set
+on purpose: a signature over the logo is evidence ABOUT the PNG,
+not an image or a trust anchor, and the sidecars pin file bytes,
+not OpenPGP armor. The signature was cut at the owner's console on
+2026-12-15 (08:05Z, landed in commit `b2e693b` with the asset) with
+`gpg --local-user '825D1B98FC8233A21FDF33266CB3A1E31A796990!'
+--armor --detach-sign`; re-signing is the same command, and a
+re-encoded logo needs a fresh signature in the same commit or the
+old `.asc` fails verification exactly as it should.
+
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
