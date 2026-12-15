@@ -67,6 +67,69 @@ fn every_slot_drifts_by_name() {
 }
 
 #[test]
+fn every_named_down_capability_skips_when_its_bit_is_off() {
+    // The named-down law (night-frontier-Z13, the C77 live catch): a
+    // capability bit off means the planted zeros are the honest
+    // absence, and the host's BTF may still vouch the chain - the
+    // compare must SKIP those slots, never refuse the whole ring over
+    // an absence the rows already name. Every capability family rides
+    // this law; the where-did-it-go trio and the memory-backed trio
+    // named here.
+    let mask_without_rename = !super::estate::OFFPATH_BIT_RENAME_NAME;
+    let mask_without_membacked = !super::estate::OFFPATH_BIT_MEMBACKED;
+    let derived = agreed();
+    // The where-did-it-go trio, the bit OFF: the exact shape the C77
+    // seat refused (door-named-down arm, BTF still deriving values).
+    let mut named_down_rename = agreed();
+    named_down_rename[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize] = 0;
+    named_down_rename[OFF_SLOT_DENTRY_D_NAME as usize] = 0;
+    named_down_rename[OFF_SLOT_QSTR_NAME as usize] = 0;
+    assert_eq!(
+        drift_slot(&named_down_rename, &derived, mask_without_rename),
+        None,
+        "a named-down rename arm with a vouching BTF refused the drain"
+    );
+    // The memory-backed trio, the bit OFF.
+    let mut named_down_membacked = agreed();
+    named_down_membacked[OFF_SLOT_VM_FAULT_PAGE as usize] = 0;
+    named_down_membacked[OFF_SLOT_SUPER_BLOCK_S_TYPE as usize] = 0;
+    named_down_membacked[OFF_SLOT_FS_TYPE_NAME as usize] = 0;
+    assert_eq!(
+        drift_slot(&named_down_membacked, &derived, mask_without_membacked),
+        None,
+        "a named-down memory-backed arm with a vouching BTF refused the drain"
+    );
+}
+
+#[test]
+fn a_planted_rename_arm_still_refuses_when_its_chain_moves() {
+    // The other direction of the same law: the bit ON claims the
+    // walk, so the planted table must match the derived one - a
+    // moved chain refuses by slot exactly like the core set.
+    let mut planted = agreed();
+    let mut derived = agreed();
+    planted[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize] = 40; // the 5.15..6.8 pin
+    derived[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize] = 32; // the 7.x pin
+    assert_eq!(
+        drift_slot(&planted, &derived, u64::MAX),
+        Some(OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize)
+    );
+    // And the off-bit skip is total, not value-sensitive: a stale
+    // nonzero planted slot under an off bit is skipped with the
+    // zeros (the unplant's own lane, zero_rename_name_slots, is the
+    // one responsible for zeroing them - the compare's job is the
+    // bit-vs-estate posture, not the unplant's bookkeeping).
+    let mut planted_stale = agreed();
+    planted_stale[OFF_SLOT_QSTR_NAME as usize] = 88;
+    let mask_without_rename = !super::estate::OFFPATH_BIT_RENAME_NAME;
+    assert_eq!(
+        drift_slot(&planted_stale, &derived, mask_without_rename),
+        None,
+        "an off bit skips its slots entirely - the zero-vs-stale shape is the unplant's own"
+    );
+}
+
+#[test]
 fn the_refusal_names_slot_planted_and_current() {
     let planted = agreed();
     let mut derived = agreed();

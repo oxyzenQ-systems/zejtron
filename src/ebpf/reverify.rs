@@ -152,11 +152,14 @@ fn derived_offsets() -> Result<[u64; OFF_SLOTS as usize], String> {
     derived[OFF_SLOT_UNLINK_DENTRY_ARG as usize] = u64::from(lane.dentry_arg);
     derived[OFF_SLOT_RENAMEDATA_OLD_DENTRY as usize] = lane.old_dentry_offset;
     // The where-did-it-go slots (night-frontier-Z13): the same lane's
-    // field arm re-derives - None derives zeros, which is exactly
-    // what a named-down arm's planted slots hold (the verify door can
-    // also zero them post-verification), so the compare below stays
-    // honest in both directions (a planted arm whose chain MOVED
-    // still refuses by slot).
+    // field arm re-derives. The trio rides the capability mask's
+    // rename bit: None derives zeros, and a named-down arm's planted
+    // slots hold zeros with the bit OFF (the compare skips them),
+    // while a PLANTED arm whose chain MOVED still refuses by slot -
+    // the bit, not the value alone, decides which posture the zeros
+    // name (the drift the C77 seat caught live: a door-named-down arm
+    // with a vouching BTF refused every drain; the bit law restores
+    // the honest absence).
     if let Some(walk) = lane.new_name {
         derived[OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize] = walk.new_dentry_offset;
         derived[OFF_SLOT_DENTRY_D_NAME as usize] = walk.dentry_d_name_offset;
@@ -214,7 +217,14 @@ fn drift_slot(
         // by design - the capability bit is off, no probe reads them,
         // and the host's BTF may vouch for a chain nothing planted.
         // The compare skips those slots; a PLANTED capability's slots
-        // must re-derive and match, exactly like the core set.
+        // must re-derive and match, exactly like the core set. The
+        // where-did-it-go trio rides the same law (night-frontier-Z13,
+        // the field capability's own bit): a door that named the arm
+        // down zeroes its slots while the host's BTF still vouches the
+        // chain - the planted zeros are the named-down posture, not
+        // drift, and refusing the whole file ring over an honestly
+        // absent field would trade every record for one absence the
+        // rows already name.
         let bit = match slot {
             slot if slot == OFF_SLOT_PAGE_MAPPING as usize
                 || slot == OFF_SLOT_ADDR_SPACE_HOST as usize =>
@@ -227,6 +237,12 @@ fn drift_slot(
                 || slot == OFF_SLOT_FS_TYPE_NAME as usize =>
             {
                 Some(estate::OFFPATH_BIT_MEMBACKED)
+            }
+            slot if slot == OFF_SLOT_RENAMEDATA_NEW_DENTRY as usize
+                || slot == OFF_SLOT_DENTRY_D_NAME as usize
+                || slot == OFF_SLOT_QSTR_NAME as usize =>
+            {
+                Some(estate::OFFPATH_BIT_RENAME_NAME)
             }
             _ => None,
         };

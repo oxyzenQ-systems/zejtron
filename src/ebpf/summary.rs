@@ -107,6 +107,9 @@ pub(crate) fn offpath_caps_label(mask: u64) -> String {
     if mask & super::estate::OFFPATH_BIT_MEMBACKED != 0 {
         caps.push("memory-backed");
     }
+    if mask & super::estate::OFFPATH_BIT_RENAME_NAME != 0 {
+        caps.push("rename-destination");
+    }
     if caps.is_empty() {
         "none".to_owned()
     } else {

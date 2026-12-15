@@ -477,7 +477,6 @@ pub fn attach() -> Result<String, String> {
                 membacked_planted,
             )
             .map_err(fail)?;
-            super::estate::write_offpath_mask(verdict.mask).map_err(fail)?;
             for reason in &verdict.named_down {
                 vlog!("engine", "{reason}");
             }
@@ -487,14 +486,32 @@ pub fn attach() -> Result<String, String> {
             //      the write probe's door, killing the silent mis-walk
             //      class. A failure zeroes the slots: the field stands
             //      down, never the probe, never the attach - every
-            //      rename record then names the honest absence.
-            if lane.new_name.is_some()
-                && let Err(reason) = super::verify_rename::verify_rename_new_name()
-            {
-                super::plant::zero_rename_name_slots().map_err(fail)?;
-                vlog!("engine", "rename new-name named down: {reason}");
+            //      rename record then names the honest absence. The
+            //      door's verdict rides the capability mask (the
+            //      off-path lanes' own law): carried -> the arm's bit
+            //      is planted, named down -> the bit stays off so the
+            //      drain-boundary compare skips the three zeroed
+            //      slots (the named-down posture, not drift).
+            let mut offpath_mask = verdict.mask;
+            if lane.new_name.is_some() {
+                match super::verify_rename::verify_rename_new_name() {
+                    Ok(()) => {
+                        offpath_mask |= super::estate::OFFPATH_BIT_RENAME_NAME;
+                    }
+                    Err(reason) => {
+                        super::plant::zero_rename_name_slots().map_err(fail)?;
+                        vlog!("engine", "rename new-name named down: {reason}");
+                    }
+                }
             }
-            let offpath_mask = verdict.mask;
+            // 6.8. The mask write rides AFTER every record door
+            //      settles - the estate's own law (estate.rs's
+            //      GEN_SLOT_OFFPATH contract: "the mask is written
+            //      after the record verifications settle, so the
+            //      stamp always describes the estate that actually
+            //      exists"), restored here: the rename door settles
+            //      the fifth bit, then the whole mask stamps once.
+            super::estate::write_offpath_mask(offpath_mask).map_err(fail)?;
             // 7. The fresh counter read: the verification battery's
             //    N=0 shape. A freshly attached counter reads zero
             //    (the kernel zeroes new maps); the readback proves

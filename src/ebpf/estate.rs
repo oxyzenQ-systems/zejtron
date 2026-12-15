@@ -94,6 +94,16 @@ pub const OFFPATH_BIT_IOURING: u64 = 4;
 /// shared-write-fault anchor planted and record-verified - the
 /// tmpfs/ramfs/memfd mmap-store class the Z7 residual named.
 pub const OFFPATH_BIT_MEMBACKED: u64 = 8;
+/// The rename record's where-did-it-go field bit (night-frontier-Z13):
+/// the destination-name walk planted and record-verified at attach -
+/// the door carried its own destination. A door failure zeroes the
+/// three slots and leaves this bit OFF (the field capability's
+/// unplant, zero_rename_name_slots): every rename record then rides
+/// the honest named absence, and the drain-boundary compare skips the
+/// three slots - the planted zeros are the named-down posture, not
+/// drift - while a PLANTED arm whose chain moved still refuses by
+/// slot, exactly the off-path lanes' own law.
+pub const OFFPATH_BIT_RENAME_NAME: u64 = 16;
 /// The map's slot count (the BPF side's max_entries, hardcoded
 /// beside the map). Userspace-only by design - the readers name the
 /// slots by constant and never need the count; the scoped allow is
