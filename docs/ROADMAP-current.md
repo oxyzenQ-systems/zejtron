@@ -5,7 +5,9 @@
 
 # zejtron Roadmap
 
-> **Status:** the v80 LTS era (v80.6.3). The v5-era design
+> **Status:** the v80 LTS era (the released line lives in
+> CHANGELOG.md's [Released] list - this status names the era, never
+> a version it would have to chase). The v5-era design
 > plan below shipped in v5.0.0 and is kept for history - the full
 > specification lives in [archive/v5.md](archive/v5.md); direction
 > moves under the freeze's own laws ([FREEZE.md](FREEZE.md),

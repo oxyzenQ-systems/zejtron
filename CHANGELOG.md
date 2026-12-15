@@ -131,6 +131,16 @@ v11.0.0
 
 ### Changed
 
+- **docs: the roadmap's status line names the era, never a version it
+  would have to chase (night-depth-cleanup-Z-2).**
+  docs/ROADMAP-current.md opened with "the v80 LTS era (v80.6.3)" -
+  the parenthetical was a volatile version restated in a static doc,
+  three releases stale the moment v80.7.0 shipped, and every future
+  release would stale it again (the [Released] list in CHANGELOG.md
+  owns the line; nothing drifts when the fact has one home). The
+  status line names the era and points at the released list - the
+  tell-once fix, not a version chase.
+
 - **docs: the registry closes its last three gaps - the estate's map
   covers the whole tree (night-depth-cleanup-Z-2).** DOC_AUDIT rule
   3: a doc not in the registry either gets a row or does not belong
