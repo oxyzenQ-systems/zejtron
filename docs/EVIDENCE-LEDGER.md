@@ -251,8 +251,8 @@ Field map:
 - `measured`, `changes.events` - arrays of row objects. A row is
   `{"unix_secs": <seconds | null>, "timestamp_utc": <"YYYY-MM-DD
   HH:MM:SS (UTC)" | null>, "kind": "...", <the kind's raw
-  fields>, "actor": <the typed actor object | null>,
-  "provenance": "<tier>"}`. An absent time is JSON `null` in both
+  fields>, "actor": <the typed actor object | null>, "note": <string
+  | null>, "provenance": "<tier>"}`. An absent time is JSON `null` in both
   time fields - the machine-native form of the text renderer's
   `unknown`; the fact stays absent, never guessed.
   `provenance` is one of the four tier tags, the locked
@@ -274,7 +274,8 @@ Field map:
   - `inode` - `{"id": N, "dev": N}` (the lane's identity key).
   - `modified` - `{"via": "audit log" | null}` (the carrying
     record, when the row rode a lane).
-  - `accessed`, `changed` - no payload (the atime/ctime facts).
+  - `accessed` - no payload (the atime fact).
+  - `changed` - no payload (the ctime fact).
   - `held` - `{"via": "fd 3 (rw)"}` (the holds evidence label).
   - `cwd` - `{"path": "..." | null}` (null = unreadable, the
     named boundary).
@@ -295,9 +296,19 @@ Field map:
     names).
   - `opened` - no payload (the kernel's own open record).
   - `wrote` - `{"via": "writev" | "mmap (dirty page)" | "mmap (memory-backed page)" | "splice (into)" | "io_uring (async)" | null}` (the silent-write family; null = the family the camera could not name).
+  - `unlinked` - no payload (the unlink probe's record: the watched file was deleted).
+  - `renamed` - no payload (the rename probe's record: the file moved away from the name the ledger knows it by; the destination name rides the row-level `note` field).
+  - `spliced-out` - no payload (the splice probe's outbound record: the file's content was copied away, nothing wrote it).
   - `journal-mention` - no payload (the log lane's weakest hit).
   A new kind is a specification event: the variant joins the
   code's enum, this list, and a version line - never silently.
+- `note` - the row's own note (night-frontier-Z13): JSON `null` on
+  every row except the ones whose fact needs one - the rename row's
+  destination name, so a `renamed` row answers "where did it go" as
+  data (`"note": "<new name>"`, the honest named `null` when the
+  walk could not vouch the name - never a guessed destination). The
+  text grammar renders the same fact beside the phrase it belongs
+  to (`renamed -> <name>`); the JSON lane keeps it a typed field.
 - The `actor` (v3's other change) is the typed acting identity:
   `{"name": "...", "pid": N, "user": "..."}`, with JSON `null`
   for each part the source did not name (a log record that

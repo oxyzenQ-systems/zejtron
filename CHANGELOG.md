@@ -131,6 +131,29 @@ v11.0.0
 
 ### Changed
 
+- **docs+test: the Evidence Ledger's JSON surface speaks the code's
+  whole kind vocabulary, and the list learns to pin itself
+  (night-depth-cleanup-Z-2).** The spec's section 5 kind list
+  enumerated fifteen of the eighteen kinds the source's EvidenceKind
+  enum speaks - `unlinked` and `renamed` (night-frontier-2's own
+  records) and `spliced-out` (Z7 D4's outbound record) were missing,
+  `changed` rode a shared line with `accessed`, and the documented
+  row shape carried no `note` field although every JSON row
+  serializes one (Z13's rename destination, null elsewhere -
+  src/evidence/json.rs writes it beside provenance). The list is
+  complete and uniform now (one entry per kind, each with its
+  payload shape), the row shape carries `note`, and the field map
+  documents it beside the text grammar's `renamed -> <name>`. The
+  drift pin that keeps it true: test/evidence/spec_tests.rs gains
+  the kind-list pin - one dummy instance of every enum variant in
+  declaration order, reading each variant's own kind_word() (never
+  a hand-copied token list), demanding the doc's list speak exactly
+  that vocabulary in that order. A new kind without its doc entry is
+  a red test the moment it lands - the same clamp the version line
+  and the tier block already carry. The pin fired on its first day:
+  it caught the `changed`-on-a-shared-line shape before the commit
+  shipped.
+
 - **docs: the cost-contract row's stale census yields to the tell-once
   law (night-depth-cleanup-Z-2).** INNOVATIONS.md's row 17 restated
   the camera's instruction census and ring bytes inside the mechanism
