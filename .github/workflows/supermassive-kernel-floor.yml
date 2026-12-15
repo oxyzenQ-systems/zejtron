@@ -29,6 +29,12 @@
 #     floor kernel inside the VM is the one place CI can attach the
 #     tap (the doctor surface's success-direction specs, pinned the
 #     same night);
+#   * the sleep blackout's real-suspend arm (night-frontier-Z12,
+#     D3): the same boot now carries the suspend seat - the q35
+#     machine boots with ACPI S3 unmasked, the guest suspends
+#     mid-window on an RTC wakealarm and resumes, and the reported
+#     blackout span is asserted against the wall span the guest
+#     measured (the one arm no harness seat could carry before);
 #   * the binary and the whole suite run on the floor userland shape
 #     (ubuntu 22.04, the suite jammy itself shipped with).
 #
@@ -415,6 +421,18 @@ jobs:
             echo "SANDBOX-RESULT: z11 detonation proof - FAIL"
             verdict=FAIL
           fi
+          # The Z12 real-suspend proof (night-frontier-Z12, D3): the
+          # sleep blackout's live arm - the guest suspends mid-window
+          # on the RTC wakealarm and the reported span is asserted
+          # against the wall span (scripts/sandbox/suspend-proof.sh).
+          bash scripts/sandbox/suspend-proof.sh
+          rc_z12=$?
+          if [ "$rc_z12" -eq 0 ]; then
+            echo "SANDBOX-RESULT: z12 suspend blackout proof - PASS"
+          else
+            echo "SANDBOX-RESULT: z12 suspend blackout proof - FAIL"
+            verdict=FAIL
+          fi
           [ "$verdict" = PASS ]
           EOF
           chmod 755 rootfs/opt/zejtron/.sandbox/payload.sh
@@ -445,13 +463,17 @@ jobs:
           MEM=$(( TOTAL_MB / 8 )); [ "$MEM" -lt 1024 ] && MEM=1024
           echo "envelope: $SMP vCPU / $MEM MB (low, of $CORES cores / $TOTAL_MB MB on the runner)"
           set +e
-          # 300s: the KVM boot + low-leg run finishes in ~100s on a
+          # 420s: the KVM boot + low-leg run finishes in ~100s on a
           # healthy runner; since night-frontier-Z11 phase c the same
-          # boot carries the detonation proof's five legs (~40s) - 300s
-          # gives both headroom and dies fast on a wedged guest, inside
-          # the job's fifteen-minute cap (night-T-4).
-          timeout 300 qemu-system-x86_64 \
+          # boot carries the detonation proof's five legs (~40s), and
+          # since night-frontier-Z12 it carries the suspend seat's
+          # three legs (~65s: the attach, a 40s window with a 15s
+          # real suspend inside it, the drain and the sweep) - 420s
+          # gives all three headroom and still dies fast on a wedged
+          # guest, inside the job's fifteen-minute cap (night-T-4).
+          timeout 420 qemu-system-x86_64 \
             -machine q35,accel=kvm -cpu host \
+            -global ICH9-LPC.disable_s3=0 \
             -m "$MEM" -smp "$SMP" \
             -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
             -kernel vmlinuz-floor \
@@ -482,8 +504,10 @@ jobs:
           grep -E '^SANDBOX-(RESULT|VERDICT)' vm.log || true
           grep -q '^SANDBOX-VERDICT: PASS' vm.log
           grep -q '^SANDBOX-RESULT: z11 detonation proof - PASS' vm.log
+          grep -q '^SANDBOX-RESULT: z12 suspend blackout proof - PASS' vm.log
           echo "OK: the full supermassive low leg ran green inside the real 5.15.0 floor kernel"
           echo "OK: the Z11 detonation proof ran green on the same kernel (the stealth mechanism planted and caught)"
+          echo "OK: the Z12 suspend proof ran green on the same kernel (a real mid-window sleep, named in the ledger)"
 
       - name: Watch summary (the floor lane's own rows)
         if: always()

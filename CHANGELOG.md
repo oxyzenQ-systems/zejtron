@@ -65,6 +65,38 @@ v11.0.0
 
 ### Added
 
+- **ci: the real-suspend seat - the sleep blackout's live positive
+  arm (night-frontier-Z12, D3).** The Z6 sleep blackout carried a
+  named unavailability since the era it shipped ("until such a seat
+  exists"): the math was pinned pure (`test/info/clock_tests.rs`)
+  and the awake-host negative ran per push
+  (`scripts/netrunner/critical-sim.sh`, the sleep-gap leg), but no
+  harness guest exposed ACPI power management, so the POSITIVE
+  direction - a real host suspending mid-window, the blackout row
+  rendering over a REAL freeze - had no seat anywhere. The close
+  runs the recipe the docs carried, for real: the kernel-floor
+  lane's q35 micro-VM boots with ACPI S3 unmasked
+  (`-global ICH9-LPC.disable_s3=0`), and `scripts/sandbox/
+  suspend-proof.sh` (three legs, the same SANDBOX-RESULT contract
+  the Z11 detonation rides, appended to the same boot) attaches the
+  camera, opens a `why` window, suspends the guest mid-window on an
+  armed RTC wakealarm (`echo mem > /sys/power/state`), wakes on the
+  alarm, and asserts the numbers: the sleep-blackout Unaccounted
+  entry rendered, its reported span inside [10s, 30s] and agreeing
+  with the wall span the guest measured around the freeze inside
+  3s, one write recorded AFTER the resume (the whole camera chain
+  survived the sleep), and the detach sweeping the pin estate clean
+  after it. The substrate leg checks the seats before anything
+  spends the budget (`/sys/power/state` carries `mem`, the
+  wakealarm is writable) and a leg that cannot run fails loudly by
+  name - never a decorative skip. The lane's outer qemu timeout
+  moves 300s -> 420s with the third proof's budget named, and the
+  verdict step greps the z12 PASS row beside the z11 one. The docs
+  flip from naming the absence to naming the seat
+  (INNOVATIONS.md entry 30 and entry 1's Z6 arm, EBPF_LIFECYCLE.md
+  section 5, critical-sim.sh's sleep-gap comment,
+  workflow/about-ci.md's kernel-floor rows).
+
 - **ci: the unapproved lane pull request expires on a one-day clock
   (night-independent-8).** The zero-touch ship lane resolves the
   healthy shapes - a green required check merges by auto-merge, a

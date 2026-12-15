@@ -680,11 +680,13 @@ if [ "$IS_ROOT" = "1" ] && [ "$attach_ok" = "1" ] && command -v perl >/dev/null 
 	#     proves the third clock reads true. The SUSPEND arm (a real
 	#     guest suspend mid-window, the report == ground-truth
 	#     assertion) needs a disposable guest with ACPI S3 + an RTC
-	#     wakealarm seat - this harness's seats carry none (the
-	#     micro-VM machine type has no ACPI power management), and a
-	#     decorative skip arm that can never fire is not the honest
-	#     shape: the seat's recipe lives in docs/EBPF_LIFECYCLE.md,
-	#     the blackout math rides the pure pins, and the divergence
+	#     wakealarm seat - THIS harness's seats carry none, so the
+	#     live positive arm lives in the kernel-floor lane's own
+	#     micro-VM (night-frontier-Z12: the q35 boot carries S3
+	#     unmasked and scripts/sandbox/suspend-proof.sh runs the
+	#     report == wall-span assertion per push); a decorative skip
+	#     arm here would never fire and is not the honest shape, the
+	#     blackout math rides the pure pins, and the divergence
 	#     rests on the kernel's own documented BOOTTIME definition.
 	sleep_dir="$SCRATCH/sleep-gap"
 	mkdir -p "$sleep_dir"

@@ -497,7 +497,12 @@ lane boots it. What it proves that nothing else can: the at-floor
 direction of the kernel-floor agreement, LIVE; the privileged
 attach lifecycle for real (root + BTF + the floor kernel is the
 one CI place attach can succeed - the doctor surface's
-success-direction specs); and the whole suite on the floor
+success-direction specs); the sleep blackout's real-suspend arm
+(night-frontier-Z12: the q35 boot carries ACPI S3 unmasked, the
+guest suspends mid-window on an RTC wakealarm and resumes, and
+`scripts/sandbox/suspend-proof.sh` asserts the reported blackout
+span against the wall span the guest measured - the one arm no
+harness seat could carry before); and the whole suite on the floor
 userland shape (ubuntu, the suite jammy itself shipped with). The
 VM: direct kernel boot, KVM host-passthrough, no disk, no modules
 (every filesystem the suite touches is built into the Ubuntu

@@ -328,13 +328,17 @@ hard way:
   wall step; a paravirt clock that moves the pairing backwards is
   named as the anomaly instead of trusted. The sampling is
   cross-pinned live against /proc/uptime on every kernel the suite
-  runs on. The real-suspend seat (a disposable guest with ACPI S3
-  and an RTC wakealarm: set `/sys/class/rtc/rtc0/wakealarm` N
-  seconds out, `echo mem > /sys/power/state` mid-window, resume,
-  and assert the reported span against the wall span) is the one
-  arm no current harness seat can carry - the micro-VM machine
-  types expose no ACPI power management - and the docs name that
-  absence rather than decorating a skip that can never fire.
+  runs on. The real-suspend seat CLOSED by night-frontier-Z12: the
+  kernel-floor lane boots its q35 micro-VM with ACPI S3 unmasked
+  (`-global ICH9-LPC.disable_s3=0`), the guest suspends mid-window
+  on an armed `/sys/class/rtc/rtc0/wakealarm` (`echo mem >
+  /sys/power/state`), wakes itself on the alarm, and the reported
+  span is asserted against the wall span the guest measured around
+  the freeze (plus one write recorded after the resume - the
+  camera survived the sleep - and the detach sweeping the estate
+  clean afterwards; `scripts/sandbox/suspend-proof.sh`, three
+  legs, the same SANDBOX-RESULT contract the Z11 detonation rides).
+  The docs no longer name an absence: the seat runs per push.
 
 - **The off-path write truth.** The three silent paths - mmap'd
   writes, splice-class copies, async kiocb (io_uring) writes - are

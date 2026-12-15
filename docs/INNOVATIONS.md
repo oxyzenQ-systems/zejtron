@@ -65,8 +65,10 @@ BACKWARDS (a paravirt resync) is named as the anomaly arm instead
 of being trusted. The sampling is cross-pinned LIVE on every kernel
 the suite runs on (clock_gettime BOOTTIME against /proc/uptime, the
 boottime domain's two independent sources); the suspend-class arm's
-real-VM seat (ACPI S3 + RTC wakealarm) is named as the unavailability
-it is until such a seat exists, and the awake-host negative runs
+real-VM seat (ACPI S3 + RTC wakealarm) CLOSED by night-frontier-Z12
+(see entry 30 - the kernel-floor lane's micro-VM suspends mid-window
+and the reported span is asserted against the wall span the guest
+measured), and the awake-host negative runs
 per push on every root CI leg
 (`scripts/netrunner/critical-sim.sh`, the sleep-gap leg). Pinned by
 `test/info/clock_tests.rs`, `test/commands/lane_unaccounted_tests.rs`,
@@ -929,6 +931,53 @@ docs name each domain and budget class) and `proofs/src/
 property_tests.rs`; the vehicle is `proofs.yml`'s matrix (the
 check-name discipline carries the engine: "Kani bounded model
 checking (<harness>)"); the record is [docs/PROOFS.md](PROOFS.md).
+
+**30. The real-suspend seat** (night-frontier-Z12, D3;
+`scripts/sandbox/suspend-proof.sh`, the lane
+`.github/workflows/supermassive-kernel-floor.yml` (the q35 boot
+carries `-global ICH9-LPC.disable_s3=0`), the payload seat the
+workflow's rootfs step packs, [docs/EBPF_LIFECYCLE.md](EBPF_LIFECYCLE.md)
+section 5, the boundaries list). The hole the Z6 arm left open, named in the docs'
+own words since the era it shipped ("until such a seat exists"):
+the sleep blackout's math was pinned pure and the awake-host
+negative ran per push, but the POSITIVE direction - a real host
+suspending mid-window, the blackout row rendering over a REAL
+freeze - had no seat anywhere in the estate, because no harness
+guest exposed ACPI power management. The close is the recipe
+itself, run for real inside the kernel-floor micro-VM: the lane's
+q35 machine boots with S3 unmasked, the camera attaches on the
+floor kernel, a `why` window opens on a subject, and the guest
+SUSPENDS - the RTC wakealarm armed +15 seconds out,
+`echo mem > /sys/power/state`, the whole guest freezing inside
+the open window - then wakes itself on the alarm and the drain
+must answer with the evidence of both truths: the sleep-blackout
+Unaccounted entry whose reported span is asserted against the
+wall span the guest itself measured around the freeze (an
+independent clock - CLOCK_REALTIME rides the RTC through the
+sleep, not the BOOTTIME arithmetic the report computed its span
+with), AND one write recorded AFTER the resume (the whole chain -
+programs, links, rings, the generation stamp - survived the sleep
+in RAM, and the camera still records on the far side of it), with
+the detach sweeping the pin estate clean afterwards. The
+assertions carry numbers, not vibes: the reported span sits
+inside [10s, 30s] and agrees with the wall span inside 3s, the
+measurement rows print to the boot log, and a leg that cannot
+even run - a kernel without the S3 substrate, a refused
+wakealarm arm, a failed suspend write - FAILS loudly by name,
+never a decorative skip. The substrate leg is the honesty law
+applied to the seat itself: `/sys/power/state` carrying `mem`
+and `/sys/class/rtc/rtc0/wakealarm` being writable are CHECKED
+before anything spends the boot's budget, and their absence is
+the failure the log names. Three legs, one verdict row, the same
+SANDBOX-RESULT contract the Z11 detonation rides, appended to
+the same boot (low leg, detonation, suspend - one micro-VM, one
+kernel, three proofs). Pinned live by the kernel-floor lane per
+push; the pure math stays where it was pinned
+(`test/info/clock_tests.rs`), and the awake-host negative stays
+per push on every root CI leg
+(`scripts/netrunner/critical-sim.sh`, the sleep-gap leg) - the
+seat is the third leg of Z6's proof triangle, not a replacement
+for either of the other two.
 
 ## How a newcomer reads this tree
 
