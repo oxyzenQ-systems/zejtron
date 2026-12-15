@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "zejtron-proofs"
-version = "80.7.3"
+version = "80.8.0"
 dependencies = [
  "libc",
  "proptest",

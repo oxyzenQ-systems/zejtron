@@ -15,6 +15,7 @@ frozen verbatim.
 
 ## [Released]
 
+v80.8.0
 v80.7.3
 v80.7.2
 v80.7.1
