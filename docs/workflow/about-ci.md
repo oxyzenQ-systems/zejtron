@@ -173,6 +173,28 @@ one). The manual dispatch accepts an `expiry_sec` override - the
 owner's instant lever for a forensic close beside the instant
 branch cleanup.
 
+## CLA/DCO Gate
+
+The `zejtron - CLA/DCO Gate` workflow (night-master-hardening-1)
+runs on every pull request - opened, synchronized, reopened, or
+edited - and enforces the contribution acceptance CLA.md section 6
+names: every pull request must carry a `Signed-off-by:` line on
+every commit (DCO style) or the author's own "I have read the CLA
+and I agree" comment on the thread or in the body. Before the lane,
+the acceptance was verified by nothing: a pull request without
+either could merge, leaving a chain-of-title hole in the commercial
+relicensing of that code. Three exemptions ride by design: the
+owner's own pull requests (the licensor needs no CLA with itself),
+bot-authored pull requests (a bot cannot accept legal terms), and
+the `cla-exempt` label (the owner-granted lane - grant it
+deliberately). The verdict lives in `scripts/ci/cla-dco-gate.sh`
+and is fixture-proven rootless: `--self-test` drives the same
+verdict function over an 11-case matrix (the exemptions, the DCO,
+comment, and body passes, and the three red shapes), so the lane's
+logic is never vacuous. The lane is read-only (contents and
+pull-requests read; nothing is written, ever) and rides the Actions
+job token alone.
+
 ## Security Audit
 
 The `zejtron - Security Audit` workflow scans advisories on every
