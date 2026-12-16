@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+# night-master-hardening-1: the CLA/DCO acceptance gate.
+#
+# The legal foundation the dual-license offer stands on is the CLA
+# (CLA.md section 6): every contribution must carry ONE of the two
+# acceptance options - a Signed-off-by: line on every commit (DCO
+# style), or the author's own "I have read the CLA and I agree"
+# comment on the pull request. Before this lane the acceptance was
+# verified by nothing - a PR without either could merge, leaving a
+# chain-of-title hole in the commercial relicensing of that code.
+# A policy that is not enforced by a gate is a wish; this lane is
+# the gate.
+#
+# Exemptions, by design (the script's header documents each):
+#   - the owner's own PRs (the licensor needs no CLA with itself),
+#   - bot-authored PRs (a bot cannot accept legal terms),
+#   - the cla-exempt label (the owner-granted lane - grant it
+#     deliberately: a labeled PR rides without the CLA check).
+#
+# The verdict function is fixture-proven: scripts/ci/cla-dco-gate.sh
+# --self-test runs the same verdict over an 11-case matrix (the
+# exemptions, the DCO pass, the comment pass, the body pass, and the
+# three red shapes) rootless - the lane's logic is never vacuous.
+
+name: zejtron - CLA/DCO Gate
+
+'on':
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  # Read-only lane: the pull request's commits and comments are read
+  # through the REST surface; nothing is written, ever.
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  cla-dco:
+    name: CLA/DCO acceptance gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
+        with:
+          # GITHUB_TOKEN hardening (the estate-wide rule): the token
+          # never persists into the workspace's .git/config.
+          persist-credentials: false
+          # The gate reads no history - the checkout exists so the
+          # script and the harden-dns action below are on disk.
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Gate the pull request's CLA/DCO acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: ./scripts/ci/cla-dco-gate.sh

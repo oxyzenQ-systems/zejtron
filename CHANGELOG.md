@@ -66,6 +66,44 @@ v11.0.0
 
 ### Added
 
+- **license: the CLA/DCO acceptance gate - the chain-of-title hole
+  closed (night-master-hardening-1).** The dual-license offer stands
+  on CLA.md section 6: every contribution carries ONE of the two
+  acceptance options - a Signed-off-by: line on every commit, or
+  the author's own "I have read the CLA and I agree" comment. Until
+  this lane nothing verified either: a pull request without a
+  sign-off or an agreeing comment could merge, leaving the
+  commercial relicensing of that code on an unaccepted
+  contribution. The new lane (`.github/workflows/cla-dco.yml` +
+  `scripts/ci/cla-dco-gate.sh`) gates every pull request through
+  the same verdict a fixture matrix proves rootless
+  (`--self-test`, 11 cases: the owner, bot, and cla-exempt-label
+  exemptions; the DCO, comment, and body passes; the three red
+  shapes). The live mode's EXIT trap rides a script-scope variable
+  - the zylaxium fc1b8a0a lesson ported (a trap referencing a
+  function-local path dies "unbound variable" under set -u after
+  the function returns, leaking the temp dir; the reference repo's
+  own live() still carries the bug). CLA.md now names the gate and
+  its exemption lanes.
+
+- **license: the trademark policy's first versioned revision
+  (night-master-hardening-1).** TRADEMARK.md moves to the estate's
+  versioned-policy shape (policy version 1.0, the change note and
+  the git-history-is-the-revision-record law at the top) and gains
+  the two-fork taxonomy the sibling line standardized: contribution
+  forks (PRs back to upstream) keep the zejtron name and branding
+  unchanged, no permission needed; non-contribution forks (rebrand,
+  relaunch, derivative product, commercial offering) require owner
+  discussion before public release and must rename away. The old
+  text contradicted both NOTICE and COMMERCIAL_LICENSE.md, which
+  already welcomed contribution forks under the unchanged name -
+  TRADEMARK.md §2 demanded a rename for EVERY fork. NOTICE rides
+  the same alignment (revision 1.0): the fork-policy summary
+  points at the new §2.3/§3.1 anchors, the eBPF embedding and the
+  read-only disclosure (the camera's attach-verification scratch,
+  the whole write surface) are stated in the notice proper, and the
+  versioned-revision line closes the set.
+
 - **camera: the rename record's where-did-it-go arm (night-frontier-
   Z13).** The forensic pair's own half-truth, stated since
   night-frontier-2: the rename record answered WHO moved the
