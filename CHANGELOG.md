@@ -66,6 +66,30 @@ v11.0.0
 
 ### Added
 
+- **ci: the red lane's branch deletion rides the git refs endpoint
+  (night-master-infra-1).** The ship's red path (a lane pull request
+  whose required check concluded red) closed the pull request and
+  deleted the branch through the REST branches endpoint -
+  `DELETE /branches/<name>` - the one endpoint the estate's own
+  nested-name law had already proven cannot resolve a hierarchical
+  lane name (`chore/deps-weekly-YYYY-MM-DD` carries a slash; raw
+  and URL-encoded forms both answer 404 - the lane janitor's first
+  dispatched pass, run 48813091625, 2026-12-11, both lane branches
+  refused there). The two green paths (the merged branch, the
+  direct-merge fallback) already rode `DELETE /git/refs/heads/`;
+  only the red path lagged, so its ::error message claimed "the
+  branch deleted" while the branch stood until the daily janitor
+  swept it. The red path now rides the same refs endpoint and its
+  comment names the law - the honest message and the honest
+  deletion agree. The maintenance lane itself was verified end to
+  end against the live estate before the fix: the auto-merge arm
+  (lane pull requests #13, #14, #15 merged unattended within
+  minutes of their green required check), the 24-hour expiry arm
+  (probe pull request #11 closed by the expiry pass, the daily
+  janitor run's expiry and sweep steps green), and the zero-secret
+  contract (the whole lane rides the Actions job token - no stored
+  token, no bypass actor).
+
 - **license: the CLA/DCO acceptance gate - the chain-of-title hole
   closed (night-master-hardening-1).** The dual-license offer stands
   on CLA.md section 6: every contribution carries ONE of the two

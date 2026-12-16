@@ -331,7 +331,11 @@ else:
 		;;
 	RED)
 		api PATCH "/pulls/${pr_number}" '{"state":"closed"}' >/dev/null || true
-		api DELETE "/branches/${head_branch}" >/dev/null 2>&1 || true
+		# The same nested-name law as the merged paths above: the
+		# git refs endpoint resolves the hierarchical lane name,
+		# the branches endpoint does not (proven live, the janitor's
+		# first dispatched pass, run 48813091625, 2026-12-11).
+		api DELETE "/git/refs/heads/${head_branch}" >/dev/null 2>&1 || true
 		echo "::error::the lane pull request #${pr_number} failed its required check - closed and the branch deleted. CALL OWNER: read the red fast-lane run, decide the sweep."
 		exit 1
 		;;
