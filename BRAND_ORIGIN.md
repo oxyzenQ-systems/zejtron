@@ -102,4 +102,3 @@ session that wrote it:
   If you find a discrepancy, please open a PR — the doc is wrong, not
   the source.
 -->
-
