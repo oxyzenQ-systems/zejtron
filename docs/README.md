@@ -77,6 +77,7 @@ carries the disclaimer and yields to it.
 | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | The code of conduct: the community behavior contract for participation. |
 | [../QA.md](../QA.md) | The Q&A record: the claims a serious reader asks about, answered with sources. |
 | [../TRADEMARK.md](../TRADEMARK.md) | Trademark usage terms for the zejtron name and branding. |
+| [../BRAND_ORIGIN.md](../BRAND_ORIGIN.md) | The brand's signed origin record: creator, first documented adoption (the 2026-05-27 rebrand commit), the former nestkit lineage, and where the provenance evidence lives. |
 
 ## Workflow and history
 

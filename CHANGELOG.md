@@ -67,6 +67,26 @@ v11.0.0
 
 ### Added
 
+- **docs: the brand's signed origin record
+  (night-masterclass-branding-1).** The nanosecond-precision claim
+  was verified end to end before any brand work started (the eBPF
+  `bpf_ktime_get_ns` stamps, the userspace `clock_gettime` twin in
+  `src/info/clock.rs`, the shipped prebuilt object's twelve stamp
+  call sites byte-scanned, live host readings distinct at 20 ms
+  spacing - the claim is real, the clock lane stayed untouched) and
+  the brand's own provenance record followed: BRAND_ORIGIN.md is the
+  signed-name origin record (creator, the 2026-05-27 rebrand commit
+  `d1f926b` as the first documented adoption, the former nestkit
+  lineage, the evidence map), with a SHA-256 checksum sidecar and an
+  OpenTimestamps receipt binding the bytes to the Bitcoin
+  blockchain (pending confirmation at submission; `ots upgrade` +
+  `ots verify` after a calendar confirms - the receipt proves WHEN
+  the bytes existed, never WHO wrote them, and the record says so).
+  TRADEMARK.md, docs/README.md, and the README's IP section gained
+  the cross-references; the origin record's OTS upgrade and any
+  GPG-signed tag over it stay owner acts by design (the honest
+  residuals of this session).
+
 - **ci: the red lane's branch deletion rides the git refs endpoint
   (night-master-infra-1).** The ship's red path (a lane pull request
   whose required check concluded red) closed the pull request and

@@ -392,7 +392,7 @@ Closed-source or enterprise use goes through [Commercial Licensing](#commercial-
 **zejtron** is the exclusive intellectual property of **rezky_nightky (oxyzenQ)**.
 
 - Source code: **AGPL-3.0-only** (see [LICENSE](LICENSE)). Commercial use that cannot meet copyleft is available under [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
-- Name, logo, and branding ("the Marks"): governed by [TRADEMARK.md](TRADEMARK.md), reserved by the owner. Unauthorized rebranding or relicensing is prohibited.
+- Name, logo, and branding ("the Marks"): governed by [TRADEMARK.md](TRADEMARK.md), reserved by the owner. Unauthorized rebranding or relicensing is prohibited. The name's origin record — creator, first documented adoption, the former nestkit lineage — is [BRAND_ORIGIN.md](BRAND_ORIGIN.md).
 - For trademark licensing, contact [github.com/oxyzenQ](https://github.com/oxyzenQ).
 
 ## Commercial Licensing

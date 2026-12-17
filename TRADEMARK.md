@@ -14,6 +14,12 @@ This document governs the use of the **zejtron** name, logo, and associated bran
 > time of that use. Earlier, unversioned revisions are recorded in
 > git history.
 
+The brand's origin record — who created the zejtron name, when it was
+first adopted (the 2026-05-27 rebrand commit), and the former nestkit
+lineage — lives in [BRAND_ORIGIN.md](BRAND_ORIGIN.md); it is part of
+the same provenance chain as this policy and the README's maintainer
+verification.
+
 Commercial licensing is separate from trademark licensing. A commercial
 source license (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)) does
 not grant rights to the Marks, and trademark permission does not grant a
