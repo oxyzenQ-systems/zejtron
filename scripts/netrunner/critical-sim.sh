@@ -926,6 +926,18 @@ if [ "$IS_ROOT" = "1" ] && [ "$attach_ok" = "1" ] && command -v perl >/dev/null 
 			note "open-funnel live window: the capability was named down on this host - the row must not exist${op_reason:+; the attach named it down: ${op_reason}}"
 		fi
 
+		# The young-camera law, actor branch (night-frontier-Z14,
+		# the live proof's own cost): a capability that RIDES runs
+		# its real why window (~10s each), and the off-path block
+		# ages the camera past the watch-truth legs' 10s window -
+		# the positive proof would fail honestly, the structural
+		# doom the comment below names. The re-attach returns the
+		# camera to its youth before the watch-truth legs, the
+		# same law the no-actor branch rides (the attach's own
+		# record doors re-run with it - the mask the legs read
+		# comes from this attach, provenance exact).
+		reattach_young_camera
+
 	elif [ "$attach_ok" = "1" ]; then
 		note "off-path live windows skipped (no cc on this seat) - the attach's record verification carried the proof"
 		# The watch-truth legs below still ride the young-camera law:
