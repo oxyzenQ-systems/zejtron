@@ -57,7 +57,12 @@ pub(crate) fn count_label(count: &Result<u64, String>) -> String {
 /// list (the quiet-by-default law; the details are one `-v` away).
 /// Verbose: the full report the wall used to print by default -
 /// every probe by name and role, the BTF verification claims, the
-/// counter read, and the whole pin list, multi-line.
+/// counter read, and the whole pin list, multi-line. The off-path
+/// truth label rides EVERY shape (night-frontier-Z14, the
+/// hunt-report law): the capability set is the attach's own honesty
+/// contract, not a quiet-shape detail - a verbose summary that
+/// omits it would leave every lane gate that reads the label blind
+/// exactly when the full report runs.
 pub(crate) fn attach_success_summary(
     count: &Result<u64, String>,
     writev_symbol: &str,
@@ -65,8 +70,8 @@ pub(crate) fn attach_success_summary(
     verbose: bool,
 ) -> String {
     let (programs, links, maps) = estate_counts();
+    let offpath = offpath_caps_label(offpath_mask);
     if !verbose {
-        let offpath = offpath_caps_label(offpath_mask);
         return format!(
             "eBPF probes attached successfully ({programs} programs, {links} links, \
              {maps} maps; off-path truth: {offpath}). Lazy Camera is now recording."
@@ -79,7 +84,8 @@ pub(crate) fn attach_success_summary(
          own recorded write), kprobes vfs_open + {writev_symbol} \
          (the vectorized-write probe, verified from this host's BTF) + \
          vfs_unlink + vfs_rename (the unlink/rename probes, verified from this \
-         host's BTF), offsets verified from this host's BTF, counter live; \
+         host's BTF), offsets verified from this host's BTF, off-path truth: \
+         {offpath}, counter live; \
          events since attach: {}\npins: {PIN_DIR} (probe, probe_link, stats, \
          sock_probe, sock_probe_link, sock_events, exit_probe, exit_probe_link, \
          proc_events, open_probe, open_probe_link, \

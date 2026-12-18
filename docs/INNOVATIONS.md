@@ -1131,6 +1131,34 @@ mask-aware both directions) and asserted on the kernel-floor lane's
 own attach (the 5.15.0 corpus vouches the lane, so a named-down
 there is a door failure the floor refuses to carry silently).
 
+THE HUNT-REPORT CORRECTION (honesty is the estate's own law, so
+the ledger names its own wound): the census verdict the hunt built
+surfaced through the lanes and caught the record door's own defect
+before any capability ever stamped - the door stat'd a scratch FILE
+the hardened creator never creates (the creator makes the
+directory; the write door's own write makes the file), so the door
+refused on EVERY host ("stat(2) failed: No such file or
+directory"), the capability rode no host, and the floor lane's
+first assertion carried a false pass (a naive substring grep
+matching the named-down trace line's own words - the exact
+silent-anchor class the door exists to kill, riding the lane
+itself). Three pieces close it, each its own law: the door creates
+its own empty substrate (`File::create`, zero bytes - the create's
+open crosses `vfs_open` BEFORE the key is tracked, so no record
+rides it) and removes its scratch unconditionally on every leg
+(the write door's cleanup law - the old door leaked a directory
+per attach); the attach summary's off-path truth label rides EVERY
+shape (a verbose wall that dropped it left every lane's label gate
+blind exactly when -v ran - the capability set is the attach's
+honesty contract, not a quiet-shape detail); and the floor
+assertion reads the MASK SHAPE (the label line carrying open-path
+AND no `open-path capability named down` in the trace) - a green
+verdict now requires the capability's own honest seat, never a
+refusal's words. The lesson rides beside the fix: a verification
+door must be able to PASS or FAIL, and only the record itself is
+the proof - a lane that reads any substring a failure can also
+print has not verified anything.
+
 **34. The stamp's own error bar - the clock-step truth**
 (night-frontier-Z14; the measurement `src/info/clockstep.rs`, the
 entry `src/commands/lane_unaccounted.rs`

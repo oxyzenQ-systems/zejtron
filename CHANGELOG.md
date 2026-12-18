@@ -118,6 +118,30 @@ v11.0.0
   estate/pin-order battery, and the cost re-pin. Docs:
   INNOVATIONS.md entry 33, EBPF_LIFECYCLE.md section 5, the
   EVIDENCE-LEDGER kind list, README Limitations.
+- **camera: the open-funnel door's own substrate, named down
+  honestly everywhere before it could ever verify (night-frontier-
+  Z14, the hunt-report correction).** The hunt's census verdict
+  (surfaced through the lanes the night it rode -v) caught the
+  record door's own defect before any capability ever stamped: the
+  door stat'd a scratch FILE the hardened creator never creates
+  (the creator makes the directory; the write door's own write
+  makes the file), so the door refused on EVERY host with "stat(2)
+  failed: No such file or directory" - the capability rode no
+  host, the bit stayed off everywhere, and the kernel-floor lane's
+  assertion carried a false pass (a naive substring grep matching
+  the named-down trace line's own words - the refusal can never
+  vouch the capability it refused). Three honest pieces close it:
+  the door creates its own empty substrate (one File::create, zero
+  bytes - the create's open crosses vfs_open BEFORE the key is
+  tracked, so no record rides it) and removes its scratch
+  unconditionally on every leg (the write door's cleanup law - the
+  old door leaked a directory per attach); the attach summary's
+  off-path truth label rides EVERY shape (a verbose wall that
+  dropped it left every lane's label gate blind exactly when -v
+  ran); and the floor assertion reads the MASK SHAPE (the label
+  line carrying open-path AND no open-path named-down in the
+  trace) - a green verdict now requires the capability's own
+  honest seat, never a refusal's words.
 - **camera: the stamp's own error bar - the clock-step truth
   (night-frontier-Z14).** "Nanosecond precision" is a claim every
   vendor prints and none measures; the stamps' resolution regime

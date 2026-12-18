@@ -143,6 +143,12 @@ fn attach_verbose_carries_the_probe_and_pin_details() {
     assert!(verbose.contains("pins:"));
     assert!(verbose.contains(PIN_DIR));
     assert!(verbose.contains("events since attach: N=0"));
+    // The off-path truth label rides EVERY shape (night-frontier-Z14,
+    // the hunt-report law): a verbose wall that dropped the capability
+    // set would leave the lanes' label gates blind exactly when -v
+    // runs - the attach's honesty contract is not a quiet-shape
+    // detail.
+    assert!(verbose.contains("off-path truth: mmap-dirty+splice+io_uring+memory-backed"));
     assert!(verbose.contains('\n'), "the verbose report is multi-line");
     assert!(verbose.chars().count() > concise.chars().count());
 }

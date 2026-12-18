@@ -13,11 +13,18 @@
 //! the core camera never depends on them).
 //!
 //! The scratch rides the hardened creator the write door owns
-//! (verify_write.rs's atomic-mkdir + ownership-check shape): the
-//! O_PATH open crosses no content path, so the door writes nothing
-//! into it - the handle is the whole action.
+//! (verify_write.rs's atomic-mkdir + ownership-check shape); the
+//! door gives the handle its own empty substrate (one `File::create`,
+//! zero bytes - the scratch FILE must exist before a path-only open
+//! can hold it) and writes nothing into it: the create's own open
+//! crosses vfs_open BEFORE the door tracks the key, so no record
+//! rides it, and the handle is still the whole action. The scratch
+//! directory is removed unconditionally on every leg (the write
+//! door's own law - no door ends with a leaked scratch).
 
 use std::ffi::CString;
+use std::fs;
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use super::events::{FILE_OP_OPEN, FILE_OP_OPEN_PATH, FileEvent};
@@ -35,9 +42,28 @@ const O_PATH: i32 = 0x20_0000;
 /// and demand the drained ring carry the scratch's own op=11 record.
 /// The retry loop is the membacked door's own shape (the ring's
 /// publish and the drain race inside one event's span on the slowest
-/// hosts); the deadline bounds it.
+/// hosts); the deadline bounds it. The scratch directory is removed
+/// unconditionally on both legs of every exit (the write door's own
+/// law).
 pub fn verify_openpath_probe() -> Result<(), String> {
-    let (_dir, probe_path) = create_scratch()?;
+    let (dir, probe_path) = create_scratch()?;
+    let result = verify_openpath_once(&dir, &probe_path);
+    let _ = fs::remove_dir_all(&dir);
+    result
+}
+
+/// One door pass over an owned scratch: the empty substrate, the
+/// stat, the seat check, the O_PATH peek. Separated from the creator
+/// so the cleanup law rides unconditionally (the write door's
+/// verify_once shape).
+fn verify_openpath_once(_dir: &Path, probe_path: &Path) -> Result<(), String> {
+    // The handle's own substrate: a path-only open needs a path that
+    // exists. One `File::create` - zero bytes ride (the door writes
+    // nothing into the scratch), and the create's own open crosses
+    // vfs_open BEFORE this door tracks the key, so no record rides
+    // it either (the tracked gate does not know this inode yet).
+    fs::File::create(probe_path)
+        .map_err(|e| format!("the open-funnel door's scratch create failed: {e}"))?;
     // The C seat: the scratch path as a CString the syscalls take.
     // The creator's own shape guarantees no interior NUL (its name
     // is the tool's own constant stem + a hex nonce).
