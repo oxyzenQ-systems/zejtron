@@ -258,6 +258,11 @@ pub(crate) fn version_report_text() -> String {
 }
 
 pub mod clock;
+/// The clock-step law (night-frontier-Z14, the stamp's own error
+/// bar): the per-capture measurement of the clock's demonstrated
+/// resolution - the userspace twin of the stamps' own domain, folded
+/// into the four observed facts the Unaccounted family renders.
+pub(crate) mod clockstep;
 pub(crate) mod commit_sig;
 /// Print the full version report for `-V` / `--version`.
 ///

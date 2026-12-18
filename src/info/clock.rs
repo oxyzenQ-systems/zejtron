@@ -297,10 +297,12 @@ pub(crate) fn boottime_gap_ns() -> Option<i128> {
 }
 
 /// One clock read, in nanoseconds: the shared core of
-/// [`monotonic_now_ns`] and [`boottime_gap_ns`]. The libc pair is
-/// the crate's second raw call (the same escape hatch the
+/// [`monotonic_now_ns`] and [`boottime_gap_ns`] - and since
+/// night-frontier-Z14 of the clock-step law's measurement loop
+/// (src/info/clockstep.rs, the stamp's own error bar). The libc pair
+/// is the crate's second raw call (the same escape hatch the
 /// monotonic read documented - std exposes no clock-id source).
-fn clock_gettime_ns(clock: libc::clockid_t) -> Option<u64> {
+pub(crate) fn clock_gettime_ns(clock: libc::clockid_t) -> Option<u64> {
     let mut timespec = libc::timespec {
         tv_sec: 0,
         tv_nsec: 0,
