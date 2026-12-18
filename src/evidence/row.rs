@@ -251,6 +251,14 @@ pub enum EvidenceKind {
     /// records cannot express, because nothing wrote the file. The
     /// row names who moved the data out.
     SplicedOut,
+    /// `vmspliced-out` - the vmsplice arm's outbound record
+    /// (night-frontier-Z15, the direction-resolution close): the
+    /// tracked pipe's CONTENT was drained into the actor's own user
+    /// memory through vmsplice(2)'s read-mode arm - the drain half
+    /// of the pipe-traffic truth. A NEW word, never a widening of
+    /// `spliced-out`: an op=8 consumer's rows must not drift in
+    /// meaning (the append-only law's contract-safety arm).
+    VmsplicedOut,
     /// `peeked` - the open-funnel probe's path-only record
     /// (night-frontier-Z14): an O_PATH open installed a handle that
     /// can neither read nor write - the scanning/probing/staging
@@ -284,6 +292,7 @@ impl EvidenceKind {
             Self::Unlinked => "unlinked",
             Self::Renamed => "renamed",
             Self::SplicedOut => "spliced-out",
+            Self::VmsplicedOut => "vmspliced-out",
             Self::Peeked => "peeked",
             Self::JournalMention => "journal-mention",
         }
@@ -349,6 +358,7 @@ impl EvidenceKind {
             Self::Unlinked => "unlinked".to_owned(),
             Self::Renamed => "renamed".to_owned(),
             Self::SplicedOut => "spliced out".to_owned(),
+            Self::VmsplicedOut => "vmspliced out (to user memory)".to_owned(),
             Self::Peeked => "peeked (path-only open)".to_owned(),
             Self::JournalMention => "journal mention".to_owned(),
         }

@@ -75,6 +75,12 @@ struct Dialect {
     /// do_sys_openat2 FUNC nor the member walk (the named-down
     /// expectation); every committed dialect vouches both.
     openpath_f_flags: Option<u64>,
+    /// The vmsplice direction arm (night-frontier-Z15): struct
+    /// file's f_mode offset - the kernel's own dispatch input, the
+    /// one hop the direction naming reads after the fd-walk.
+    /// `None` = the dialect vouches no member walk (the named-down
+    /// expectation); every committed dialect vouches it.
+    offpath_f_mode: Option<u64>,
 }
 
 const CORPUS: [Dialect; 5] = [
@@ -87,6 +93,7 @@ const CORPUS: [Dialect; 5] = [
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(64),
+        offpath_f_mode: Some(68),
     },
     Dialect {
         blob: "6.1.0-50-amd64.btf",
@@ -97,6 +104,7 @@ const CORPUS: [Dialect; 5] = [
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(64),
+        offpath_f_mode: Some(68),
     },
     Dialect {
         blob: "6.6.95-060695-generic.btf",
@@ -107,6 +115,7 @@ const CORPUS: [Dialect; 5] = [
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(72),
+        offpath_f_mode: Some(20),
     },
     Dialect {
         blob: "6.8.0-31-generic.btf",
@@ -117,6 +126,7 @@ const CORPUS: [Dialect; 5] = [
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(72),
+        offpath_f_mode: Some(20),
     },
     Dialect {
         blob: "7.3.3-1-cachyos.btf",
@@ -127,6 +137,7 @@ const CORPUS: [Dialect; 5] = [
         old_dentry_offset: 16,
         new_name: Some([32, 32, 8]),
         openpath_f_flags: Some(40),
+        offpath_f_mode: Some(4),
     },
 ];
 
@@ -577,5 +588,56 @@ fn the_openpath_derivation_harness() {
         let lane = crate::ebpf::btf_openpath::verify_openpath_lane_in(&data);
         println!("=== {} ===", dialect.blob);
         println!("do_sys_openat2 + file.f_flags: {lane:?}");
+    }
+}
+
+// ── night-frontier-Z15: the vmsplice direction arm per dialect ───────
+
+#[test]
+fn the_vmsplice_mode_hop_derives_per_dialect() {
+    // The direction-resolution close's own corpus lock: struct file's
+    // f_mode member - the kernel's own vmsplice dispatch input - read
+    // through the soft off-path parse on every committed blob. The
+    // frozen story: f_mode rides BESIDE f_flags in the struct's own
+    // pair, but its OWN migration differs from the flags ladder's -
+    // the pair's disagreement is the proof the offsets are data, not
+    // constants. A parser change that misreads any dialect fails
+    // here on every host, forever.
+    for dialect in &CORPUS {
+        let data = corpus_btf(dialect.blob);
+        let offsets = crate::ebpf::btf_offpath::parse_offpath_offsets(&data)
+            .unwrap_or_else(|e| panic!("{} vouched no off-path offsets: {e}", dialect.blob));
+        assert_eq!(
+            offsets.file_f_mode, dialect.offpath_f_mode,
+            "{} f_mode walk drifted from its pin",
+            dialect.blob
+        );
+    }
+    // The migration history, pinned as its own ladder beside the
+    // f_flags one: 68 on the 5.15/6.1 pair, 20 on the 6.6/6.8
+    // re-pack, 4 on the 7.x rework - three packings, every one
+    // different from the f_flags ladder's (64/72/40), the pair's
+    // independence the corpus's own proof.
+    let five15 = CORPUS[0].offpath_f_mode;
+    let six6 = CORPUS[2].offpath_f_mode;
+    let sevenx = CORPUS[4].offpath_f_mode;
+    assert_eq!(five15, Some(68), "the 5.15-era packing");
+    assert_eq!(six6, Some(20), "the 6.6-era re-pack");
+    assert_eq!(sevenx, Some(4), "the 7.x rework");
+    assert_ne!(five15, six6, "the 6.6 re-pack must differ from 5.15");
+    assert_ne!(six6, sevenx, "the 7.x rework must differ from 6.6");
+    assert_ne!(five15, sevenx, "the 7.x rework must differ from 5.15");
+}
+
+#[test]
+fn the_vmsplice_mode_derivation_harness() {
+    // The new-dialect harness (the corpus doc's own recipe): print
+    // the f_mode table so a newly committed dialect pins by
+    // observation, never by memory.
+    for dialect in &CORPUS {
+        let data = corpus_btf(dialect.blob);
+        let offsets = crate::ebpf::btf_offpath::parse_offpath_offsets(&data);
+        println!("=== {} ===", dialect.blob);
+        println!("file.f_mode: {offsets:?}");
     }
 }

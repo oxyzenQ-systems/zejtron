@@ -67,6 +67,44 @@ v11.0.0
 
 ### Added
 
+- **camera: the vmsplice direction resolution - the pipe-traffic
+  truth (night-frontier-Z15).** The Limitations residual since
+  night-frontier-Z7 ("vmsplice's direction is flags-dependent, not
+  descriptor-shaped") closes on the kernel's own dispatch bit: the
+  splice probe's tracepoint now filters `__NR_vmsplice` beside
+  `__NR_splice`, the passed pipe fd resolves through the same
+  BTF-verified fd-table walk, and the direction is read from the
+  file's own `f_mode` (the SAME bits the kernel's dispatch reads -
+  `FMODE_WRITE` selects `vmsplice_to_pipe`, a read-only fd
+  `vmsplice_to_user`) - never a guess from the syscall's flags
+  argument, whose SPLICE_F_GIFT names intent, not the arm the
+  kernel took. The records ride op 12 (`wrote (vmsplice (into))`)
+  and op 13 (`vmspliced out (to user memory)`) - NEW words in the
+  append-only vocabulary, never a widening of the splice pair
+  (op 7/op 8), the op=11 contract-safety law; the Evidence Ledger
+  spec's kind list carries `vmspliced-out` and the drift pin
+  enforces the pair. The offsets map grows slot 29 (file.f_mode -
+  the corpus pins the member's own migration ladder 68/68/20/20/4
+  across the five dialects, a DIFFERENT migration than the f_flags
+  ladder's 64/72/40), the door at attach fires BOTH arms against a
+  tracked pipe (a real user-to-pipe vmsplice and a real
+  pipe-to-user vmsplice over the bytes it pinned must both come
+  back - one direction without the other is half a proof), a door
+  failure zeroes the slot (the FIELD stand-down: the splice lane
+  keeps serving, only the direction naming stands down - the
+  rename-name law), and a splice named-down carries the arm with
+  it (one program, one pin pair). The away-direction records join
+  the change class beside the forensic pair: splice-out (op 8)
+  mapped to a row kind NO filter ever let through - the
+  exfiltration half the README names rendered only in the raw
+  section, never as a typed row - so op 8 and op 13 now ride the
+  Both filter with unlink and rename, and the Writes filter keeps
+  its content-ENTERING meaning with op 12 beside the write family.
+  The cost contract re-pins consciously (4504 -> 4881: the offsets
+  map 29 -> 30 slots, the splice probe 1314 -> 1912 carrying the
+  arm, the shared text 723 -> 428 as the module's inlining layout
+  shifted).
+
 - **camera: the open-funnel close - the O_PATH peek truth
   (night-frontier-Z14).** The estate's own funnel archaeology
   (night-frontier-Z13, recorded in the README's Limitations) named

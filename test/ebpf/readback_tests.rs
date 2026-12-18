@@ -140,9 +140,15 @@ fn fd_walk_slots_are_the_offsets_map_contract() {
         crate::ebpf::events::OFF_SLOT_FILE_F_FLAGS,
         crate::ebpf::events::OFF_SLOT_QSTR_NAME + 1
     );
+    // The vmsplice direction arm's hop (night-frontier-Z15), the
+    // tail's newest member - the append-only law holds.
+    assert_eq!(
+        crate::ebpf::events::OFF_SLOT_FILE_F_MODE,
+        crate::ebpf::events::OFF_SLOT_FILE_F_FLAGS + 1
+    );
     assert_eq!(
         crate::ebpf::events::OFF_SLOTS,
-        crate::ebpf::events::OFF_SLOT_FILE_F_FLAGS + 1
+        crate::ebpf::events::OFF_SLOT_FILE_F_MODE + 1
     );
     assert_eq!(
         std::mem::size_of::<crate::ebpf::btf::ProbeOffsets>() / std::mem::size_of::<u64>(),

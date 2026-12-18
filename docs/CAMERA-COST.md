@@ -27,22 +27,33 @@ instruction is 8 bytes. The derivation harness prints this table
 
 | program (its attach hook) | instructions |
 | --- | --- |
-| `kprobe/__set_page_dirty_nobuffers` (D4, the page-shape dirty anchor) | 232 |
-| `kprobe/fault_dirty_shared_page` (D6, the memory-backed fault anchor) | 285 |
-| `kprobe/filemap_dirty_folio` (D4, the folio-shape dirty anchor) | 216 |
-| `kprobe/vfs_open` | 227 |
+| `kprobe/__set_page_dirty_nobuffers` (D4, the page-shape dirty anchor) | 242 |
+| `kprobe/fault_dirty_shared_page` (D6, the memory-backed fault anchor) | 295 |
+| `kprobe/filemap_dirty_folio` (D4, the folio-shape dirty anchor) | 226 |
+| `kprobe/vfs_open` | 237 |
 | `kprobe/vfs_rename` | 25 |
 | `kprobe/vfs_unlink` | 40 |
-| `kprobe/vfs_writev` | 221 |
-| `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 261 |
+| `kprobe/vfs_writev` | 231 |
+| `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 271 |
 | `kretprobe/do_sys_openat2` (the Z14 open-funnel probe, the O_PATH close + its stage census) | 607 |
-| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe) | 1314 |
+| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe + the Z15 vmsplice arm) | 1912 |
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
-| `tracepoint/sock/inet_sock_set_state` | 266 |
-| programs total | **3781** |
-| `.text` (shared helper text) | 723 |
-| **the whole camera** | **4504** |
+| `tracepoint/sock/inet_sock_set_state` | 280 |
+| programs total | **4453** |
+| `.text` (shared helper text) | 428 |
+| **the whole camera** | **4881** |
+
+night-frontier-Z15 (the vmsplice direction-resolution close) re-pinned
+the table consciously: the offsets map grew 29 -> 30 slots (the f_mode
+hop the direction naming reads), every full-set walker paid the same
+one-slot zero-store (+10 each), and the splice probe carries the
+vmsplice arm whole (1314 -> 1912: the fd resolve, the f_mode read, the
+dispatch the kernel itself takes, and the same publish tail - the cost
+bounded by the tracked_inodes gate as always). The arm's own shape
+changed the module's inlining layout: the shared text shed its weight
+into the programs that call it (723 -> 428, the inline law's own
+economics), so the whole camera nets 4504 -> 4881.
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice

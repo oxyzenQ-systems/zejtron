@@ -175,7 +175,7 @@ pub mod ops;
 pub use ops::{
     FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY, FILE_OP_MMAP_MEMBACKED, FILE_OP_OPEN,
     FILE_OP_OPEN_PATH, FILE_OP_RENAME, FILE_OP_SPLICE_IN, FILE_OP_SPLICE_OUT, FILE_OP_UNLINK,
-    FILE_OP_WRITE, FILE_OP_WRITEV,
+    FILE_OP_VMSPLICE_IN, FILE_OP_VMSPLICE_OUT, FILE_OP_WRITE, FILE_OP_WRITEV,
 };
 
 /// One file action, as the kernel saw it at the moment it happened.
@@ -453,12 +453,27 @@ pub const OFF_SLOT_QSTR_NAME: u32 = 27;
 #[allow(dead_code)]
 pub const OFF_SLOT_FILE_F_FLAGS: u32 = 28;
 
+/// `offsets[29]`: struct file, member f_mode (night-frontier-Z15,
+/// the vmsplice direction-resolution close): the mode bits the
+/// kernel's own vmsplice dispatch reads - FMODE_WRITE selects the
+/// user-memory-to-pipe arm, its absence (a read-only pipe fd) the
+/// pipe-to-user arm - read by the vmsplice arm after the fd-walk
+/// resolves the passed descriptor's struct file, so the direction a
+/// record names is the direction the KERNEL chose, never a guess
+/// from the syscall's flags argument. BTF-derived at attach
+/// (btf_offpath.rs); zero = the arm unverified on this host, and
+/// the zero-gate stands the direction naming down (the open-path
+/// f_flags slot's own law).
+#[allow(dead_code)]
+pub const OFF_SLOT_FILE_F_MODE: u32 = 29;
+
 /// The number of slots the offsets map carries (the map's
 /// max_entries on the BPF side, the write count on the host side).
-/// Twenty-nine: the twenty-five through night-frontier-Z9, the
-/// three new-name-walk slots night-frontier-Z13 appends (25..27),
-/// and the open-funnel lane's f_flags hop night-frontier-Z14
-/// appends (28).
+/// Thirty: the twenty-five through night-frontier-Z9, the three
+/// new-name-walk slots night-frontier-Z13 appends (25..27), the
+/// open-funnel lane's f_flags hop night-frontier-Z14 appends (28),
+/// and the vmsplice direction arm's f_mode hop night-frontier-Z15
+/// appends (29).
 /// The slots were never renumbered - the append-only law holds: a
 /// capability the host cannot verify leaves its slots zero.
 ///
@@ -466,7 +481,7 @@ pub const OFF_SLOT_FILE_F_FLAGS: u32 = 28;
 /// with it; the host writes the slots by OFF_SLOT_* index and never
 /// needs the count); the scoped allow names the split.
 #[allow(dead_code)]
-pub const OFF_SLOTS: u32 = 29;
+pub const OFF_SLOTS: u32 = 30;
 
 // ─────────────────────────────────────────────────────────────────────
 // night-frontier-Z13 (the wall fix), the drop-census slots, split

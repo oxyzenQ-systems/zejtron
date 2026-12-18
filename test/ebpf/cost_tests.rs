@@ -63,13 +63,13 @@ const PROGRAM_PINS: [(&str, usize); 13] = [
     // framing the compiler laid down beside the identity fill. The
     // price of closing the tmpfs/ramfs/memfd residual: one probe, 287
     // instructions, zero new maps, zero new rings.
-    ("kprobe/__set_page_dirty_nobuffers", 232),
-    ("kprobe/fault_dirty_shared_page", 285),
-    ("kprobe/filemap_dirty_folio", 216),
-    ("kprobe/vfs_open", 227),
+    ("kprobe/__set_page_dirty_nobuffers", 242),
+    ("kprobe/fault_dirty_shared_page", 295),
+    ("kprobe/filemap_dirty_folio", 226),
+    ("kprobe/vfs_open", 237),
     ("kprobe/vfs_rename", 25),
     ("kprobe/vfs_unlink", 40),
-    ("kprobe/vfs_writev", 221),
+    ("kprobe/vfs_writev", 231),
     // night-frontier-Z14 (the open-funnel close): the O_PATH lane's
     // one program - the return read, the fd-table descent, the
     // f_flags filter, the identity walk, the gate, and the publish,
@@ -79,11 +79,11 @@ const PROGRAM_PINS: [(&str, usize); 13] = [
     // its furthest stage). 607 instructions: one program, zero new
     // maps, one stats census, zero new rings.
     ("kretprobe/do_sys_openat2", 607),
-    ("tracepoint/io_uring/io_uring_submit_sqe", 261),
-    ("tracepoint/raw_syscalls/sys_enter", 1314),
+    ("tracepoint/io_uring/io_uring_submit_sqe", 271),
+    ("tracepoint/raw_syscalls/sys_enter", 1912),
     ("tracepoint/sched/sched_process_exec", 12),
     ("tracepoint/sched/sched_process_exit", 75),
-    ("tracepoint/sock/inet_sock_set_state", 266),
+    ("tracepoint/sock/inet_sock_set_state", 280),
 ];
 
 // night-frontier-Z11 (D8), the conscious re-pin: the unlink/rename
@@ -129,7 +129,18 @@ const PROGRAM_PINS: [(&str, usize); 13] = [
 // reads its hops through - grew with it: 713 -> 723, ten
 // instructions of one more zero-store. No probe grew, no walk
 // grew; the map's own tail grew, and the cost table says so.
-const SHARED_TEXT_PIN: usize = 723;
+// night-frontier-Z15 (the vmsplice direction-resolution close), the
+// conscious re-pin: the offsets map grew 29 -> 30 slots (the f_mode
+// hop the direction naming reads), every full-set walker paid the
+// same one-slot zero-store (+10), and the splice probe carries the
+// vmsplice arm whole (1314 -> 1912: the fd resolve, the f_mode read,
+// the dispatch, and the same publish tail the splice arms ride - the
+// cost bounded by the tracked_inodes gate as always). The arm's own
+// shape changed the module's inlining layout: the shared text shed
+// its weight into the programs that call it (723 -> 428, the inline
+// law's own economics), so the whole camera nets 4504 -> 4881 - the
+// price of the direction truth riding every splice-family record.
+const SHARED_TEXT_PIN: usize = 428;
 
 /// The kernel-side ring contract: three bounded rings - the file
 /// events ring at 1 MiB (night-frontier-Z13's conscious re-pin: the

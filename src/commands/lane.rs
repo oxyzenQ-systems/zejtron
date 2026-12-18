@@ -214,22 +214,34 @@ fn collect_live(
             || event.op == crate::ebpf::events::FILE_OP_OPEN_PATH;
         // Every write truth rides the Writes filter: the plain and
         // vectorized syscalls, and the off-path set (mmap dirties,
-        // memory-backed stores, splice-into, io_uring) - a
-        // Writes-only window dropping one would be the
+        // memory-backed stores, splice-into, vmsplice-into, io_uring)
+        // - a Writes-only window dropping one would be the
         // false-negative reborn one layer up.
         let is_write = event.op == crate::ebpf::events::FILE_OP_WRITE
             || event.op == crate::ebpf::events::FILE_OP_WRITEV
             || event.op == crate::ebpf::events::FILE_OP_MMAP_DIRTY
             || event.op == crate::ebpf::events::FILE_OP_MMAP_MEMBACKED
             || event.op == crate::ebpf::events::FILE_OP_SPLICE_IN
+            || event.op == crate::ebpf::events::FILE_OP_VMSPLICE_IN
             || event.op == crate::ebpf::events::FILE_OP_IO_URING_WRITE;
         // And the forensic pair (op=3 / op=5, night-frontier-2): the
         // unlink and rename probes closed the ledger's oldest hole.
         // Both-filter runs (the why surface) see them as changes; the
         // Opens and Writes filters keep their exact meanings.
+        // night-frontier-Z15 joins the away-direction records to the
+        // change class beside them (splice-out op=8, vmsplice-out
+        // op=13): content LEAVING the tracked object is a change fact
+        // the Both filter's grammar always carried in words - the
+        // event_kind mapping had a row shape for it since Z7 - but the
+        // filter never let one through, so the exfiltration half the
+        // README names rendered only in the raw section, never as a
+        // typed row. The row's own kind word arrives with the events
+        // that carry it.
         let is_change = is_write
             || event.op == crate::ebpf::events::FILE_OP_UNLINK
-            || event.op == crate::ebpf::events::FILE_OP_RENAME;
+            || event.op == crate::ebpf::events::FILE_OP_RENAME
+            || event.op == crate::ebpf::events::FILE_OP_SPLICE_OUT
+            || event.op == crate::ebpf::events::FILE_OP_VMSPLICE_OUT;
         let wanted = match filter {
             OpFilter::Opens => is_open,
             OpFilter::Writes => is_write,

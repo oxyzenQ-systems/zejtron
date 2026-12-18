@@ -295,10 +295,11 @@ Field map:
     (law 3's zero-escape guarantee extends to the kernel-supplied
     names).
   - `opened` - no payload (the kernel's own open record).
-  - `wrote` - `{"via": "writev" | "mmap (dirty page)" | "mmap (memory-backed page)" | "splice (into)" | "io_uring (async)" | null}` (the silent-write family; null = the family the camera could not name).
+  - `wrote` - `{"via": "writev" | "mmap (dirty page)" | "mmap (memory-backed page)" | "splice (into)" | "vmsplice (into)" | "io_uring (async)" | null}` (the silent-write family; null = the family the camera could not name).
   - `unlinked` - no payload (the unlink probe's record: the watched file was deleted).
   - `renamed` - no payload (the rename probe's record: the file moved away from the name the ledger knows it by; the destination name rides the row-level `note` field).
   - `spliced-out` - no payload (the splice probe's outbound record: the file's content was copied away, nothing wrote it).
+  - `vmspliced-out` - no payload (the vmsplice arm's outbound record, night-frontier-Z15: the tracked pipe's content was drained into the actor's own user memory through vmsplice(2)'s read-mode arm - the direction the kernel's own dispatch took, named beside `wrote (vmsplice (into))`; never a widening of `spliced-out`).
   - `peeked` - no payload (the open-funnel probe's path-only record, night-frontier-Z14: an O_PATH open installed a handle that can neither read nor write - the scanning/probing/staging class no vfs_open-anchored camera could see; the row names who holds the path-only handle).
   - `journal-mention` - no payload (the log lane's weakest hit).
   A new kind is a specification event: the variant joins the

@@ -110,6 +110,7 @@ const SLOT_NAMES: [&str; OFF_SLOTS as usize] = [
     "dentry.d_name offset",
     "qstr.name offset",
     "file.f_flags",
+    "file.f_mode",
 ];
 
 /// The planted walk table, exactly as the pinned offsets map holds

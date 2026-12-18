@@ -136,3 +136,39 @@ pub const FILE_OP_MMAP_MEMBACKED: u8 = 10;
 /// path-only handles - the append-only law's contract-safety arm.
 /// op=11, the vocabulary's twelfth word.
 pub const FILE_OP_OPEN_PATH: u8 = 11;
+
+/// `op` for FileEvent: vmsplice moved USER MEMORY INTO the tracked
+/// pipe (night-frontier-Z15, the direction-resolution close):
+/// vmsplice(2)'s write-mode arm - `vmsplice_to_pipe`, the arm the
+/// kernel's own dispatch selects when the passed file carries
+/// FMODE_WRITE - pinned the iov's pages into the pipe. The residual
+/// the splice lane named since night-frontier-Z7 ("vmsplice's
+/// direction is flags-dependent, not descriptor-shaped") closes on
+/// the kernel's own dispatch bit: the probe reads the passed file's
+/// `f_mode` (BTF-derived per host, the same walk the O_PATH filter's
+/// f_flags rides) and names the direction the way the kernel itself
+/// chose it - the read is the kernel's dispatch input, never a
+/// guess from the syscall's flags argument (SPLICE_F_GIFT names
+/// intent, never the arm the kernel took). The tracked object is
+/// the pipe: a host tracks it the way any file is tracked (the
+/// (inode, device) the stat of the pipe fd reports), the gate
+/// bounds the ring traffic by questions as always, and the
+/// record-verify door fires BOTH arms at attach (a real
+/// user-to-pipe vmsplice and a real pipe-to-user vmsplice must both
+/// come back through the probe). op=12, the vocabulary's thirteenth
+/// word.
+pub const FILE_OP_VMSPLICE_IN: u8 = 12;
+
+/// `op` for FileEvent: vmsplice moved the tracked pipe's content OUT
+/// to user memory (night-frontier-Z15, the direction-resolution
+/// close): vmsplice(2)'s read-mode arm - `vmsplice_to_user`, the arm
+/// the kernel's dispatch selects when the passed file is read-only -
+/// drained the pipe's pages into the iov's buffers. The pipe's
+/// content landed in the actor's own address space without splice(2)
+/// moving it anywhere and without any write(2) - the drain half of
+/// the pipe-traffic truth, named beside op=12 the way op=7/op=8 name
+/// splice's two directions. A NEW op, not a widening of op=8: an
+/// existing op=8 consumer's "spliced out" rows must never drift in
+/// meaning (the append-only law's contract-safety arm, the op=11
+/// precedent). op=13, the vocabulary's fourteenth word.
+pub const FILE_OP_VMSPLICE_OUT: u8 = 13;

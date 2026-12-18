@@ -504,11 +504,21 @@ pub fn attach() -> Result<String, String> {
             let splice_planted = true; // the sys_enter anchor is the core write probe's own
             let iouring_planted = iouring_lane.is_some() && iouring_seated;
             let membacked_planted = membacked_lane.is_some();
+            // The vmsplice direction arm (night-frontier-Z15): the
+            // splice probe's own program carries it; the arm rides
+            // when the host's BTF vouches the f_mode hop (the door
+            // decides the capability, and a splice named-down carries
+            // the arm with it - the door names both shapes).
+            let vmsplice_planted = offpath_offsets
+                .as_ref()
+                .and_then(|offsets| offsets.file_f_mode)
+                .is_some();
             let verdict = super::verify_offpath::verify_offpath_probes(
                 dirty_planted,
                 splice_planted,
                 iouring_planted,
                 membacked_planted,
+                vmsplice_planted,
             )
             .map_err(fail)?;
             for reason in &verdict.named_down {

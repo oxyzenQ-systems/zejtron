@@ -1228,6 +1228,66 @@ live loop's own sanity bounds), `test/commands/lane_unaccounted_tests.rs` (both 
 degenerate guard), and the proofs tier's own record
 ([PROOFS.md](PROOFS.md)).
 
+**35. The vmsplice direction resolution - the pipe-traffic truth**
+(night-frontier-Z15; the arm `ebpf/src/offpath.rs` (the splice
+probe's own program), the dispatch hop `src/ebpf/btf_offpath.rs`
+(the soft `file_f_mode` member), the slot
+`OFF_SLOT_FILE_F_MODE` in `src/ebpf/events.rs`, the ops
+`FILE_OP_VMSPLICE_IN`/`FILE_OP_VMSPLICE_OUT` in
+`src/ebpf/events/ops.rs`, the door `src/ebpf/verify_offpath.rs`
+(the `verify_vmsplice_capability` both-arms pipe door), the
+render grammar `src/commands/lane_rows.rs` + `src/evidence/row.rs`
+(the `vmspliced-out` kind), the away-direction filter fix
+`src/commands/lane.rs`). The hole: vmsplice(2)'s ONE descriptor is
+always a pipe - the kernel refuses anything else with EBADF
+(`get_pipe_info` gates both arms) - so the splice probe's own
+direction grammar (descriptor POSITION names the direction:
+fd_out tracked is INTO, fd_in tracked is OUT OF) cannot read a
+vmsplice at all, and the residual rode the Limitations since
+night-frontier-Z7: "vmsplice's direction is flags-dependent, not
+descriptor-shaped". The close refuses the temptation the
+residual's wording invites: the syscall's `flags` argument
+(SPLICE_F_GIFT names the actor's INTENT, and a giftless
+vmsplice_to_pipe still works) does NOT determine the direction -
+the kernel's own dispatch reads the passed file's `f_mode`
+(`FMODE_WRITE` selects `vmsplice_to_pipe`, its absence with
+`FMODE_READ` selects `vmsplice_to_user`), so the probe reads the
+SAME bits the kernel's dispatch reads: the fd resolves through
+the estate's own BTF-verified fd-table walk, one BTF-derived hop
+later (`file.f_mode`, derived per host - the corpus pins the
+member's own migration ladder 68/68/20/20/4 across the five
+dialects, a DIFFERENT migration than the f_flags ladder's 64/72/40,
+the pair's disagreement the proof the offsets are data never
+constants), and the direction a record carries is the direction
+the kernel itself took - op=12 for the user-memory-to-pipe arm,
+op=13 for the pipe-to-user arm, NEW words never a widening of the
+splice pair (the append-only law's contract-safety arm, the op=11
+precedent; the spec's kind list carries `vmspliced-out` beside
+`spliced-out`, the drift pin enforcing the pair). The tracked
+object is the pipe itself - the same (inode, device) the stat of
+the pipe fd reports, the same tracked_inodes gate bounding the
+ring traffic by questions - and the door fires BOTH arms at
+attach (a real user-to-pipe vmsplice, then a real pipe-to-user
+vmsplice over the bytes it pinned; one direction without the
+other is half a proof, the guess class), the field stand-down on
+failure zeroing the f_mode slot so the probe's zero-gate turns
+the naming off while the splice lane keeps serving (the rename-
+name law, one slot over). And the door's grammar review caught a
+dead word the ledger had carried since Z7: the away-direction
+records (splice-out op=8) mapped to a row kind NO filter ever let
+through - the exfiltration half the README names rendered only in
+the raw section, never as a typed row - so the change class joins
+them beside the forensic pair (op=8 and op=13 ride the Both
+filter with unlink and rename; the Writes filter keeps its
+content-ENTERING meaning with op=12 beside the write family).
+Pinned by `test/ebpf/btf_corpus_tests.rs` (the f_mode ladder per
+dialect + the derivation harness), `test/ebpf/file_events_tests.rs`
+(the ops and the slot), `test/ebpf/estate_tests.rs` (the bit),
+`test/evidence/json_tests.rs` and `test/evidence/spec_tests.rs`
+(the kind words and the spec's list), and the cost re-pin
+(`test/ebpf/cost_tests.rs`, `docs/CAMERA-COST.md`: 4504 -> 4881,
+the arm riding one program).
+
 ## How a newcomer reads this tree
 
 This page for the shape, [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)

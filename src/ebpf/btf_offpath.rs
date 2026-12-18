@@ -47,7 +47,9 @@ use super::btf::BtfFile;
 /// `io_kiocb_file` is the io_uring submission's request-to-file hop.
 /// Each is `None` when the host's BTF cannot vouch for it - the
 /// capability that would read it is unplanted and NAMED, never a
-/// zero-offset guess.
+/// zero-offset guess. `file_f_mode` (night-frontier-Z15) is the
+/// vmsplice direction arm's one hop - SOFT by design (see the
+/// field's doc).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OffPathOffsets {
     /// struct page, member mapping - the page-shape dirty anchor's
@@ -65,6 +67,21 @@ pub struct OffPathOffsets {
     /// io_uring, or a shape the walker cannot vouch for) - the
     /// io_uring capability is named down, not guessed.
     pub io_kiocb_file: Option<u64>,
+    /// struct file, member f_mode (night-frontier-Z15, the vmsplice
+    /// direction-resolution close): the mode bits the kernel's own
+    /// vmsplice dispatch reads - FMODE_WRITE selects the
+    /// user-memory-to-pipe arm, its absence the pipe-to-user arm.
+    /// SOFT by design, the opposite of the dirty pair: the splice
+    /// probe's program carries the vmsplice arm, and a host whose
+    /// BTF cannot vouch the member (no committed dialect carries
+    /// such a shape - f_mode has ridden struct file since before
+    /// the floor) loses only the direction naming, never the splice
+    /// lane - the arm's zero-gate stands it down, the slot stays
+    /// zero, the door names the capability. A hard refusal here
+    /// would name the WHOLE off-path offsets parse down and take
+    /// the mmap-dirty pair with it - the wrong blast radius for a
+    /// member the core lanes never read.
+    pub file_f_mode: Option<u64>,
 }
 
 /// Parse the off-path lanes' offsets from the same BTF blob the core
@@ -92,10 +109,23 @@ pub fn parse_offpath_offsets(data: &[u8]) -> Result<OffPathOffsets, String> {
     let io_kiocb_file = ctx
         .find_struct("io_kiocb")
         .and_then(|kiocb| super::btf::member_offset(&ctx, kiocb, "io_kiocb", "file").ok());
+    // The vmsplice direction arm's one hop (night-frontier-Z15):
+    // struct file's f_mode, SOFT (the field's doc names the blast
+    // radius). A zero offset is refused the f_flags way - f_mode is
+    // never struct file's first member (the union f_u leads on every
+    // committed dialect), so a zero here is a walk that cannot be
+    // distinguished from the unverified slot zero the probe's own
+    // gate refuses on - and the soft shape carries that refusal as
+    // None, the named-down direction.
+    let file_f_mode = ctx
+        .find_struct("file")
+        .and_then(|file| super::btf::member_offset(&ctx, file, "file", "f_mode").ok())
+        .filter(|offset| *offset != 0);
     Ok(OffPathOffsets {
         page_mapping: Some(page_mapping),
         address_space_host: Some(host),
         io_kiocb_file,
+        file_f_mode,
     })
 }
 

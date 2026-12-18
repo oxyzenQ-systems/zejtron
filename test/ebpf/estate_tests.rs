@@ -149,6 +149,10 @@ fn the_mask_bits_are_distinct_and_total() {
     // The open-funnel lane's bit (night-frontier-Z14): the O_PATH
     // close - a capability bit like every off-path lane's own.
     assert_eq!(OFFPATH_BIT_OPENPATH, 32);
+    // The vmsplice direction arm's bit (night-frontier-Z15): the
+    // direction-resolution close - the door proves BOTH directions
+    // before the bit sets.
+    assert_eq!(OFFPATH_BIT_VMSPLICE, 64);
     assert_ne!(OFFPATH_BIT_DIRTY & OFFPATH_BIT_SPLICE, 1);
 }
 

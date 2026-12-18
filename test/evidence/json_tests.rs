@@ -268,6 +268,18 @@ fn every_kind_word_has_one_text_phrase_and_one_json_object() {
     let spliced = super::super::row::EvidenceKind::SplicedOut;
     assert_eq!(spliced.phrase(), "spliced out");
     assert_eq!(spliced.kind_word(), "spliced-out");
+    // The vmsplice direction records' own words (night-frontier-
+    // Z15): the via names the arm the kernel's dispatch took, and
+    // the drain half's kind token says itself - never a widening of
+    // "spliced-out".
+    let vmspliced_in = super::super::row::EvidenceKind::Wrote {
+        via: Some("vmsplice (into)"),
+    };
+    assert_eq!(vmspliced_in.phrase(), "wrote (vmsplice (into))");
+    assert_eq!(vmspliced_in.kind_word(), "wrote");
+    let vmspliced = super::super::row::EvidenceKind::VmsplicedOut;
+    assert_eq!(vmspliced.phrase(), "vmspliced out (to user memory)");
+    assert_eq!(vmspliced.kind_word(), "vmspliced-out");
     // The open-funnel record's own words (night-frontier-Z14): the
     // path-only handle says itself - never a widening of "opened".
     let peeked = super::super::row::EvidenceKind::Peeked;

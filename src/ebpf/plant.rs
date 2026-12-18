@@ -420,4 +420,4 @@ use attach::{plant_kprobe, plant_tracepoint};
 // writes, by OFF_SLOT_* constant. The re-export keeps the loader's
 // path as it was.
 mod offsets;
-pub(super) use offsets::{write_offsets, zero_rename_name_slots};
+pub(super) use offsets::{write_offsets, zero_rename_name_slots, zero_vmsplice_mode_slot};

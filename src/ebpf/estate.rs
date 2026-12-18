@@ -112,6 +112,18 @@ pub const OFFPATH_BIT_RENAME_NAME: u64 = 16;
 /// the bit stays OFF, and the offsets slot rides the named-down
 /// zeros the drain-boundary compare skips (the off-path family law).
 pub const OFFPATH_BIT_OPENPATH: u64 = 32;
+/// The vmsplice direction arm's bit (night-frontier-Z15, the
+/// direction-resolution close): the vmsplice arm rides the splice
+/// probe's own program and pin pair, but its capability is its own
+/// - the door fires BOTH vmsplice arms at attach (a real
+/// user-to-pipe vmsplice AND a real pipe-to-user vmsplice must come
+/// back through the probe) before the bit is set. A door failure
+/// zeroes the f_mode slot (the FIELD stand-down, the rename-name
+/// law - the splice probe itself stays planted and serving; only
+/// the direction naming stands down) and leaves this bit OFF. A
+/// splice named-down carries the arm with it (one program, one pin
+/// pair) - the bit stays OFF there too, the door names why.
+pub const OFFPATH_BIT_VMSPLICE: u64 = 64;
 /// The map's slot count (the BPF side's max_entries, hardcoded
 /// beside the map). Userspace-only by design - the readers name the
 /// slots by constant and never need the count; the scoped allow is

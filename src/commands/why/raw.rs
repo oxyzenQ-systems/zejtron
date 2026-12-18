@@ -47,6 +47,8 @@ pub(crate) fn raw_section(parts: &lane::LaneParts) -> String {
                 crate::ebpf::events::FILE_OP_MMAP_MEMBACKED => "write (mmap memory-backed page)",
                 crate::ebpf::events::FILE_OP_SPLICE_IN => "splice (into)",
                 crate::ebpf::events::FILE_OP_SPLICE_OUT => "splice (out of)",
+                crate::ebpf::events::FILE_OP_VMSPLICE_IN => "vmsplice (into)",
+                crate::ebpf::events::FILE_OP_VMSPLICE_OUT => "vmsplice (out of)",
                 crate::ebpf::events::FILE_OP_IO_URING_WRITE => "write (io_uring)",
                 crate::ebpf::events::FILE_OP_OPEN_PATH => "open (path-only)",
                 _ => "unknown",

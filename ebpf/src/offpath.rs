@@ -70,8 +70,14 @@
 //!    the four slots night-improve-57 appended). The tracked side
 //!    names the direction: fd_out tracked is a splice INTO the file
 //!    (op=7), fd_in tracked is a splice OUT OF it (op=8). vmsplice
-//!    stays the named residual (its direction is flags-dependent,
-//!    not descriptor-shaped).
+//!    rides the SAME probe since night-frontier-Z15: the direction
+//!    residual closes on the kernel's own dispatch bit - the passed
+//!    file's `f_mode` (BTF-derived per host, the OFF_SLOT_FILE_F_MODE
+//!    slot) names the arm the kernel itself chose, FMODE_WRITE the
+//!    user-memory-to-pipe arm (op=12), a read-only fd the
+//!    pipe-to-user arm (op=13) - the direction a record carries is
+//!    the direction the kernel's own dispatch took, never a guess
+//!    from the syscall's flags argument.
 //!
 //! 3. io_uring writes. Async kiocb writes call call_write_iter
 //!    directly and cross NEITHER write probe - the named residual
@@ -120,8 +126,9 @@ use aya_ebpf::{
 
 use super::{count_ring_drop, read_ptr_at, read_u32_at, read_u64_at, tracked_inodes};
 use crate::events::{
-    DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY, FILE_OP_SPLICE_IN,
-    FILE_OP_SPLICE_OUT, FileEvent, OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_FDT_FD,
+    DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY,
+    FILE_OP_SPLICE_IN, FILE_OP_SPLICE_OUT, FILE_OP_VMSPLICE_IN, FILE_OP_VMSPLICE_OUT, FileEvent,
+    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_FDT_FD, OFF_SLOT_FILE_F_MODE,
     OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT,
     OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_PAGE_MAPPING,
     OFF_SLOT_PATH_MNT, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES, OFF_SLOT_VFSMOUNT_MNT_SB,
@@ -138,6 +145,21 @@ const SYS_ENTER_ARG0: usize = 16;
 const SYS_ENTER_ARG2: usize = 32;
 /// __NR_splice on x86_64 - the ABI itself, not a kernel fact.
 const NR_SPLICE: i64 = 275;
+/// __NR_vmsplice on x86_64 - the ABI itself, not a kernel fact
+/// (night-frontier-Z15: the direction-resolution close rides the
+/// splice probe's own tracepoint and fd-table walk).
+const NR_VMSPLICE: i64 = 278;
+/// FMODE_WRITE from include/linux/fs.h - the mode bit the kernel's
+/// own vmsplice dispatch reads (`f.file->f_mode & FMODE_WRITE` picks
+/// vmsplice_to_pipe, its absence with FMODE_READ picks
+/// vmsplice_to_user). The value has been stable since before the
+/// floor and rides the same class as the syscall numbers above: the
+/// ABI itself, not a kernel fact. The probe does not GUESS the
+/// direction from the syscall's flags argument (SPLICE_F_GIFT names
+/// the actor's intent, never the arm the kernel took) - it reads the
+/// same bits the kernel's dispatch reads, through the
+/// BTF-derived OFF_SLOT_FILE_F_MODE slot.
+const FMODE_WRITE: u32 = 0x2;
 /// The io_uring_submit_sqe trace-event layout: the 8-byte
 /// trace_entry header, then the request pointer at 16 and the opcode
 /// at 24 - the field order the tracepoint has carried since 5.5
@@ -390,7 +412,14 @@ unsafe fn splice_publish(file: usize, op: u8) -> u32 {
 /// tracked side naming the direction (fd_out tracked = INTO, op=7;
 /// fd_in tracked = OUT OF, op=8). A file that is on BOTH ends
 /// records both directions - the grammar carries the truth either
-/// way.
+/// way. Since night-frontier-Z15 the same probe carries the
+/// vmsplice arm: __NR_vmsplice resolves its ONE descriptor through
+/// the same fd-table walk, reads the file's own f_mode (the kernel's
+/// own dispatch input, BTF-derived per host), and names the direction
+/// the kernel chose - FMODE_WRITE the user-memory-to-pipe arm
+/// (op=12), a read-only fd the pipe-to-user arm (op=13). A zero
+/// f_mode (the slot the host could not verify) stands the arm down
+/// - the open-path f_flags slot's own zero-gate law.
 #[tracepoint(category = "raw_syscalls", name = "sys_enter")]
 pub fn splice_probe(ctx: TracePointContext) -> u32 {
     // SAFETY: aya's TracePointContext::read_at is a probe-read of the
@@ -402,13 +431,38 @@ pub fn splice_probe(ctx: TracePointContext) -> u32 {
             Ok(value) => value,
             Err(_) => return 0,
         };
-        if id != NR_SPLICE {
+        if id != NR_SPLICE && id != NR_VMSPLICE {
             return 0;
         }
         let fd_in: u64 = match ctx.read_at::<u64>(SYS_ENTER_ARG0) {
             Ok(value) => value,
             Err(_) => return 0,
         };
+        if id == NR_VMSPLICE {
+            // The vmsplice arm (night-frontier-Z15): ONE descriptor
+            // (the pipe), the direction named from the file's own
+            // f_mode - the kernel's dispatch input, read through the
+            // BTF-derived slot. A zero slot is the unverified shape:
+            // the arm stands down, never guesses.
+            let Some(file) = resolve_fd(fd_in) else {
+                return 0;
+            };
+            let Some(f_mode) = super::read_offset_slot(OFF_SLOT_FILE_F_MODE) else {
+                return 0;
+            };
+            let Some(mode) = read_u32_at(file, f_mode) else {
+                return 0;
+            };
+            if mode == 0 {
+                return 0;
+            }
+            if mode & FMODE_WRITE != 0 {
+                splice_publish(file, FILE_OP_VMSPLICE_IN);
+            } else {
+                splice_publish(file, FILE_OP_VMSPLICE_OUT);
+            }
+            return 0;
+        }
         let fd_out: u64 = match ctx.read_at::<u64>(SYS_ENTER_ARG2) {
             Ok(value) => value,
             Err(_) => return 0,

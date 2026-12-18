@@ -77,6 +77,14 @@ fn op_numbering_is_open_write_unlink_writev_rename() {
     // own word - a NEW op, never a widening of op=1, so an existing
     // "opened" consumer's rows cannot drift in meaning.
     assert_eq!(FILE_OP_OPEN_PATH, 11);
+    // The vmsplice direction records (night-frontier-Z15, the
+    // direction-resolution close): the two arms the kernel's own
+    // dispatch names - user memory INTO the tracked pipe (op=12,
+    // "vmsplice (into)"), the pipe's content OUT to user memory
+    // (op=13, "vmspliced out") - NEW ops, never a widening of the
+    // splice pair (op=7/op=8), the op=11 contract-safety law.
+    assert_eq!(FILE_OP_VMSPLICE_IN, 12);
+    assert_eq!(FILE_OP_VMSPLICE_OUT, 13);
 }
 
 #[test]
@@ -192,7 +200,11 @@ fn offsets_slots_are_frozen_then_appended() {
     // filter's f_flags member, appended at the tail - the append-only
     // law holds.
     assert_eq!(OFF_SLOT_FILE_F_FLAGS, 28);
-    assert_eq!(OFF_SLOTS, 29);
+    // The vmsplice direction arm's hop (night-frontier-Z15): the
+    // kernel's own dispatch input, appended at the tail - the
+    // append-only law holds.
+    assert_eq!(OFF_SLOT_FILE_F_MODE, 29);
+    assert_eq!(OFF_SLOTS, 30);
 }
 
 // ── night-frontier-Z1, the drop-census slots ────────────────────────

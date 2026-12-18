@@ -42,6 +42,15 @@ pub(crate) fn event_kind(op: u8) -> EvidenceKind {
             via: Some("splice (into)"),
         },
         crate::ebpf::events::FILE_OP_SPLICE_OUT => EvidenceKind::SplicedOut,
+        // The vmsplice direction records (night-frontier-Z15): the
+        // via qualifier names the direction the kernel's own dispatch
+        // took - user memory INTO the tracked pipe, or the pipe's
+        // content OUT to user memory - the splice grammar's own
+        // direction law, one family over.
+        crate::ebpf::events::FILE_OP_VMSPLICE_IN => EvidenceKind::Wrote {
+            via: Some("vmsplice (into)"),
+        },
+        crate::ebpf::events::FILE_OP_VMSPLICE_OUT => EvidenceKind::VmsplicedOut,
         crate::ebpf::events::FILE_OP_IO_URING_WRITE => EvidenceKind::Wrote {
             via: Some("io_uring (async)"),
         },

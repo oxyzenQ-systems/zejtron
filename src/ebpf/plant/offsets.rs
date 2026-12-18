@@ -13,11 +13,11 @@ use aya::maps::{Array, Map, MapData};
 use super::super::btf;
 use super::super::btf_unlink::UnlinkLane;
 use super::super::events::{
-    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FS_TYPE_NAME,
-    OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS, OFF_SLOT_NS_COMMON_INUM, OFF_SLOT_NSPROXY_NET,
-    OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
-    OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_TYPE, OFF_SLOT_TASK_NSPROXY,
-    OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOT_VM_FAULT_PAGE,
+    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FILE_F_MODE,
+    OFF_SLOT_FS_TYPE_NAME, OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS, OFF_SLOT_NS_COMMON_INUM,
+    OFF_SLOT_NSPROXY_NET, OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME,
+    OFF_SLOT_RENAMEDATA_NEW_DENTRY, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_TYPE,
+    OFF_SLOT_TASK_NSPROXY, OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOT_VM_FAULT_PAGE,
 };
 use super::super::{PIN_MAP_OFFSETS, btf_offpath, btf_openpath};
 use crate::output::verbose::vlog;
@@ -106,6 +106,15 @@ pub(crate) fn write_offsets(
             map.set(slot, &value, 0)
                 .map_err(|e| format!("offsets[{slot}] write failed: {e}"))?;
         }
+        // The vmsplice direction arm's one hop (night-frontier-Z15),
+        // by its own constant: the f_mode member the direction naming
+        // reads. SOFT like the parse: a host whose BTF cannot vouch
+        // the member leaves the slot zero, and the arm's zero-gate
+        // stands the capability down (the door names it) - the splice
+        // lane itself never depends on this slot.
+        if let Some(f_mode) = offpath.file_f_mode {
+            set_slot(&mut map, OFF_SLOT_FILE_F_MODE, f_mode)?;
+        }
     }
     if let Some(lane) = iouring {
         map.set(OFF_SLOT_IO_KIOCB_FILE, &lane.io_kiocb_file_offset, 0)
@@ -185,4 +194,23 @@ pub(crate) fn zero_rename_name_slots() -> Result<(), String> {
     set_slot(&mut map, OFF_SLOT_RENAMEDATA_NEW_DENTRY, 0)?;
     set_slot(&mut map, OFF_SLOT_DENTRY_D_NAME, 0)?;
     set_slot(&mut map, OFF_SLOT_QSTR_NAME, 0)
+}
+
+/// Zero the vmsplice direction arm's f_mode slot (night-frontier-
+/// Z15): the direction-naming arm's NAMED-DOWN shape, the rename
+/// arm's own law (zero_rename_name_slots) carried one slot over.
+/// The record-verify door calls this when the probe's real vmsplice
+/// records do not come back in the directions they must - the
+/// direction naming cannot be trusted on this host, so the slot
+/// goes to zero and the probe's zero-gate turns the arm off (the
+/// unplant_offpath_capability twin for a FIELD capability: the
+/// splice probe itself stays planted and serving - only the
+/// direction naming stands down).
+pub(crate) fn zero_vmsplice_mode_slot() -> Result<(), String> {
+    let map_data = MapData::from_pin(PIN_MAP_OFFSETS)
+        .map_err(|e| format!("pinned offsets map {PIN_MAP_OFFSETS}: {e}"))?;
+    let mut owned = Map::Array(map_data);
+    let mut map: Array<&mut MapData, u64> = Array::try_from(&mut owned)
+        .map_err(|e| format!("the pinned offsets map is not an array: {e}"))?;
+    set_slot(&mut map, OFF_SLOT_FILE_F_MODE, 0)
 }

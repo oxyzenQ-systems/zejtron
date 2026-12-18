@@ -119,6 +119,9 @@ pub(crate) fn offpath_caps_label(mask: u64) -> String {
     if mask & super::estate::OFFPATH_BIT_OPENPATH != 0 {
         caps.push("open-path");
     }
+    if mask & super::estate::OFFPATH_BIT_VMSPLICE != 0 {
+        caps.push("vmsplice");
+    }
     if caps.is_empty() {
         "none".to_owned()
     } else {
