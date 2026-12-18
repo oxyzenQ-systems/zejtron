@@ -334,6 +334,9 @@ fn write_kind_fields(out: &mut String, kind: &EvidenceKind) {
         // The splice-out record carries no per-variant fields - the
         // kind token IS the whole fact (the Unlinked shape).
         K::SplicedOut => {}
+        // The path-only open record (night-frontier-Z14): the kind
+        // token IS the whole fact - the handle class says itself.
+        K::Peeked => {}
         K::JournalMention => {}
     }
 }

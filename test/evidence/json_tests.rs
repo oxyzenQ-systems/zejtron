@@ -268,6 +268,11 @@ fn every_kind_word_has_one_text_phrase_and_one_json_object() {
     let spliced = super::super::row::EvidenceKind::SplicedOut;
     assert_eq!(spliced.phrase(), "spliced out");
     assert_eq!(spliced.kind_word(), "spliced-out");
+    // The open-funnel record's own words (night-frontier-Z14): the
+    // path-only handle says itself - never a widening of "opened".
+    let peeked = super::super::row::EvidenceKind::Peeked;
+    assert_eq!(peeked.phrase(), "peeked (path-only open)");
+    assert_eq!(peeked.kind_word(), "peeked");
 }
 
 #[test]

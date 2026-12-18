@@ -19,6 +19,10 @@ use crate::evidence::row::EvidenceKind;
 pub(crate) fn event_kind(op: u8) -> EvidenceKind {
     match op {
         crate::ebpf::events::FILE_OP_OPEN => EvidenceKind::Opened,
+        // The open-funnel record (night-frontier-Z14): a path-only
+        // handle - its own word, never a widening of Opened (an
+        // op=1 consumer's rows must never drift in meaning).
+        crate::ebpf::events::FILE_OP_OPEN_PATH => EvidenceKind::Peeked,
         crate::ebpf::events::FILE_OP_WRITEV => EvidenceKind::Wrote {
             via: Some("writev"),
         },

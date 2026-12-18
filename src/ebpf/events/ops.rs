@@ -118,3 +118,21 @@ pub const FILE_OP_IO_URING_WRITE: u8 = 9;
 /// record there: named, never guessed. op=10, the vocabulary's
 /// eleventh word.
 pub const FILE_OP_MMAP_MEMBACKED: u8 = 10;
+
+/// `op` for FileEvent: a PATH-ONLY open targeted the file
+/// (night-frontier-Z14, the open-funnel close): an open(2)/openat(2)/
+/// openat2(2) carrying O_PATH installed a descriptor that can
+/// neither read nor write - the handle class every kprobe open
+/// camera rendered as silence, because the path-only fd crosses no
+/// vfs_open (the interior anchor the open probe rides). The probe
+/// anchors at do_sys_openat2's RETURN (the one syscall-plane funnel
+/// the committed corpus proves present on every dialect 5.15 through
+/// 7.3): the returned fd walks the estate's own BTF-verified
+/// fd-table chain to the struct file, the file's own f_flags (the
+/// number fcntl(F_GETFL) returns) carries the O_PATH filter, and the
+/// tracked_inodes gate bounds the ring traffic by questions. A NEW
+/// op, not a widening of op=1: an existing op=1 consumer filtering
+/// "opened" rows must never see its rows' meaning drift to include
+/// path-only handles - the append-only law's contract-safety arm.
+/// op=11, the vocabulary's twelfth word.
+pub const FILE_OP_OPEN_PATH: u8 = 11;

@@ -206,7 +206,12 @@ fn collect_live(
         .then(crate::commands::lane_pid::proc_listing)
         .flatten();
     for event in &events {
-        let is_open = event.op == crate::ebpf::events::FILE_OP_OPEN;
+        // A path-only peek counts as an open-class fact for the
+        // Opens and Both filters (night-frontier-Z14): an O_PATH fd
+        // IS a holder - holds answers who holds the file, handle or
+        // otherwise.
+        let is_open = event.op == crate::ebpf::events::FILE_OP_OPEN
+            || event.op == crate::ebpf::events::FILE_OP_OPEN_PATH;
         // Every write truth rides the Writes filter: the plain and
         // vectorized syscalls, and the off-path set (mmap dirties,
         // memory-backed stores, splice-into, io_uring) - a

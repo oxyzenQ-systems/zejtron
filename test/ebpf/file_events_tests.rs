@@ -73,6 +73,10 @@ fn op_numbering_is_open_write_unlink_writev_rename() {
     // stores, rendered "write (mmap memory-backed page)" on the raw
     // lane and "wrote (mmap (memory-backed page))" in the ledger row.
     assert_eq!(FILE_OP_MMAP_MEMBACKED, 10);
+    // The open-funnel record (night-frontier-Z14): the O_PATH peek's
+    // own word - a NEW op, never a widening of op=1, so an existing
+    // "opened" consumer's rows cannot drift in meaning.
+    assert_eq!(FILE_OP_OPEN_PATH, 11);
 }
 
 #[test]

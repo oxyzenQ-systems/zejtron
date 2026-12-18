@@ -21,7 +21,7 @@ use crate::ebpf::cost;
 /// The pinned instruction table: one row per program section, the
 /// shared helper text separate. Sorted by section name (the walker's
 /// own order), frozen.
-const PROGRAM_PINS: [(&str, usize); 12] = [
+const PROGRAM_PINS: [(&str, usize); 13] = [
     // night-frontier-Z7 (D4), the conscious re-pin: the off-path
     // trio rides the same cost contract - the folio-shape dirty
     // anchor is a 4-instruction stub over the shared subprogram
@@ -70,6 +70,12 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
     ("kprobe/vfs_rename", 25),
     ("kprobe/vfs_unlink", 40),
     ("kprobe/vfs_writev", 221),
+    // night-frontier-Z14 (the open-funnel close): the O_PATH lane's
+    // one program - the return read, the fd-table descent, the
+    // f_flags filter, the identity walk, the gate, and the publish,
+    // every hop a per-slot read (the wall law). 370 instructions:
+    // one program, zero new maps, zero new rings.
+    ("kretprobe/do_sys_openat2", 370),
     ("tracepoint/io_uring/io_uring_submit_sqe", 261),
     ("tracepoint/raw_syscalls/sys_enter", 1314),
     ("tracepoint/sched/sched_process_exec", 12),

@@ -251,6 +251,12 @@ pub enum EvidenceKind {
     /// records cannot express, because nothing wrote the file. The
     /// row names who moved the data out.
     SplicedOut,
+    /// `peeked` - the open-funnel probe's path-only record
+    /// (night-frontier-Z14): an O_PATH open installed a handle that
+    /// can neither read nor write - the scanning/probing/staging
+    /// class no vfs_open-anchored camera could see. The row names
+    /// who holds the path-only handle.
+    Peeked,
     /// `journal mention` - the journal grep hit, the log lane's
     /// weakest record class.
     JournalMention,
@@ -278,6 +284,7 @@ impl EvidenceKind {
             Self::Unlinked => "unlinked",
             Self::Renamed => "renamed",
             Self::SplicedOut => "spliced-out",
+            Self::Peeked => "peeked",
             Self::JournalMention => "journal-mention",
         }
     }
@@ -342,6 +349,7 @@ impl EvidenceKind {
             Self::Unlinked => "unlinked".to_owned(),
             Self::Renamed => "renamed".to_owned(),
             Self::SplicedOut => "spliced out".to_owned(),
+            Self::Peeked => "peeked (path-only open)".to_owned(),
             Self::JournalMention => "journal mention".to_owned(),
         }
     }

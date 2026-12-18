@@ -174,8 +174,8 @@ pub mod ops;
 #[allow(unused_imports)]
 pub use ops::{
     FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY, FILE_OP_MMAP_MEMBACKED, FILE_OP_OPEN,
-    FILE_OP_RENAME, FILE_OP_SPLICE_IN, FILE_OP_SPLICE_OUT, FILE_OP_UNLINK, FILE_OP_WRITE,
-    FILE_OP_WRITEV,
+    FILE_OP_OPEN_PATH, FILE_OP_RENAME, FILE_OP_SPLICE_IN, FILE_OP_SPLICE_OUT, FILE_OP_UNLINK,
+    FILE_OP_WRITE, FILE_OP_WRITEV,
 };
 
 /// One file action, as the kernel saw it at the moment it happened.

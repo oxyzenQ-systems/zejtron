@@ -35,13 +35,14 @@ instruction is 8 bytes. The derivation harness prints this table
 | `kprobe/vfs_unlink` | 40 |
 | `kprobe/vfs_writev` | 221 |
 | `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 261 |
+| `kretprobe/do_sys_openat2` (the Z14 open-funnel probe, the O_PATH close) | 370 |
 | `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe) | 1314 |
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
 | `tracepoint/sock/inet_sock_set_state` | 266 |
-| programs total | **3174** |
+| programs total | **3544** |
 | `.text` (shared helper text) | 723 |
-| **the whole camera** | **3897** |
+| **the whole camera** | **4267** |
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice
@@ -104,15 +105,22 @@ slot straight from the map, the frame holding the record alone at
 628 -> 713 as the publish tail's own hops inlined) - instructions
 paid and re-paid instead of attaches refused.
 
-night-frontier-Z14's first hop re-pinned the shared text consciously:
-the offsets map grew 28 -> 29 slots (the open-funnel lane's f_flags
-member, the O_PATH close's one hop), and the write probe's offset-set
-local - the one [0u64; OFF_SLOTS] array it reads its hops through -
-grew with it: 713 -> 723, ten instructions of one more zero-store. No
-probe grew, no walk grew; the map's own tail grew, and the table says
-so.
+night-frontier-Z14 re-pinned the table consciously twice. First the
+map's tail: the offsets map grew 28 -> 29 slots (the open-funnel
+lane's f_flags member), and the write probe's offset-set local - the
+one [0u64; OFF_SLOTS] array it reads its hops through - grew with it
+(.text 713 -> 723, ten instructions of one more zero-store; no probe
+grew, no walk grew). Then the O_PATH close's own row: ONE new program
+(kretprobe/do_sys_openat2, 370 instructions - the return read, the
+fd-table descent, the f_flags filter, the identity walk, the gate,
+and the publish, every hop a per-slot read under the wall law), zero
+new maps, zero new rings; programs 3174 -> 3544, the whole camera
+3887 -> 4267. The walker itself learned the `kretprobe/` prefix the
+same session - a program section the census cannot see is a program
+the cost contract silently drops, the exact class this table exists
+to prevent, caught before it shipped.
 
-For scale: a 3897-instruction camera is still a few microseconds of
+For scale: a 4267-instruction camera is still a few microseconds of
 work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.

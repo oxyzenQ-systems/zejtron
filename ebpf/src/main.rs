@@ -266,6 +266,15 @@ mod offpath;
 // (the superblock's registered filesystem name, read at event time).
 mod membacked;
 
+// The open-funnel program (night-frontier-Z14, the O_PATH close): a
+// kretprobe at do_sys_openat2's return - the syscall plane's one
+// funnel every committed dialect carries - filtering to path-only
+// opens by the installed file's own f_flags and publishing under the
+// same tracked_inodes gate, the same ring, the same census. The
+// dedicated-module shape again; the lane's anchor story lives in the
+// module's own header.
+mod openpath;
+
 // The actor-identity helper (night-frontier-Z8, D5): the identity
 // fill every record constructor shares - cgroup id, comm, netns
 // inode - the dedicated-module shape again. No programs here: the

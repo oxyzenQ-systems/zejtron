@@ -74,9 +74,14 @@ impl EbpfCost {
 }
 
 /// Walk the ELF64 section table of a BPF object: every PROGBITS
-/// section named `kprobe/*` or `tracepoint/*` is a program (one
-/// instruction = 8 bytes), `.text` is the shared helper text.
-/// Pure std - the buyer can re-derive this with one `readelf -SW`.
+/// section named `kprobe/*`, `kretprobe/*`, or `tracepoint/*` is a
+/// program (one instruction = 8 bytes), `.text` is the shared helper
+/// text. Pure std - the buyer can re-derive this with one `readelf
+/// -SW`. The `kretprobe/` prefix is night-frontier-Z14's own catch:
+/// the open-funnel probe's section rode the object for one working
+/// session before the walker's prefix list learned it - a program
+/// the census cannot see is a program the cost contract silently
+/// drops, the exact class this table exists to prevent.
 pub fn measure_object_bytes(bytes: &[u8]) -> Result<EbpfCost, String> {
     if bytes.len() < 64 || &bytes[0..4] != b"\x7fELF" || bytes[4] != 2 {
         return Err("not a 64-bit little-endian ELF object".to_owned());
@@ -108,7 +113,10 @@ pub fn measure_object_bytes(bytes: &[u8]) -> Result<EbpfCost, String> {
         if sh_type != 1 {
             continue;
         }
-        if name.starts_with("kprobe/") || name.starts_with("tracepoint/") {
+        if name.starts_with("kprobe/")
+            || name.starts_with("kretprobe/")
+            || name.starts_with("tracepoint/")
+        {
             programs.push(EbpfProgramCost {
                 section: name,
                 instructions: sh_size as usize / 8,
