@@ -40,6 +40,7 @@
 // same file is a rustc error, and one implementation is the law.
 use crate::info::provenance::blake3;
 
+use super::super::btf::BtfFile;
 use super::super::btf_unlink;
 use super::*;
 
@@ -81,6 +82,15 @@ struct Dialect {
     /// `None` = the dialect vouches no member walk (the named-down
     /// expectation); every committed dialect vouches it.
     offpath_f_mode: Option<u64>,
+    /// The funnel archaeology's own fact (night-frontier-Z15, the
+    /// Z13 method): whether the shared-write fault's dirty-accounting
+    /// funnel (`fault_dirty_shared_page`) survives outlined. TRUE on
+    /// the 5.15-6.8 dialects (the membacked lane's direct arm rides
+    /// it), FALSE on the 7.x line (inlined past any symbol - the Z9
+    /// residual's own cause), and the pair-with-absence is the
+    /// archaeology's negative control: a blob whose BTF lied would
+    /// fail the pin before any parse runs.
+    fault_dirty_present: bool,
 }
 
 const CORPUS: [Dialect; 5] = [
@@ -94,6 +104,7 @@ const CORPUS: [Dialect; 5] = [
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(64),
         offpath_f_mode: Some(68),
+        fault_dirty_present: true,
     },
     Dialect {
         blob: "6.1.0-50-amd64.btf",
@@ -105,6 +116,7 @@ const CORPUS: [Dialect; 5] = [
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(64),
         offpath_f_mode: Some(68),
+        fault_dirty_present: true,
     },
     Dialect {
         blob: "6.6.95-060695-generic.btf",
@@ -116,6 +128,7 @@ const CORPUS: [Dialect; 5] = [
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(72),
         offpath_f_mode: Some(20),
+        fault_dirty_present: true,
     },
     Dialect {
         blob: "6.8.0-31-generic.btf",
@@ -127,6 +140,7 @@ const CORPUS: [Dialect; 5] = [
         new_name: Some([40, 32, 8]),
         openpath_f_flags: Some(72),
         offpath_f_mode: Some(20),
+        fault_dirty_present: true,
     },
     Dialect {
         blob: "7.3.3-1-cachyos.btf",
@@ -138,6 +152,7 @@ const CORPUS: [Dialect; 5] = [
         new_name: Some([32, 32, 8]),
         openpath_f_flags: Some(40),
         offpath_f_mode: Some(4),
+        fault_dirty_present: false,
     },
 ];
 
@@ -640,4 +655,69 @@ fn the_vmsplice_mode_derivation_harness() {
         println!("=== {} ===", dialect.blob);
         println!("file.f_mode: {offsets:?}");
     }
+}
+
+// ── night-frontier-Z15: the fresh-PTE funnel archaeology's verdict ───
+
+#[test]
+fn the_fresh_pte_funnel_archaeology_verdict() {
+    // The Z13 method's own shape, run against the write-fault plane:
+    // the Z9 residual said the 7.x line's non-present fault arm is
+    // "inlined past any vouchable symbol", and the question this
+    // census answers from the committed bytes is whether ANY
+    // non-inlined, BTF-vouchable funnel survives under the
+    // shared-write fault's non-present arm - the fresh-PTE first
+    // store. THE VERDICT, pinned per dialect: the dirty-accounting
+    // funnel (fault_dirty_shared_page) is inlined away on the 7.x
+    // line exactly as the residual named - and the PTE-INSTALLATION
+    // funnel (finish_fault, the moment the fresh PTE is born, the
+    // same plane the dirty funnel served on the older dialects)
+    // survives OUTLINED with a vouchable struct vm_fault * first
+    // argument on EVERY committed dialect, 5.15 through the 7.x
+    // line. The close is therefore DESIGNED, not dreamed: the
+    // membacked lane's non-present rung rides finish_fault, gated
+    // by FAULT_FLAG_WRITE (vm_fault.flags, the ABI-class bit) and
+    // the same tmpfs/ramfs class gate the wp arm reads - the walk
+    // is the membacked probe's own, one anchor over. The negative
+    // control rides beside it: the dirty funnel's absence on the
+    // 7.x line is itself pinned, so a blob whose BTF lied about
+    // either fact fails here before any parse runs.
+    for dialect in &CORPUS {
+        let data = corpus_btf(dialect.blob);
+        let ctx =
+            BtfFile::new(&data).unwrap_or_else(|e| panic!("{} must parse: {e}", dialect.blob));
+        // The negative control: the dirty funnel's fate per dialect.
+        assert_eq!(
+            ctx.find_func("fault_dirty_shared_page").is_some(),
+            dialect.fault_dirty_present,
+            "{} fault_dirty_shared_page presence drifted from the archaeology pin",
+            dialect.blob
+        );
+        // The verdict: the installation funnel survives everywhere,
+        // with the shape the ladder's own law demands (arg0 = struct
+        // vm_fault - the func_arg0_struct check the membacked ladder
+        // rides).
+        let func = ctx
+            .find_func("finish_fault")
+            .unwrap_or_else(|| panic!("{} lost the finish_fault funnel", dialect.blob));
+        let arg0 = ctx
+            .func_arg0_struct(func, "finish_fault")
+            .unwrap_or_else(|e| panic!("{} finish_fault shape moved: {e}", dialect.blob));
+        assert_eq!(
+            arg0, "vm_fault",
+            "{} finish_fault's first argument is struct {arg0}, not struct vm_fault - \
+             the funnel exists but its shape moved; the close design re-derives, \
+             never guesses",
+            dialect.blob
+        );
+    }
+    // The span story: the funnel is the plan's own constant - a
+    // rung every dialect vouches, so the close never needs a
+    // per-dialect fallback of its own.
+    println!(
+        "the fresh-PTE funnel archaeology verdict: finish_fault vouches on all \
+         {} committed dialects; fault_dirty_shared_page is inlined away on the \
+         7.x line only",
+        CORPUS.len()
+    );
 }

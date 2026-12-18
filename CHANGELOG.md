@@ -67,6 +67,33 @@ v11.0.0
 
 ### Added
 
+- **corpus: the fresh-PTE funnel archaeology - the 7.x silence
+  answered (night-frontier-Z15, the pure research rung).** The Z9
+  residual ("the 7.x line's non-present fault arm is inlined past
+  any vouchable symbol") is answered from the committed corpus
+  bytes with the estate's own Z13 census method: enumerate the
+  FUNC records per dialect, resolve each candidate's FUNC_PROTO
+  first parameter through the typedef chain. The verdict, pinned
+  per dialect in the corpus tests (`the_fresh_pte_funnel_
+  archaeology_verdict`, the negative control beside it): the
+  dirty-accounting funnel (fault_dirty_shared_page) is inlined
+  away on the 7.x line exactly as the residual named - AND the
+  whole static neighborhood went with it (do_fault, do_read_fault,
+  do_cow_fault, do_shared_fault, do_set_pte, wp_page_copy,
+  maybe_mkwrite: every one absent from the 7.3.3 FUNC set) - BUT
+  the PTE-installation funnel finish_fault survives outlined with
+  a vouchable `struct vm_fault *` on EVERY committed dialect, 5.15
+  through the 7.x line. The silence is NOT terminal: the membacked
+  lane's non-present rung closes by design (finish_fault, gated by
+  FAULT_FLAG_WRITE and the same tmpfs/ramfs class gate the wp arm
+  reads - the membacked probe's own walk, one anchor over; the
+  ladder arms complement - the dirty funnel stays where it vouches,
+  the 7.x line carries wp arm + finish_fault rung, the door's own
+  both-arms shape already demanding that coverage). The design is
+  recorded in docs/INNOVATIONS.md entry 38 as the next era's
+  record; this entry is the research deliverable - the answer
+  proven from bytes the repository already carries.
+
 - **ledger: the self-verifying report - the chain-of-custody row
   (night-frontier-Z15).** The README's "filed as a compliance
   record" promise stops relying on the filing process: every

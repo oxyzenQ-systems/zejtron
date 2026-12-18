@@ -1394,6 +1394,66 @@ certification round trip, the golden vector, the tamper arms, the
 fixed point's negative, the no-row refusal, the stripper's
 standard grammar).
 
+**38. The fresh-PTE funnel archaeology - the 7.x silence answered**
+(night-frontier-Z15, the pure research rung - zero production
+code, the verdict institutionalized in the corpus tests
+`test/ebpf/btf_corpus_tests.rs`
+(`the_fresh_pte_funnel_archaeology_verdict`, the negative control
+beside it) and the README Limitations). The question: the Z9
+residual said the 7.x line's non-present fault arm is "inlined past
+any vouchable symbol", so a FIRST store through a fresh PTE on a
+7.x host stays outside the memory-backed record - is that silence
+TERMINAL at this kernel's physics, or is there a non-inlined,
+BTF-vouchable funnel under the shared-write fault that the census
+method can name? The method is the estate's own (the Z13 funnel
+archaeology, run this time against the whole write-fault plane):
+enumerate the committed BTF bytes' FUNC records per dialect
+(the binary walk mirrors `src/ebpf/btf_decode.rs` - kind in bits
+24..28, the kind_flag's 10-bit vlen, the per-kind payload table the
+corpus tests pin), resolve each candidate's FUNC_PROTO to its
+first parameter's type through the typedef chain, and read the
+plane's survival table. THE FINDINGS, pinned per dialect: the
+dirty-accounting funnel (`fault_dirty_shared_page`) survives on
+5.15/6.1/6.6/6.8 and is inlined away on the 7.x line - the
+residual's own cause, now pinned as a negative control; and the
+whole static neighborhood is gone with it on 7.3.3 (`do_fault`,
+`do_read_fault`, `do_cow_fault`, `do_shared_fault`, `do_set_pte`,
+`wp_page_copy`, `maybe_mkwrite` - every one absent from the FUNC
+set) - BUT `finish_fault`, the PTE-installation funnel, survives
+OUTLINED with `arg0 = struct vm_fault *` on EVERY committed
+dialect, 5.15 through the 7.x line - the same plane the dirty
+funnel served (the fault that installs the fresh PTE, before the
+first store crosses), one anchor over from the membacked probe's
+own walk. THE VERDICT: the silence is NOT terminal - the residual
+closes by design, not by dream: the membacked lane's non-present
+rung rides `finish_fault`, gated by `FAULT_FLAG_WRITE`
+(`vm_fault.flags`, the ABI-class bit - a read fault installs a PTE
+too, and recording one as a store would be the guess class) and
+the same tmpfs/ramfs class gate the wp arm reads
+(`vm_fault.page -> mapping -> host -> inode -> i_sb -> s_type ->
+name`, the mapping low-bit guard holding the COW arm's anonymous
+page out - the walk is the membacked probe's own, unchanged). The
+ladder's shape: the dirty funnel stays the non-present arm where
+it vouches (5.15-6.8; planting finish_fault there too would
+double-record the same store); on the 7.x line the wp arm keeps
+the write-protection plane and the finish_fault rung gains the
+fresh-PTE plane - the two arms COMPLEMENT, the door's own
+both-arms shape (the fresh-mapping store and the read-then-store
+ride) already demanding exactly that coverage. The instrument's
+own story: three parse bugs caught by the instrument's own
+sanity checks before they could poison the verdict (the type
+record's 12-byte stride, the VAR payload's four bytes, the
+kind_flag's 10-bit vlen - each a wrong count that made names empty
+or FUNC counts impossible, each visible in the totals the harness
+prints), which is the reason the census runs from the committed
+bytes through a walk the corpus tests pin: a parser that lied
+would fail the suite before it failed the verdict. The rung's
+implementation is the next era's record (the design above is the
+whole spec: one anchor, one slot for vm_fault.flags, one gate
+pair, one corpus pin per dialect); this entry is the research
+deliverable - the answer the owner asked for, proven from bytes
+the repository already carries.
+
 ## How a newcomer reads this tree
 
 This page for the shape, [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)
