@@ -78,10 +78,10 @@ fn estate_counts_classify_the_whole_pin_estate() {
     // printing a wrong count.
     let (programs, links, maps) = crate::ebpf::summary::estate_counts();
     assert_eq!(
-        programs, 13,
-        "the estate plants thirteen probe programs (the capability set: dirty, splice, io_uring, memory-backed, open-path)"
+        programs, 14,
+        "the estate classifies fourteen probe programs (the writev lane's syscall-plane arm pair joins the classification - the per-host arms are optional pins, the classifier counts the whole estate)"
     );
-    assert_eq!(links, 13, "every program rides one link pin");
+    assert_eq!(links, 14, "every program rides one link pin");
     assert_eq!(maps, 8, "the estate plants eight maps");
     assert_eq!(
         programs + links + maps,
@@ -95,7 +95,7 @@ fn attach_success_default_is_one_quiet_line() {
     // The default success line: single-line, under 100 chars, no
     // probe names, no pin list, no pin directory - the estate's
     // shape and the camera's posture, nothing else.
-    let concise = attach_success_summary(&Ok(0), "vfs_writev", 0b1111, false);
+    let concise = attach_success_summary(&Ok(0), "vfs_writev", false, 0b1111, false);
     assert!(
         !concise.contains('\n'),
         "default output is one line: {concise}"
@@ -115,8 +115,8 @@ fn attach_success_default_is_one_quiet_line() {
     assert!(!concise.contains(PIN_DIR), "no pin directory: {concise}");
     assert!(!concise.contains("BTF"), "no BTF detail: {concise}");
     // The shape it DOES carry: the counts and the camera posture.
-    assert!(concise.contains("13 programs"));
-    assert!(concise.contains("13 links"));
+    assert!(concise.contains("14 programs"));
+    assert!(concise.contains("14 links"));
     assert!(concise.contains("8 maps"));
     assert!(concise.contains("probes attached successfully"));
     // The off-path truth rides the quiet line (night-frontier-Z7,
@@ -127,12 +127,25 @@ fn attach_success_default_is_one_quiet_line() {
 }
 
 #[test]
+fn attach_verbose_names_the_syscall_plane_arm_when_it_rides() {
+    // The writev lane's arm is per-host (night-frontier-Z15): where
+    // the interior kprobe proved silent, the summary names the
+    // syscall-plane arm AND the silence verdict - a camera that
+    // changed arms without saying so would be the silent-drift class.
+    let verbose = attach_success_summary(&Ok(0), "vfs_writev", true, 0b1111, true);
+    assert!(verbose.contains("syscall-plane arm"));
+    assert!(verbose.contains("the interior anchor was silent"));
+    assert!(verbose.contains("writev_sys_probe"));
+    assert!(verbose.contains("vfs_writev"));
+}
+
+#[test]
 fn attach_verbose_carries_the_probe_and_pin_details() {
     // -v is where the wall lives: the probe names, the BTF
     // verification claims, the counter read, and the whole pin
     // list, multi-line - strictly more than the quiet line.
-    let concise = attach_success_summary(&Ok(0), "vfs_writev", 0b1111, false);
-    let verbose = attach_success_summary(&Ok(0), "vfs_writev", 0b1111, true);
+    let concise = attach_success_summary(&Ok(0), "vfs_writev", false, 0b1111, false);
+    let verbose = attach_success_summary(&Ok(0), "vfs_writev", false, 0b1111, true);
     assert!(verbose.contains("sched_process_exec"));
     assert!(verbose.contains("vfs_writev"));
     assert!(verbose.contains("vfs_open"));

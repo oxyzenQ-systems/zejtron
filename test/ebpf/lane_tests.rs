@@ -56,35 +56,44 @@ fn the_presence_verdict_counts_only_the_core_pins() {
     // window fell to the snapshot lane the moment any capability
     // rode named-down (the runner and the 7.3.3 witness, CI-red for
     // a day, the whole record estate silent). The law is the SPLIT:
-    // the verdict's input set is the core pins alone; the off-path
+    // the verdict's input set is the core pins alone; the optional
     // entries stay the attach boundary's bookkeeping.
+    // night-frontier-Z15 widens the optional set: the writev lane's
+    // arm pairs ride per-host (the kprobe arm where its record door
+    // passed, the syscall-plane arm where the door proved the
+    // interior anchor silent) - a presence verdict that demanded
+    // either pair would read every fallback host as unattached, the
+    // exact false-negative class the law exists to prevent.
     let core: Vec<&str> = ALL_PINS
         .iter()
         .copied()
-        .filter(|p| crate::ebpf::estate::offpath_pin_bit(p).is_none())
+        .filter(|p| !crate::ebpf::estate::optional_lane_pin(p))
         .collect();
-    let offpath: Vec<&str> = ALL_PINS
+    let optional: Vec<&str> = ALL_PINS
         .iter()
         .copied()
-        .filter(|p| crate::ebpf::estate::offpath_pin_bit(p).is_some())
+        .filter(|p| crate::ebpf::estate::optional_lane_pin(p))
         .collect();
-    // The estate's own shape: twenty-four core pins (eight links,
-    // eight progs, eight maps) and the ten capability entries (the
-    // off-path set grown by the open-funnel pair, night-frontier-Z14).
-    assert_eq!(core.len(), 24);
-    assert_eq!(offpath.len(), 10);
+    // The estate's own shape: twenty-two core pins (seven links,
+    // seven progs, eight maps) and the fourteen optional entries
+    // (the ten off-path set + the writev lane's two arm pairs).
+    assert_eq!(core.len(), 22);
+    assert_eq!(optional.len(), 14);
     // The verdict's input set carries the whole core camera ...
     assert!(core.contains(&PIN_MAP_GENERATION));
     assert!(core.contains(&PIN_PROG));
     assert!(core.contains(&PIN_PROG_UNLINK));
-    assert!(core.contains(&PIN_LINK_WRITEV));
-    // ... and none of the named-down-able off-path entries.
-    assert!(offpath.contains(&PIN_PROG_DIRTY));
-    assert!(offpath.contains(&PIN_LINK_MEMBACKED));
-    assert!(offpath.contains(&PIN_PROG_OPENPATH));
+    // ... and none of the per-host-optional entries.
+    assert!(optional.contains(&PIN_PROG_DIRTY));
+    assert!(optional.contains(&PIN_LINK_MEMBACKED));
+    assert!(optional.contains(&PIN_PROG_OPENPATH));
+    assert!(optional.contains(&PIN_LINK_WRITEV));
+    assert!(optional.contains(&PIN_PROG_WRITEV));
+    assert!(optional.contains(&PIN_LINK_WRITEV_SYS));
+    assert!(optional.contains(&PIN_PROG_WRITEV_SYS));
     assert!(
         core.iter()
-            .all(|p| crate::ebpf::estate::offpath_pin_bit(p).is_none())
+            .all(|p| !crate::ebpf::estate::optional_lane_pin(p))
     );
 }
 
@@ -247,44 +256,49 @@ fn pin_constants_carry_the_removal_order() {
     assert_eq!(ALL_PINS[2], PIN_LINK_OPEN);
     assert_eq!(ALL_PINS[3], PIN_LINK_WRITE);
     assert_eq!(ALL_PINS[4], PIN_LINK_WRITEV);
-    assert_eq!(ALL_PINS[5], PIN_LINK_UNLINK);
-    assert_eq!(ALL_PINS[6], PIN_LINK_RENAME);
-    assert_eq!(ALL_PINS[7], PIN_LINK_EXIT);
-    assert_eq!(ALL_PINS[8], PIN_PROG);
-    assert_eq!(ALL_PINS[9], PIN_PROG_SOCK);
-    assert_eq!(ALL_PINS[10], PIN_PROG_OPEN);
-    assert_eq!(ALL_PINS[11], PIN_PROG_WRITE);
-    assert_eq!(ALL_PINS[12], PIN_PROG_WRITEV);
-    assert_eq!(ALL_PINS[13], PIN_PROG_UNLINK);
-    assert_eq!(ALL_PINS[14], PIN_PROG_RENAME);
-    assert_eq!(ALL_PINS[15], PIN_PROG_EXIT);
-    assert_eq!(ALL_PINS[16], PIN_MAP_STATS);
-    assert_eq!(ALL_PINS[17], PIN_MAP_SOCK_EVENTS);
-    assert_eq!(ALL_PINS[18], PIN_MAP_PROC_EVENTS);
-    assert_eq!(ALL_PINS[19], PIN_MAP_TRACKED_INODES);
-    assert_eq!(ALL_PINS[20], PIN_MAP_FILE_EVENTS);
-    assert_eq!(ALL_PINS[21], PIN_MAP_OFFSETS);
-    assert_eq!(ALL_PINS[22], PIN_MAP_DROP_CENSUS);
-    assert_eq!(ALL_PINS[23], PIN_MAP_GENERATION);
+    assert_eq!(ALL_PINS[5], PIN_LINK_WRITEV_SYS);
+    assert_eq!(ALL_PINS[6], PIN_LINK_UNLINK);
+    assert_eq!(ALL_PINS[7], PIN_LINK_RENAME);
+    assert_eq!(ALL_PINS[8], PIN_LINK_EXIT);
+    assert_eq!(ALL_PINS[9], PIN_PROG);
+    assert_eq!(ALL_PINS[10], PIN_PROG_SOCK);
+    assert_eq!(ALL_PINS[11], PIN_PROG_OPEN);
+    assert_eq!(ALL_PINS[12], PIN_PROG_WRITE);
+    assert_eq!(ALL_PINS[13], PIN_PROG_WRITEV);
+    assert_eq!(ALL_PINS[14], PIN_PROG_WRITEV_SYS);
+    assert_eq!(ALL_PINS[15], PIN_PROG_UNLINK);
+    assert_eq!(ALL_PINS[16], PIN_PROG_RENAME);
+    assert_eq!(ALL_PINS[17], PIN_PROG_EXIT);
+    assert_eq!(ALL_PINS[18], PIN_MAP_STATS);
+    assert_eq!(ALL_PINS[19], PIN_MAP_SOCK_EVENTS);
+    assert_eq!(ALL_PINS[20], PIN_MAP_PROC_EVENTS);
+    assert_eq!(ALL_PINS[21], PIN_MAP_TRACKED_INODES);
+    assert_eq!(ALL_PINS[22], PIN_MAP_FILE_EVENTS);
+    assert_eq!(ALL_PINS[23], PIN_MAP_OFFSETS);
+    assert_eq!(ALL_PINS[24], PIN_MAP_DROP_CENSUS);
+    assert_eq!(ALL_PINS[25], PIN_MAP_GENERATION);
     // The off-path trio (night-frontier-Z7, D4): links first, then
     // programs - the same removal order the core pins keep. The
     // memory-backed rung joins at night-frontier-Z9, D6.
-    assert_eq!(ALL_PINS[24], PIN_LINK_DIRTY);
-    assert_eq!(ALL_PINS[25], PIN_LINK_SPLICE);
-    assert_eq!(ALL_PINS[26], PIN_LINK_IOURING);
-    assert_eq!(ALL_PINS[27], PIN_LINK_MEMBACKED);
+    assert_eq!(ALL_PINS[26], PIN_LINK_DIRTY);
+    assert_eq!(ALL_PINS[27], PIN_LINK_SPLICE);
+    assert_eq!(ALL_PINS[28], PIN_LINK_IOURING);
+    assert_eq!(ALL_PINS[29], PIN_LINK_MEMBACKED);
     // The open-funnel pair (night-frontier-Z14): links lead, programs
     // follow - the same removal order every set keeps.
-    assert_eq!(ALL_PINS[28], PIN_LINK_OPENPATH);
-    assert_eq!(ALL_PINS[29], PIN_PROG_DIRTY);
-    assert_eq!(ALL_PINS[30], PIN_PROG_SPLICE);
-    assert_eq!(ALL_PINS[31], PIN_PROG_IOURING);
-    assert_eq!(ALL_PINS[32], PIN_PROG_MEMBACKED);
-    assert_eq!(ALL_PINS[33], PIN_PROG_OPENPATH);
+    assert_eq!(ALL_PINS[30], PIN_LINK_OPENPATH);
+    // The vectorized-write lane's syscall-plane arm (night-frontier-
+    // Z15): the link joins the link block, the program the program
+    // block - the same removal order every set keeps.
+    assert_eq!(ALL_PINS[31], PIN_PROG_DIRTY);
+    assert_eq!(ALL_PINS[32], PIN_PROG_SPLICE);
+    assert_eq!(ALL_PINS[33], PIN_PROG_IOURING);
+    assert_eq!(ALL_PINS[34], PIN_PROG_MEMBACKED);
+    assert_eq!(ALL_PINS[35], PIN_PROG_OPENPATH);
     assert_eq!(
         ALL_PINS.len(),
-        34,
-        "thirty-four pins: 13 links, 13 programs, 8 maps"
+        36,
+        "thirty-six pins: 14 links, 14 programs, 8 maps"
     );
     for pin in ALL_PINS {
         assert!(

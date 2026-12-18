@@ -56,14 +56,14 @@ use aya_ebpf::{
 };
 
 use super::{
-    STATS_ZJW_DROPS, STATS_ZJW_STAGE_BASE, STATS_ZJW_WALKED, read_ptr_at, read_u32_at, read_u64_at,
-    stats,
+    STATS_ZJW_DROPS, STATS_ZJW_STAGE_BASE, STATS_ZJW_WALKED, count_ring_drop, read_ptr_at,
+    read_u32_at, read_u64_at, stats,
 };
 use crate::events::{
-    FILE_NAME_ABSENT, FILE_OP_WRITE, FileEvent, OFF_SLOT_FDT_FD, OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE,
-    OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT, OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_MNT,
-    OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES, OFF_SLOT_VFSMOUNT_MNT_SB, OFF_SLOTS,
-    device_token_from_kernel, pack_filter_key,
+    FILE_NAME_ABSENT, FILE_OP_WRITE, FILE_OP_WRITEV, FileEvent, OFF_SLOT_FDT_FD,
+    OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILE_F_PATH, OFF_SLOT_FILES_FDT,
+    OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_MNT, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_TASK_FILES,
+    OFF_SLOT_VFSMOUNT_MNT_SB, OFF_SLOTS, device_token_from_kernel, pack_filter_key,
 };
 use crate::{file_events, tracked_inodes};
 
@@ -77,6 +77,12 @@ const SYS_ENTER_ID: usize = 8;
 const SYS_ENTER_ARG0: usize = 16;
 /// __NR_write on x86_64 - the ABI itself, not a kernel fact.
 const NR_WRITE: i64 = 1;
+/// The vectorized-write family on x86_64 - the ABI itself, not a
+/// kernel fact (night-frontier-Z15's out-hunt: the syscall-plane arm
+/// the writev lane falls back to when its interior anchor is silent).
+const NR_WRITEV: i64 = 20;
+const NR_PWRITEV: i64 = 296;
+const NR_PWRITEV2: i64 = 328;
 
 // The fd-walk offsets ride the offsets map (OFF_SLOT_TASK_FILES
 // and friends, night-improve-57's four slots) - the same map the
@@ -258,6 +264,174 @@ pub fn write_probe(ctx: TracePointContext) -> u32 {
             .is_err()
         {
             super::count_ring_drop(crate::events::DROP_SLOT_FILE);
+        }
+    }
+    0
+}
+
+/// The vectorized-write probe's syscall-plane arm (night-frontier-
+/// Z15, the out-hunt close): the same tracepoint, the same fd-table
+/// walk, and the same record shape as the write probe above -
+/// filtered to the vectorized family instead (writev(2) = 20,
+/// pwritev(2) = 296, pwritev2(2) = 328 on x86_64, the ABI itself)
+/// and publishing op=4.
+///
+/// WHY THE SECOND ARM: the writev lane's interior anchor
+/// (vfs_writev, fallback do_iter_write) is the write probe's own
+/// first-generation story again - BTF-vouchable on every dialect
+/// (the corpus pins the FUNC), attachable, and never executed on
+/// the 7.x -O3 line where the compiler inlines the call into its
+/// syscall stub (found live by the moving-latest witness: the writev
+/// proof legs failed on the 7.3.9 kernel while the write door's own
+/// op=2 records - the syscall plane - proved the ring, the walk, the
+/// gate, and the identity math all alive on the same kernel). The
+/// estate's own precedent settles the shape: night-improve-57 moved
+/// the write(2) anchor to the syscall plane for exactly this class,
+/// and the loader now keeps the interior kprobe where it RIDES (its
+/// door passes; the syscall plane stays quiet for the family, and
+/// kernel-internal vectorized writes keep their lane) and plants
+/// THIS arm where the door proves the interior anchor silent. One
+/// arm rides per host - the loader's choice is the door's verdict,
+/// never a guess from a kernel version string. The honest narrowing
+/// is the write probe's own (named, not hidden): a syscall-entry
+/// probe sees syscall-origin vectorized writes only.
+#[tracepoint(category = "raw_syscalls", name = "sys_enter")]
+pub fn writev_sys_probe(ctx: TracePointContext) -> u32 {
+    // The id check first: sys_enter fires for EVERY syscall, so the
+    // non-vectorized traffic leaves after three comparisons.
+    // SAFETY: aya's TracePointContext::read_at is a probe-read of the
+    // tracepoint context at a compile-time-constant offset - a bad
+    // offset returns Err, never a fault - and the verifier re-proves
+    // the read at load time.
+    let id: i64 = match unsafe { ctx.read_at::<i64>(SYS_ENTER_ID) } {
+        Ok(value) => value,
+        Err(_) => return 0,
+    };
+    if id != NR_WRITEV && id != NR_PWRITEV && id != NR_PWRITEV2 {
+        return 0;
+    }
+    // SAFETY: the same probe-read contract as the id read above: a
+    // constant context offset, Err on a bad read, verifier-proven at
+    // load.
+    let fd: u64 = match unsafe { ctx.read_at::<u64>(SYS_ENTER_ARG0) } {
+        Ok(value) => value,
+        Err(_) => return 0,
+    };
+    let fd = fd as u32;
+    let fdu = u64::from(fd);
+
+    // SAFETY: every kernel dereference inside goes through the
+    // probe-read helpers (read_ptr_at / read_u64_at / read_u32_at -
+    // bpf_probe_read_kernel beneath, a bad address returns None,
+    // never a fault), every hop is bounded by the BTF-verified
+    // offsets map the host wrote at attach, the fd is bounds-checked
+    // against max_fds before the fd_array index, bpf_get_current_task
+    // is a helper call the verifier types, and the verifier re-proves
+    // the whole body at load time.
+    unsafe {
+        let mut o = [0u64; OFF_SLOTS as usize];
+        if super::read_offset_set(&mut o).is_none() {
+            zjw_drop(1, fdu);
+            return 0;
+        }
+        let task = bpf_get_current_task() as usize;
+        let Some(files) = read_ptr_at(task, o[OFF_SLOT_TASK_FILES as usize]).filter(|f| *f != 0)
+        else {
+            zjw_drop(3, fdu);
+            return 0;
+        };
+        let Some(fdt) = read_ptr_at(files, o[OFF_SLOT_FILES_FDT as usize]).filter(|f| *f != 0)
+        else {
+            zjw_drop(4, fdu);
+            return 0;
+        };
+        let Some(max_fds) = read_u32_at(fdt, o[OFF_SLOT_FDT_MAX_FDS as usize]) else {
+            zjw_drop(5, fdu);
+            return 0;
+        };
+        if fd >= max_fds {
+            zjw_drop(6, fdu);
+            return 0;
+        }
+        // fdtable->fd is the array POINTER, not the array: dereference
+        // it first, then index - two hops, not one.
+        let Some(fd_array) = read_ptr_at(fdt, o[OFF_SLOT_FDT_FD as usize]) else {
+            zjw_drop(7, fdu);
+            return 0;
+        };
+        if fd_array == 0 {
+            zjw_drop(7, fdu);
+            return 0;
+        }
+        let Some(file) = read_ptr_at(fd_array, fdu * 8).filter(|f| *f != 0) else {
+            zjw_drop(8, fdu);
+            return 0;
+        };
+
+        let Some(inode) = read_ptr_at(file, o[OFF_SLOT_FILE_F_INODE as usize]) else {
+            zjw_drop(9, fdu);
+            return 0;
+        };
+        let Some(ino) = read_u64_at(inode, o[OFF_SLOT_INODE_I_INO as usize]) else {
+            zjw_drop(10, fdu);
+            return 0;
+        };
+        let f_path = file.wrapping_add(o[OFF_SLOT_FILE_F_PATH as usize] as usize);
+        let Some(mnt) = read_ptr_at(f_path, o[OFF_SLOT_PATH_MNT as usize]) else {
+            zjw_drop(11, fdu);
+            return 0;
+        };
+        let Some(sb) = read_ptr_at(mnt, o[OFF_SLOT_VFSMOUNT_MNT_SB as usize]) else {
+            zjw_drop(12, fdu);
+            return 0;
+        };
+        let Some(s_dev) = read_u32_at(sb, o[OFF_SLOT_SUPER_BLOCK_S_DEV as usize]) else {
+            zjw_drop(13, fdu);
+            return 0;
+        };
+
+        let device = device_token_from_kernel(s_dev);
+        let key = pack_filter_key(ino, device);
+        if tracked_inodes.get(&key).is_none() {
+            zjw_drop(14, fdu);
+            return 0;
+        }
+        let walked = match stats.get(STATS_ZJW_WALKED) {
+            Some(counter) => counter.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
+            None => 0,
+        };
+        if walked == 0 {
+            bpf_printk!(c"[zjw] writev walk ok fd=%d ino=%d\n", fdu, ino);
+        }
+
+        // night-frontier-Z1: a failed reservation counts in the drop
+        // census (the file-events slot - the probes share the one
+        // ring), never silent. The identity block (night-frontier-Z8,
+        // D5) rides the same record: cgroup id, comm, netns inode.
+        let actor = super::identity::actor_identity(Some(&o));
+        if file_events
+            .output::<FileEvent>(
+                &FileEvent {
+                    timestamp_ns: bpf_ktime_get_ns(),
+                    op: FILE_OP_WRITEV,
+                    _pad: [0; 7],
+                    inode: ino,
+                    device,
+                    pid: (bpf_get_current_pid_tgid() >> 32) as u32,
+                    _pad2: 0,
+                    cgroup_id: actor.cgroup_id,
+                    comm: actor.comm,
+                    netns_inum: actor.netns_inum,
+                    _pad3: 0,
+                    new_name: [0; 64],
+                    new_name_state: FILE_NAME_ABSENT,
+                    _pad4: [0; 7],
+                },
+                0,
+            )
+            .is_err()
+        {
+            count_ring_drop(crate::events::DROP_SLOT_FILE);
         }
     }
     0

@@ -66,6 +66,7 @@ pub(crate) fn count_label(count: &Result<u64, String>) -> String {
 pub(crate) fn attach_success_summary(
     count: &Result<u64, String>,
     writev_symbol: &str,
+    writev_sys_arm: bool,
     offpath_mask: u64,
     verbose: bool,
 ) -> String {
@@ -77,12 +78,36 @@ pub(crate) fn attach_success_summary(
              {maps} maps; off-path truth: {offpath}). Lazy Camera is now recording."
         );
     }
-    format!(
-        "probes attached: tracepoints sched/sched_process_exec + \
+    // The vectorized-write lane's arm (night-frontier-Z15): the
+    // summary names WHICH arm rides - the BTF-verified interior
+    // kprobe where its record door passed, the syscall-plane arm
+    // where the door proved the interior anchor silent (the 7.x -O3
+    // class). A camera that changed arms without saying so would be
+    // the silent-drift class the estate refuses everywhere else.
+    let writev_clause = if writev_sys_arm {
+        "tracepoints sched/sched_process_exec + \
          sock/inet_sock_set_state + sched/sched_process_exit (the post-mortem \
          exit probe) + raw_syscalls/sys_enter (the write probe, verified by its \
-         own recorded write), kprobes vfs_open + {writev_symbol} \
-         (the vectorized-write probe, verified from this host's BTF) + \
+         own recorded write + the vectorized-write probe's syscall-plane arm, \
+         verified by its own recorded writev - the interior anchor was silent \
+         on this kernel), kprobes vfs_open + "
+            .to_owned()
+    } else {
+        "tracepoints sched/sched_process_exec + \
+         sock/inet_sock_set_state + sched/sched_process_exit (the post-mortem \
+         exit probe) + raw_syscalls/sys_enter (the write probe, verified by its \
+         own recorded write), kprobes vfs_open + "
+            .to_owned()
+    };
+    let writev_tail = if writev_sys_arm {
+        " (the vectorized-write lane's interior kprobe was proven silent and \
+         unplanted here)"
+            .to_owned()
+    } else {
+        " (the vectorized-write probe, verified from this host's BTF)".to_owned()
+    };
+    format!(
+        "{writev_clause}{writev_symbol}{writev_tail} + \
          vfs_unlink + vfs_rename (the unlink/rename probes, verified from this \
          host's BTF), offsets verified from this host's BTF, off-path truth: \
          {offpath}, counter live; \
@@ -90,6 +115,7 @@ pub(crate) fn attach_success_summary(
          sock_probe, sock_probe_link, sock_events, exit_probe, exit_probe_link, \
          proc_events, open_probe, open_probe_link, \
          write_probe, write_probe_link, writev_probe, writev_probe_link, \
+         writev_sys_probe, writev_sys_probe_link, \
          unlink_probe, unlink_probe_link, rename_probe, rename_probe_link, \
          tracked_inodes, file_events, offsets, drop_census)",
         count_label(count)

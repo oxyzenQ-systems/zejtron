@@ -75,6 +75,16 @@ pub const PIN_PROG_WRITEV: &str = "/sys/fs/bpf/zejtron/writev_probe";
 /// Link pin - the vectorized-write probe's attachment.
 pub const PIN_LINK_WRITEV: &str = "/sys/fs/bpf/zejtron/writev_probe_link";
 
+/// Program pin - the vectorized-write probe's syscall-plane arm
+/// (night-frontier-Z15, the out-hunt close): the sys_enter tracepoint
+/// filtered to the vectorized family, planted ONLY where the record
+/// door proved the interior kprobe anchor silent (the 7.x -O3 class).
+pub const PIN_PROG_WRITEV_SYS: &str = "/sys/fs/bpf/zejtron/writev_sys_probe";
+
+/// Link pin - the vectorized-write probe's syscall-plane arm's
+/// attachment.
+pub const PIN_LINK_WRITEV_SYS: &str = "/sys/fs/bpf/zejtron/writev_sys_probe_link";
+
 /// Program pin - the post-mortem exit probe (night-improve-47's
 /// tracepoint on sched/sched_process_exit; the program lives in
 /// ebpf/src/exits.rs).
@@ -187,14 +197,16 @@ pub const PIN_MAP_GENERATION: &str = "/sys/fs/bpf/zejtron/generation";
 /// boot's own camera, thirty from night-frontier-Z7 (the
 /// off-path trio), thirty-two from night-frontier-Z9 (the
 /// memory-backed fault probe, the tmpfs residual's closer),
-/// thirty-four from night-frontier-Z14 (the open-funnel kretprobe,
-/// the O_PATH peeks' closer).
-pub const ALL_PINS: [&str; 34] = [
+/// thirty-five from night-frontier-Z15 (the vectorized-write lane's
+/// syscall-plane arm, planted only where the interior anchor is
+/// silent - one arm rides per host).
+pub const ALL_PINS: [&str; 36] = [
     PIN_LINK,
     PIN_LINK_SOCK,
     PIN_LINK_OPEN,
     PIN_LINK_WRITE,
     PIN_LINK_WRITEV,
+    PIN_LINK_WRITEV_SYS,
     PIN_LINK_UNLINK,
     PIN_LINK_RENAME,
     PIN_LINK_EXIT,
@@ -203,6 +215,7 @@ pub const ALL_PINS: [&str; 34] = [
     PIN_PROG_OPEN,
     PIN_PROG_WRITE,
     PIN_PROG_WRITEV,
+    PIN_PROG_WRITEV_SYS,
     PIN_PROG_UNLINK,
     PIN_PROG_RENAME,
     PIN_PROG_EXIT,
@@ -240,7 +253,7 @@ pub fn all_pins_present() -> bool {
     // snapshot lane (night-zen-lts-Z: the record estate silent).
     ALL_PINS
         .iter()
-        .filter(|p| estate::offpath_pin_bit(p).is_none())
+        .filter(|p| !estate::optional_lane_pin(p))
         .all(|p| Path::new(p).exists())
 }
 

@@ -67,6 +67,40 @@ v11.0.0
 
 ### Added
 
+- **camera: the writev syscall-plane arm - the door decides the
+  lane (night-frontier-Z15, the out-hunt).** Found live by the
+  Supermassive Kernel Witnesses leg on the CachyOS 7.3.9 kernel:
+  the writev proof legs failed (no `wrote (writev)` row) while the
+  write door's own op=2 records proved the ring, the fd-table walk,
+  the gate, and the identity math all alive on that same kernel -
+  the writev lane's interior anchor (vfs_writev, fallback
+  do_iter_write) is BTF-vouchable on every committed dialect yet
+  never executed on the 7.x -O3 line, the write probe's own
+  first-generation story reborn one lane over. The close is the
+  estate's own precedent (night-improve-57 moved the write(2)
+  anchor to the syscall plane for exactly this class) made
+  structural: the lane carries TWO arms and ONE decider - the
+  record door (a real writev(2) on a tracked scratch must come
+  back as op=4, its own attach door). Where the interior kprobe
+  rides, its record comes back and it keeps serving
+  (kernel-internal vectorized writes keep their lane); where the
+  door proves it silent, its pins come down and the syscall-plane
+  arm plants - the same sys_enter tracepoint, the same
+  BTF-verified fd-table walk, op=4 for writev/pwritev/pwritev2,
+  the honest narrowing named (syscall-origin vectorized writes
+  only). One arm rides per host; the door's verdict decides, never
+  a version string - the Z14 boundary's per-dialect lesson made
+  structural by a second anchor instead of a wider assertion. The
+  arm's pins are optional in the presence verdict
+  (`optional_lane_pin` - a verdict that demanded either pair would
+  read every fallback host as unattached), the attach summary
+  names WHICH arm rides, a syscall-plane arm that also stays
+  silent refuses the attach, and the cost contract re-pins
+  consciously (sys_enter 1912 -> 2624 compile-time only - a
+  rides-nowhere arm costs pin slots and bytes, never cycles; the
+  whole camera 4881 -> 5593). The witness leg that found the gap
+  is the leg that proves the close.
+
 - **camera: the vmsplice direction resolution - the pipe-traffic
   truth (night-frontier-Z15).** The Limitations residual since
   night-frontier-Z7 ("vmsplice's direction is flags-dependent, not

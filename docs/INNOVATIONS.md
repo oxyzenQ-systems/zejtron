@@ -1288,6 +1288,59 @@ dialect + the derivation harness), `test/ebpf/file_events_tests.rs`
 (`test/ebpf/cost_tests.rs`, `docs/CAMERA-COST.md`: 4504 -> 4881,
 the arm riding one program).
 
+**36. The writev syscall-plane arm - the door decides the lane**
+(night-frontier-Z15, the out-hunt; the arm
+`ebpf/src/write.rs` (`writev_sys_probe`), the door
+`src/ebpf/verify_write.rs` (`verify_writev_probe` - a real
+writev(2) on a tracked scratch must come back as op=4), the
+loader's arm choice `src/ebpf/loader.rs`, the optional-lane
+classification `src/ebpf/estate.rs` (`optional_lane_pin`), the
+summary's arm naming `src/ebpf/summary.rs`). The hole was found
+live by the CI board the same night it was hunted: the Supermassive
+Kernel Witnesses leg on the CachyOS 7.3.9 kernel failed the writev
+proof legs - no `wrote (writev)` row - while the write door's own
+op=2 records proved the ring, the fd-table walk, the filter gate,
+and the identity math all ALIVE on that same kernel. The class: the
+writev lane's interior anchor (vfs_writev, fallback do_iter_write)
+is BTF-vouchable on every committed dialect (the corpus pins the
+FUNC) yet never executed on the 7.x -O3 line - the compiler inlines
+the call into its syscall stub, and a kprobe at a name the code
+never reaches is the write probe's own first-generation story
+(night-improve-59's three generations, the moving-latest witness's
+finding) reborn one lane over. The close is the estate's own
+precedent carried forward, not a new idea: night-improve-57 moved
+the write(2) anchor to the syscall plane for exactly this class.
+The lane now carries TWO arms and ONE decider - the record door:
+the interior kprobe arm keeps serving where its door passes
+(kernel-internal vectorized writes keep their lane, the coverage
+never narrows anywhere); where the door proves it silent, its pins
+come down (the detach law's own order) and the syscall-plane arm
+plants - the same sys_enter tracepoint, the same BTF-verified
+fd-table walk, the same record shape, op=4 for the whole
+vectorized family (writev=20, pwritev=296, pwritev2=328, the ABI
+itself). One arm rides per host; the door's verdict decides, never
+a version string - the same per-dialect lesson the Z14 boundary
+wrote, made structural by giving the lane a second anchor instead
+of a wider assertion. The sys arm carries its own door (the
+silent-anchor class cannot survive attach, anywhere in the lane),
+the arm's pins are OPTIONAL in the presence verdict
+(`optional_lane_pin`: a verdict that demanded either pair would
+read every fallback host as unattached - the exact false-negative
+class night-zen-lts-Z's core-camera law exists to prevent), the
+attach summary names WHICH arm rides (a camera that changed arms
+without saying so would be the silent-drift class), and a
+syscall-plane arm that also stays silent refuses the attach (the
+core lane's own posture). The honest narrowing is the write
+probe's own, named not hidden: a syscall-entry arm sees
+syscall-origin vectorized writes only. Pinned by
+`test/ebpf/loader_tests.rs` (the arm naming, both shapes),
+`test/ebpf/lane_tests.rs` (the optional-lane law, the pin order),
+`test/ebpf/cost_tests.rs` + `docs/CAMERA-COST.md` (the sys_enter
+section 1912 -> 2624 - compile-time size only: a rides-nowhere arm
+costs pin slots and bytes, never cycles - the whole camera 4881 ->
+5593), and the witness estate itself: the leg that found the gap
+is the leg that proves the close.
+
 ## How a newcomer reads this tree
 
 This page for the shape, [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)

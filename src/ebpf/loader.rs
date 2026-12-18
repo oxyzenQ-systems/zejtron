@@ -494,6 +494,50 @@ pub fn attach() -> Result<String, String> {
                 vlog!("engine", "write probe self-verification failed: {e}");
                 return Err(fail(e));
             }
+            // 6.65. The vectorized-write lane's record door
+            //      (night-frontier-Z15, the out-hunt close): the
+            //      writev symbol law verifies the PARSE (the
+            //      BTF-verified vfs_writev / do_iter_write anchor);
+            //      this verifies the RECORD - a real writev(2) on a
+            //      tracked scratch must come back as op=4. Where the
+            //      interior anchor RIDES, its record comes back and
+            //      the kprobe arm keeps serving (kernel-internal
+            //      vectorized writes keep their lane). Where the door
+            //      proves it silent - the 7.x -O3 class: the symbol is
+            //      BTF-present on every dialect and never executed
+            //      there, the write probe's own first-generation
+            //      story - the pins come down and the SYSCALL-PLANE
+            //      arm plants instead: the same tracepoint, the same
+            //      fd-table walk, the same record shape, the same
+            //      tracked gate. One arm rides per host; the door's
+            //      verdict decides, never a version string. A syscall-
+            //      plane arm that ALSO stays silent refuses the attach
+            //      - the core lane's own posture, the write door's
+            //      doctrine: a lane that cannot record one vectorized
+            //      write must not claim to be live.
+            let mut writev_sys_arm = false;
+            if let Err(kprobe_error) = super::verify_write::verify_writev_probe() {
+                vlog!(
+                    "engine",
+                    "the writev kprobe arm stayed silent for its own record: {kprobe_error}"
+                );
+                super::plant::unplant_writev_kprobe_arm().map_err(fail)?;
+                super::plant::plant_writev_sys_arm(&mut bpf).map_err(fail)?;
+                vlog!(
+                    "engine",
+                    "the writev lane moved to its syscall-plane arm - the interior \
+                     anchor is silent on this kernel; the record door decides the lane, \
+                     not a version string"
+                );
+                if let Err(sys_error) = super::verify_write::verify_writev_probe() {
+                    vlog!(
+                        "engine",
+                        "the writev syscall-plane arm stayed silent too: {sys_error}"
+                    );
+                    return Err(fail(sys_error));
+                }
+                writev_sys_arm = true;
+            }
             // The off-path record verifications (night-frontier-Z7,
             // D4): every planted capability fires its real action on
             // a tracked scratch and must see its own record back.
@@ -590,6 +634,7 @@ pub fn attach() -> Result<String, String> {
             Ok(attach_success_summary(
                 &count,
                 writev_symbol,
+                writev_sys_arm,
                 offpath_mask,
                 crate::output::verbose::enabled(),
             ))

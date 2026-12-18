@@ -80,7 +80,7 @@ const PROGRAM_PINS: [(&str, usize); 13] = [
     // maps, one stats census, zero new rings.
     ("kretprobe/do_sys_openat2", 607),
     ("tracepoint/io_uring/io_uring_submit_sqe", 271),
-    ("tracepoint/raw_syscalls/sys_enter", 1912),
+    ("tracepoint/raw_syscalls/sys_enter", 2624),
     ("tracepoint/sched/sched_process_exec", 12),
     ("tracepoint/sched/sched_process_exit", 75),
     ("tracepoint/sock/inet_sock_set_state", 280),
@@ -140,6 +140,14 @@ const PROGRAM_PINS: [(&str, usize); 13] = [
 // its weight into the programs that call it (723 -> 428, the inline
 // law's own economics), so the whole camera nets 4504 -> 4881 - the
 // price of the direction truth riding every splice-family record.
+// night-frontier-Z15's out-hunt (the writev syscall-plane arm), the
+// second conscious re-pin of the era: the sys_enter section carries
+// the vectorized-write lane's fallback arm (1912 -> 2624, +712: the
+// fd resolve, the walk, the gate, and the publish - planted ONLY
+// where the record door proved the interior vfs_writev anchor
+// silent, so the quiet-arm hosts pay NOTHING at runtime; the
+// section is compile-time size, the rides-nowhere program costs a
+// pin slot and bytes, never cycles). The whole camera: 4881 -> 5593.
 const SHARED_TEXT_PIN: usize = 428;
 
 /// The kernel-side ring contract: three bounded rings - the file

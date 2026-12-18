@@ -36,13 +36,13 @@ instruction is 8 bytes. The derivation harness prints this table
 | `kprobe/vfs_writev` | 231 |
 | `tracepoint/io_uring/io_uring_submit_sqe` (D4) | 271 |
 | `kretprobe/do_sys_openat2` (the Z14 open-funnel probe, the O_PATH close + its stage census) | 607 |
-| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe + the Z15 vmsplice arm) | 1912 |
+| `tracepoint/raw_syscalls/sys_enter` (the write probe + the D4 splice probe + the Z15 vmsplice arm + the Z15 writev syscall-plane arm) | 2624 |
 | `tracepoint/sched/sched_process_exec` | 12 |
 | `tracepoint/sched/sched_process_exit` | 75 |
 | `tracepoint/sock/inet_sock_set_state` | 280 |
-| programs total | **4453** |
+| programs total | **5165** |
 | `.text` (shared helper text) | 428 |
-| **the whole camera** | **4881** |
+| **the whole camera** | **5593** |
 
 night-frontier-Z15 (the vmsplice direction-resolution close) re-pinned
 the table consciously: the offsets map grew 29 -> 30 slots (the f_mode
@@ -53,7 +53,14 @@ dispatch the kernel itself takes, and the same publish tail - the cost
 bounded by the tracked_inodes gate as always). The arm's own shape
 changed the module's inlining layout: the shared text shed its weight
 into the programs that call it (723 -> 428, the inline law's own
-economics), so the whole camera nets 4504 -> 4881.
+economics), so the whole camera nets 4504 -> 4881. The same era's
+out-hunt (the writev syscall-plane arm) re-pins again consciously:
+the sys_enter section carries the vectorized-write lane's fallback
+arm (1912 -> 2624, +712) - planted ONLY where the record door proved
+the interior vfs_writev anchor silent, so the quiet-arm hosts pay
+nothing at runtime; the section is compile-time size, a
+rides-nowhere program costs pin slots and bytes, never cycles. The
+whole camera: 4881 -> 5593.
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice

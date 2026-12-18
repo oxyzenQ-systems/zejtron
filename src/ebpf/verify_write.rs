@@ -32,11 +32,12 @@
 
 use std::fs;
 use std::io::Write;
+use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use super::events::FILE_OP_WRITE;
+use super::events::{FILE_OP_WRITE, FILE_OP_WRITEV};
 use super::readback::{read_fd_walk_offsets, read_write_census};
 use super::ringbuf::drain_file_events;
 use super::tracked::{track_file, untrack_file};
@@ -79,6 +80,24 @@ fn stage_meaning(stage: u64) -> &'static str {
 pub fn verify_write_probe() -> Result<(), String> {
     let (dir, probe) = create_scratch()?;
     let result = verify_once(&dir, &probe);
+    let _ = fs::remove_dir_all(&dir);
+    result
+}
+
+/// Demand one recorded vectorized write through the freshly planted
+/// writev lane (night-frontier-Z15, the out-hunt close): the write
+/// probe's own record-verify doctrine carried one lane over. The
+/// loader runs it right after the write door passes - where the
+/// interior kprobe anchor RIDES, its record comes back and the lane
+/// keeps serving; where the anchor proves silent (the 7.x -O3 class:
+/// BTF-present, attachable, never executed), the failure here is the
+/// verdict that moves the lane to its syscall-plane arm. The scratch
+/// and the fail protocol are verify_write_probe's own; the pushed
+/// action is a real writev(2) - two iovecs, the syscall family the
+/// op=4 record names.
+pub fn verify_writev_probe() -> Result<(), String> {
+    let (dir, probe) = create_scratch()?;
+    let result = verify_writev_once(&dir, &probe);
     let _ = fs::remove_dir_all(&dir);
     result
 }
@@ -245,5 +264,116 @@ fn push_write(probe: &Path) -> Result<(), String> {
         .map_err(|e| format!("the write verification scratch: {e}"))?;
     file.write_all(b"through")
         .map_err(|e| format!("the write verification append: {e}"))?;
+    Ok(())
+}
+
+/// One verification attempt for the vectorized-write lane: create the
+/// scratch, track it, push a real writev(2), and drain with a bounded
+/// retry - the write door's own shape, the op byte the only
+/// difference (op=4, the vocabulary's vectorized word).
+fn verify_writev_once(_dir: &Path, probe: &Path) -> Result<(), String> {
+    fs::write(probe, b"first").map_err(|e| format!("the writev verification scratch: {e}"))?;
+    let meta = fs::metadata(probe).map_err(|e| format!("the writev verification scratch: {e}"))?;
+    let inode = meta.ino();
+    let device = device_token_from_stat(meta.dev());
+
+    let deadline = Instant::now() + Duration::from_millis(300);
+    loop {
+        track_file(inode, device)?;
+        push_writev(probe)?;
+        let drained = match drain_file_events() {
+            Ok(events) => events,
+            Err(e) => {
+                let _ = untrack_file(inode, device);
+                return Err(format!(
+                    "attach refused: the writev verification drain failed: {e}"
+                ));
+            }
+        };
+        if drained
+            .iter()
+            .any(|e| e.inode == inode && e.device == device && e.op == FILE_OP_WRITEV)
+        {
+            let _ = untrack_file(inode, device);
+            return Ok(());
+        }
+        if Instant::now() > deadline {
+            let _ = untrack_file(inode, device);
+            let census_note = match read_write_census() {
+                Ok(census) if census.drops == 0 && census.walked == 0 => {
+                    "no census activity at all - the lane never executed its \
+                     walk for the verification writev (the anchor itself \
+                     never fired)"
+                        .to_owned()
+                }
+                Ok(census) => match census.furthest {
+                    Some((stage, count)) => {
+                        let planted = read_fd_walk_offsets()
+                            .map(|o| format!("{o:?}"))
+                            .unwrap_or_else(|e| format!("unreadable: {e}"));
+                        format!(
+                            "{} drop(s), {} completed walk(s), furthest drop at stage {}: \
+                             {} ({} drop(s) there); planted fd-walk offsets \
+                             [files, fdt, max_fds, fd]: {planted}",
+                            census.drops,
+                            census.walked,
+                            stage,
+                            stage_meaning(stage),
+                            count
+                        )
+                    }
+                    None => format!(
+                        "{} drop(s), {} completed walk(s), but no per-stage count \
+                         survived - the stage counters were wiped mid-verify",
+                        census.drops, census.walked
+                    ),
+                },
+                Err(e) => format!("the census could not be read ({e})"),
+            };
+            return Err(format!(
+                "attach refused: the vectorized-write lane stayed silent for its own \
+                 verification writev (inode {inode:#x} tracked, no op={FILE_OP_WRITEV} \
+                 record drained; the kernel-side census: {census_note}) - a lane \
+                 that cannot record a single vectorized write must not claim to be live"
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// One real vectorized append through the lane - writev(2), the
+/// syscall family the op=4 record names. Two iovecs, the witness
+/// battery's own shape.
+fn push_writev(probe: &Path) -> Result<(), String> {
+    let file = fs::OpenOptions::new()
+        .append(true)
+        .open(probe)
+        .map_err(|e| format!("the writev verification scratch: {e}"))?;
+    let d1 = b"zejtron-writev-door-one";
+    let d2 = b"zejtron-writev-door-two";
+    let iov = [
+        libc::iovec {
+            iov_base: d1.as_ptr().cast_mut().cast(),
+            iov_len: d1.len(),
+        },
+        libc::iovec {
+            iov_base: d2.as_ptr().cast_mut().cast(),
+            iov_len: d2.len(),
+        },
+    ];
+    // SAFETY: writev(2) with two iovecs over buffers this process
+    // owns, on a descriptor the scratch open returned; the return is
+    // the moved byte count or the named error.
+    let moved = unsafe { libc::writev(file.as_raw_fd(), iov.as_ptr(), 2) };
+    if moved < 0 {
+        let err = std::io::Error::last_os_error();
+        return Err(format!("the writev verification writev(2) failed: {err}"));
+    }
+    if moved != (d1.len() + d2.len()) as libc::ssize_t {
+        return Err(format!(
+            "the writev verification writev(2) moved {moved} of {} bytes",
+            d1.len() + d2.len()
+        ));
+    }
     Ok(())
 }

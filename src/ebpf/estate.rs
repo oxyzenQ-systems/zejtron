@@ -435,6 +435,24 @@ pub(crate) fn offpath_pin_bit(pin: &str) -> Option<u64> {
     }
 }
 
+/// The optional lanes' pins (night-frontier-Z15): the off-path
+/// capabilities' pins plus the vectorized-write lane's arm pairs -
+/// pins that exist only where THEIR arm rides, never part of the
+/// core presence verdict. The writev lane is core (its door failure
+/// refuses the attach), but WHICH arm rides is per-host: the kprobe
+/// arm's pins exist only where the interior anchor proved live, the
+/// syscall-plane arm's only where the interior anchor proved silent
+/// - a presence verdict that demanded both pairs would read every
+/// fallback host as unattached, the exact false-negative class the
+/// core-camera law exists to prevent.
+pub(crate) fn optional_lane_pin(pin: &str) -> bool {
+    offpath_pin_bit(pin).is_some()
+        || pin == crate::ebpf::PIN_PROG_WRITEV
+        || pin == crate::ebpf::PIN_LINK_WRITEV
+        || pin == crate::ebpf::PIN_PROG_WRITEV_SYS
+        || pin == crate::ebpf::PIN_LINK_WRITEV_SYS
+}
+
 #[cfg(test)]
 #[path = "../../test/ebpf/estate_tests.rs"]
 mod tests;

@@ -92,6 +92,15 @@ pub(super) const WRITE_TRACEPOINT_EVENT: &str = "sys_enter";
 /// guessed argument position reads garbage silently.
 pub(super) const WRITEV_PROGRAM: &str = "writev_probe";
 
+/// The vectorized-write probe's syscall-plane arm's name
+/// (night-frontier-Z15, the out-hunt close): the sys_enter
+/// tracepoint filtered to the vectorized family, planted ONLY where
+/// the record door proved the interior kprobe anchor silent - one
+/// arm rides per host, the door's verdict deciding.
+pub(super) const WRITEV_SYS_PROGRAM: &str = "writev_sys_probe";
+pub(super) const WRITEV_SYS_TRACEPOINT_CATEGORY: &str = "raw_syscalls";
+pub(super) const WRITEV_SYS_TRACEPOINT_EVENT: &str = "sys_enter";
+
 /// The unlink program's name (night-frontier-2) - the ELF symbol in
 /// ebpf/src/unlink.rs, the forensic closer: the probe that answers
 /// WHO DELETED THIS FILE. The attach symbol is verified before
@@ -414,6 +423,48 @@ pub(super) fn unplant_offpath_capability(bit: u64) -> Result<usize, String> {
 
 mod attach;
 use attach::{plant_kprobe, plant_tracepoint};
+
+/// Plant the vectorized-write lane's syscall-plane arm
+/// (night-frontier-Z15): the caller has already proven the interior
+/// kprobe arm silent (its record door failed) and pulled its pins -
+/// this plants the sys_enter tracepoint program at the lane's own
+/// pins. The same plant_tracepoint chain the core programs use: same
+/// pins, same fail protocol, no new machinery.
+pub(super) fn plant_writev_sys_arm(bpf: &mut Ebpf) -> Result<(), String> {
+    plant_tracepoint(
+        bpf,
+        WRITEV_SYS_PROGRAM,
+        WRITEV_SYS_TRACEPOINT_CATEGORY,
+        WRITEV_SYS_TRACEPOINT_EVENT,
+        crate::ebpf::PIN_PROG_WRITEV_SYS,
+        crate::ebpf::PIN_LINK_WRITEV_SYS,
+    )
+}
+
+/// Unplant the vectorized-write lane's interior kprobe arm
+/// (night-frontier-Z15): the record door proved it silent, so its
+/// pins come down - the pinned link first (the detach law: an
+/// interrupted cleanup leaves a DETACHED probe), then the program
+/// pin. Strict: both pins must exist (they were planted at step 6);
+/// a half-removed arm is the half state the estate refuses.
+pub(super) fn unplant_writev_kprobe_arm() -> Result<(), String> {
+    let pins = [crate::ebpf::PIN_LINK_WRITEV, crate::ebpf::PIN_PROG_WRITEV];
+    let mut removed = 0usize;
+    for pin in pins {
+        if std::fs::remove_file(pin).is_ok() {
+            removed += 1;
+            vlog!("engine", "writev kprobe arm unplanted: {pin}");
+        }
+    }
+    if removed < 2 {
+        return Err(format!(
+            "the writev arm's unplant removed only {removed} of 2 pins - a \
+             half-removed probe is the half state the estate refuses; \
+             the attach cannot proceed (the fail protocol cleans everything)"
+        ));
+    }
+    Ok(())
+}
 
 // The offsets-map writer (night-frontier-Z14's split at the 600-LOC
 // cap - a pure move, gates green in between): the pinned map's slot
