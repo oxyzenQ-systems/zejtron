@@ -1154,7 +1154,22 @@ honesty contract, not a quiet-shape detail); and the floor
 assertion reads the MASK SHAPE (the label line carrying open-path
 AND no `open-path capability named down` in the trace) - a green
 verdict now requires the capability's own honest seat, never a
-refusal's words. The lesson rides beside the fix: a verification
+refusal's words. And the board the fix rode in on is the proof
+BOTH directions - the thing the estate's verification doctrine is
+for: the capability rides and the real path-only row renders on
+5.15.0 (the floor micro-VM and the jammy witness), 6.1, 6.6, 6.8
+(the noble witness and the C77 root lane's live window, clock-step
+21 ns beside it), while on the 7.3.9 -O3 line the census names the
+boundary in the door's own words - the seat check passes (the ring,
+the gate, the identity math all proven by the op=1 record that came
+back) and `census ran=0`: the kretprobe at do_sys_openat2 never
+fires there, the anchor-silent class the write probe's own history
+carries, named by the instrument instead of guessed at. The floor
+assertion now speaks per-dialect: the absolute law on 5.15.0 (the
+corpus vouches it, the capability MUST ride), the carried verdict -
+ride or named-down-with-census - everywhere else, and a summary
+carrying neither is a drift the leg refuses. The lesson rides
+beside the fix: a verification
 door must be able to PASS or FAIL, and only the record itself is
 the proof - a lane that reads any substring a failure can also
 print has not verified anything.

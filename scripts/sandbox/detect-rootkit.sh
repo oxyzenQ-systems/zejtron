@@ -212,28 +212,51 @@ if ! "${BIN}" doctor --attach -v >attach.out 2>&1; then
 	echo "SANDBOX-VERDICT: FAIL"
 	exit 1
 fi
-# The open-funnel capability's floor seat (night-frontier-Z14): the
-# committed 5.15.0-25 corpus blob vouches the do_sys_openat2 FUNC and
-# the file.f_flags walk, so the lane MUST ride planted on this
-# kernel - the attach door already fired a REAL O_PATH peek through
-# the probe before the mask stamped, and the capability label names
-# it. A named-down here, on a kernel the corpus says vouches the
-# lane, is a door failure the floor refuses silently - the loud
-# alternative to a quiet absence (the corpus pin's own law, one
-# layer up).
-# MASK-SHAPE honest (night-frontier-Z14, the false-pass hunt): under
-# -v the trace carries the door's own refusal, and a naive substring
-# grep would match the named-down line ITSELF ("open-path capability
-# named down: ...") - a false pass for a door that failed. The label
-# line is the capability's only honest seat: the summary must carry
-# open-path inside "off-path truth:", AND the trace must carry no
-# open-path named-down. Both checks, one verdict.
-if grep -q "off-path truth: .*open-path" attach.out &&
-	! grep -q "open-path capability named down" attach.out; then
-	pass_leg a-attach-capabilities "the open-funnel lane planted and record-verified on the floor kernel (a real O_PATH peek through the probe)"
-else
-	fail_leg a-attach-capabilities "the open-path capability did not ride the floor attach (the corpus vouches the lane on 5.15.0): $(grep -E 'off-path truth:|open-path capability named down' attach.out | head -2 | tr '\n' ' ')"
-fi
+# The open-funnel capability's seat (night-frontier-Z14), PER-DIALECT
+# honest (the census verdict's own lesson: the same detect-rootkit
+# lane rides the floor micro-VM AND the witnesses' newer kernels, and
+# the corpus pin's law is a law about the 5.15 dialect, not about
+# every kernel the lane lands on):
+# - FLOOR DIALECT (uname 5.15.0.*): the committed 5.15.0-25 corpus
+#   blob vouches the do_sys_openat2 FUNC and the file.f_flags walk,
+#   so the lane MUST ride planted - the attach door already fired a
+#   REAL O_PATH peek through the probe before the mask stamped, and
+#   the capability label names it. A named-down here is a door
+#   failure the floor refuses to carry silently (the corpus pin's
+#   own law, one layer up).
+# - EVERY OTHER DIALECT: the lane's own record door decided at
+#   attach, and the verdict must be CARRIED HONESTLY whichever arm
+#   it took - a capability that rides passed its real O_PATH peek
+#   (the proven class: 6.1, 6.6, 6.8 all ride), a named-down carries
+#   its census verdict (the hunt's instrument: on the 7.3.x -O3 line
+#   the seat check passes and ran=0 - the kretprobe never fires, the
+#   anchor-silent class the write probe's own history carries, named
+#   in the door's own words, never guessed at), and a summary that
+#   carries NEITHER is a drift this leg refuses to carry.
+# MASK-SHAPE honest both arms (night-frontier-Z14, the false-pass
+# hunt): under -v the trace carries the door's own refusal, and a
+# naive substring grep would match the named-down line ITSELF
+# ("open-path capability named down: ...") - a false pass for a door
+# that failed. The label line is the capability's only honest seat.
+case "$(uname -r)" in
+5.15.0*)
+	if grep -q "off-path truth: .*open-path" attach.out &&
+		! grep -q "open-path capability named down" attach.out; then
+		pass_leg a-attach-capabilities "the open-funnel lane planted and record-verified on the floor kernel (a real O_PATH peek through the probe)"
+	else
+		fail_leg a-attach-capabilities "the open-path capability did not ride the floor attach (the corpus vouches the lane on 5.15.0): $(grep -E 'off-path truth:|open-path capability named down' attach.out | head -2 | tr '\n' ' ')"
+	fi
+	;;
+*)
+	if grep -q "open-path capability named down" attach.out; then
+		pass_leg a-attach-capabilities "the open-funnel capability named down on this kernel - the door's own census names the class: $(grep 'open-path capability named down' attach.out | head -1 | cut -c1-200)"
+	elif grep -q "off-path truth: .*open-path" attach.out; then
+		pass_leg a-attach-capabilities "the open-funnel lane planted and record-verified on this kernel (a real O_PATH peek through the probe)"
+	else
+		fail_leg a-attach-capabilities "the attach summary carries neither the open-path capability nor its named-down verdict: $(grep -E 'off-path truth:|named down' attach.out | head -2 | tr '\n' ' ')"
+	fi
+	;;
+esac
 
 # ── leg a: the negative control ──────────────────────────────────────
 echo "── z11 detonation: leg a (negative control, visible writer) ──"

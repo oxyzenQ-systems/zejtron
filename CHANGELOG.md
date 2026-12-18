@@ -141,7 +141,18 @@ v11.0.0
   ran); and the floor assertion reads the MASK SHAPE (the label
   line carrying open-path AND no open-path named-down in the
   trace) - a green verdict now requires the capability's own
-  honest seat, never a refusal's words.
+  honest seat, never a refusal's words. The board the fix rode
+  in on is the proof both directions: the capability rides and
+  the real path-only row renders on 5.15.0 (floor + jammy
+  witness), 6.1, 6.6, 6.8 (noble witness + the C77 live window),
+  and on 7.3.9 the census names the boundary in the door's own
+  words - the seat check passes and ran=0, the kretprobe never
+  fires on the -O3 line (the anchor-silent class the write probe's
+  own history carries), the capability named down by its own
+  instrument, never guessed at. The floor assertion now speaks
+  per-dialect (the absolute law on 5.15.0, the carried verdict -
+  ride or named-down-with-census - everywhere else, and a summary
+  carrying neither is a drift the leg refuses).
 - **camera: the stamp's own error bar - the clock-step truth
   (night-frontier-Z14).** "Nanosecond precision" is a claim every
   vendor prints and none measures; the stamps' resolution regime
