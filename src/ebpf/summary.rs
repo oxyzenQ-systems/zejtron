@@ -85,7 +85,7 @@ pub(crate) fn attach_success_summary(
     // class). A camera that changed arms without saying so would be
     // the silent-drift class the estate refuses everywhere else.
     let writev_clause = if writev_sys_arm {
-        "tracepoints sched/sched_process_exec + \
+        "probes attached: tracepoints sched/sched_process_exec + \
          sock/inet_sock_set_state + sched/sched_process_exit (the post-mortem \
          exit probe) + raw_syscalls/sys_enter (the write probe, verified by its \
          own recorded write + the vectorized-write probe's syscall-plane arm, \
@@ -93,7 +93,7 @@ pub(crate) fn attach_success_summary(
          on this kernel), kprobes vfs_open + "
             .to_owned()
     } else {
-        "tracepoints sched/sched_process_exec + \
+        "probes attached: tracepoints sched/sched_process_exec + \
          sock/inet_sock_set_state + sched/sched_process_exit (the post-mortem \
          exit probe) + raw_syscalls/sys_enter (the write probe, verified by its \
          own recorded write), kprobes vfs_open + "
