@@ -204,6 +204,13 @@ echo "── z11 detonation: attach (root, the lane the legs ride) ──"
 # a capability named down is a fact either way, but the REASON a
 # named-down carries is the diagnosis the silent-anchor hunt needs.
 if ! "${BIN}" doctor --attach -v >attach.out 2>&1; then
+	# The refusal is LOUD (the census lesson: a refusal without its
+	# reason is the mute class the write door's own enrichment
+	# exists to prevent): the -v trace carries every door's verdict,
+	# so the leg relays the tail before it fails - the board reads
+	# the reason, never a bare exit code.
+	echo "── z11 attach refusal trace (attach.out tail) ──"
+	tail -30 attach.out || true
 	fail_leg a-attach "the attach itself refused on the floor kernel (binary ${BIN})"
 	fail_leg b-pidhide "skipped (no camera)"
 	fail_leg c-silent-deletion "skipped (no camera)"
