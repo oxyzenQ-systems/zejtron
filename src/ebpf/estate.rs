@@ -380,6 +380,11 @@ pub fn mask_consistency_verdict(
             super::PIN_PROG_MEMBACKED,
             super::PIN_LINK_MEMBACKED,
         ),
+        (
+            OFFPATH_BIT_OPENPATH,
+            super::PIN_PROG_OPENPATH,
+            super::PIN_LINK_OPENPATH,
+        ),
     ] {
         let both_pins = pin_present(program_pin) && pin_present(link_pin);
         let mask_claims = mask & bit != 0;
@@ -410,6 +415,9 @@ pub(crate) fn offpath_pin_bit(pin: &str) -> Option<u64> {
         crate::ebpf::PIN_PROG_IOURING | crate::ebpf::PIN_LINK_IOURING => Some(OFFPATH_BIT_IOURING),
         crate::ebpf::PIN_PROG_MEMBACKED | crate::ebpf::PIN_LINK_MEMBACKED => {
             Some(OFFPATH_BIT_MEMBACKED)
+        }
+        crate::ebpf::PIN_PROG_OPENPATH | crate::ebpf::PIN_LINK_OPENPATH => {
+            Some(OFFPATH_BIT_OPENPATH)
         }
         _ => None,
     }

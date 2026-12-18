@@ -146,6 +146,9 @@ fn the_mask_bits_are_distinct_and_total() {
     assert_eq!(OFFPATH_BIT_SPLICE, 2);
     assert_eq!(OFFPATH_BIT_IOURING, 4);
     assert_eq!(OFFPATH_BIT_MEMBACKED, 8);
+    // The open-funnel lane's bit (night-frontier-Z14): the O_PATH
+    // close - a capability bit like every off-path lane's own.
+    assert_eq!(OFFPATH_BIT_OPENPATH, 32);
     assert_ne!(OFFPATH_BIT_DIRTY & OFFPATH_BIT_SPLICE, 1);
 }
 
@@ -156,7 +159,11 @@ fn the_mask_verdict_demands_pins_for_every_claimed_bit() {
     // set with no claimed bit refuses the same way (an orphan the
     // named-down unplant failed to take down).
     let absent = |pin: &str| -> bool { pin.ends_with("nothing") };
-    let mask = OFFPATH_BIT_DIRTY | OFFPATH_BIT_SPLICE | OFFPATH_BIT_IOURING | OFFPATH_BIT_MEMBACKED;
+    let mask = OFFPATH_BIT_DIRTY
+        | OFFPATH_BIT_SPLICE
+        | OFFPATH_BIT_IOURING
+        | OFFPATH_BIT_MEMBACKED
+        | OFFPATH_BIT_OPENPATH;
     let error = mask_consistency_verdict(mask, &absent).expect_err("claims without pins refuse");
     assert!(error.contains("disagrees with the pins"), "{error}");
 

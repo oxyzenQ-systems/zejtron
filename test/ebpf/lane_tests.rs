@@ -69,9 +69,10 @@ fn the_presence_verdict_counts_only_the_core_pins() {
         .filter(|p| crate::ebpf::estate::offpath_pin_bit(p).is_some())
         .collect();
     // The estate's own shape: twenty-four core pins (eight links,
-    // eight progs, eight maps) and the eight off-path entries.
+    // eight progs, eight maps) and the ten capability entries (the
+    // off-path set grown by the open-funnel pair, night-frontier-Z14).
     assert_eq!(core.len(), 24);
-    assert_eq!(offpath.len(), 8);
+    assert_eq!(offpath.len(), 10);
     // The verdict's input set carries the whole core camera ...
     assert!(core.contains(&PIN_MAP_GENERATION));
     assert!(core.contains(&PIN_PROG));
@@ -80,6 +81,7 @@ fn the_presence_verdict_counts_only_the_core_pins() {
     // ... and none of the named-down-able off-path entries.
     assert!(offpath.contains(&PIN_PROG_DIRTY));
     assert!(offpath.contains(&PIN_LINK_MEMBACKED));
+    assert!(offpath.contains(&PIN_PROG_OPENPATH));
     assert!(
         core.iter()
             .all(|p| crate::ebpf::estate::offpath_pin_bit(p).is_none())
@@ -271,14 +273,18 @@ fn pin_constants_carry_the_removal_order() {
     assert_eq!(ALL_PINS[25], PIN_LINK_SPLICE);
     assert_eq!(ALL_PINS[26], PIN_LINK_IOURING);
     assert_eq!(ALL_PINS[27], PIN_LINK_MEMBACKED);
-    assert_eq!(ALL_PINS[28], PIN_PROG_DIRTY);
-    assert_eq!(ALL_PINS[29], PIN_PROG_SPLICE);
-    assert_eq!(ALL_PINS[30], PIN_PROG_IOURING);
-    assert_eq!(ALL_PINS[31], PIN_PROG_MEMBACKED);
+    // The open-funnel pair (night-frontier-Z14): links lead, programs
+    // follow - the same removal order every set keeps.
+    assert_eq!(ALL_PINS[28], PIN_LINK_OPENPATH);
+    assert_eq!(ALL_PINS[29], PIN_PROG_DIRTY);
+    assert_eq!(ALL_PINS[30], PIN_PROG_SPLICE);
+    assert_eq!(ALL_PINS[31], PIN_PROG_IOURING);
+    assert_eq!(ALL_PINS[32], PIN_PROG_MEMBACKED);
+    assert_eq!(ALL_PINS[33], PIN_PROG_OPENPATH);
     assert_eq!(
         ALL_PINS.len(),
-        32,
-        "thirty-two pins: 12 links, 12 programs, 8 maps"
+        34,
+        "thirty-four pins: 13 links, 13 programs, 8 maps"
     );
     for pin in ALL_PINS {
         assert!(

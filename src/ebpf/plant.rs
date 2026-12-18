@@ -14,25 +14,15 @@
 //! ride the pin constants in [`super`] (the one directory contract).
 
 use aya::Ebpf;
-use aya::maps::Array;
-use aya::maps::Map;
-use aya::maps::MapData;
 
-use super::btf;
-use super::btf_unlink::UnlinkLane;
-use super::events::{
-    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_IO_KIOCB_FILE,
-    OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
-    OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_UNLINK_DENTRY_ARG,
-};
 use super::{
     PIN_LINK, PIN_LINK_DIRTY, PIN_LINK_EXIT, PIN_LINK_IOURING, PIN_LINK_MEMBACKED, PIN_LINK_OPEN,
-    PIN_LINK_RENAME, PIN_LINK_SOCK, PIN_LINK_SPLICE, PIN_LINK_UNLINK, PIN_LINK_WRITE,
-    PIN_LINK_WRITEV, PIN_MAP_DROP_CENSUS, PIN_MAP_FILE_EVENTS, PIN_MAP_GENERATION, PIN_MAP_OFFSETS,
-    PIN_MAP_PROC_EVENTS, PIN_MAP_SOCK_EVENTS, PIN_MAP_STATS, PIN_MAP_TRACKED_INODES, PIN_PROG,
-    PIN_PROG_DIRTY, PIN_PROG_EXIT, PIN_PROG_IOURING, PIN_PROG_MEMBACKED, PIN_PROG_OPEN,
-    PIN_PROG_RENAME, PIN_PROG_SOCK, PIN_PROG_SPLICE, PIN_PROG_UNLINK, PIN_PROG_WRITE,
-    PIN_PROG_WRITEV,
+    PIN_LINK_OPENPATH, PIN_LINK_RENAME, PIN_LINK_SOCK, PIN_LINK_SPLICE, PIN_LINK_UNLINK,
+    PIN_LINK_WRITE, PIN_LINK_WRITEV, PIN_MAP_DROP_CENSUS, PIN_MAP_FILE_EVENTS, PIN_MAP_GENERATION,
+    PIN_MAP_OFFSETS, PIN_MAP_PROC_EVENTS, PIN_MAP_SOCK_EVENTS, PIN_MAP_STATS,
+    PIN_MAP_TRACKED_INODES, PIN_PROG, PIN_PROG_DIRTY, PIN_PROG_EXIT, PIN_PROG_IOURING,
+    PIN_PROG_MEMBACKED, PIN_PROG_OPEN, PIN_PROG_OPENPATH, PIN_PROG_RENAME, PIN_PROG_SOCK,
+    PIN_PROG_SPLICE, PIN_PROG_UNLINK, PIN_PROG_WRITE, PIN_PROG_WRITEV,
 };
 use crate::output::verbose::vlog;
 
@@ -161,6 +151,15 @@ pub(super) const IOURING_TRACEPOINT_EVENT: &str = "io_uring_submit_sqe";
 /// the attach-symbol sibling of the writev law.
 pub(super) const MEMBACKED_PROGRAM: &str = "membacked_fault_probe";
 
+/// The open-funnel probe's program name (night-frontier-Z14, the
+/// O_PATH close) - the ELF symbol in ebpf/src/openpath.rs. The
+/// attach symbol is the btf_openpath lane's own constant
+/// (do_sys_openat2), the one syscall-plane funnel the committed
+/// corpus proves present on every dialect; the program anchors at
+/// its RETURN, so the signature churn across the span cannot touch
+/// it.
+pub(super) const OPENPATH_PROGRAM: &str = "openpath_probe";
+
 /// The tracked_inodes filter map name in the probe object.
 pub(super) const MAP_TRACKED_INODES: &str = "tracked_inodes";
 
@@ -191,6 +190,7 @@ pub(super) fn plant(
     dirty: Option<&super::btf_offpath::DirtyAnchor>,
     iouring: Option<&super::btf_offpath::IouringLane>,
     membacked: Option<&super::btf_offpath::MemBackedLane>,
+    openpath: Option<&super::btf_openpath::OpenPathLane>,
 ) -> Result<(), String> {
     plant_tracepoint(
         bpf,
@@ -310,6 +310,26 @@ pub(super) fn plant(
             "memory-backed capability named down (no vouchable shared-write-fault arm in this kernel's BTF)"
         );
     }
+    // The open-funnel rung (night-frontier-Z14, the O_PATH close):
+    // the lane's verified anchor plants the one kretprobe - the
+    // plant_kprobe helper serves both kinds, the program's own
+    // section name (kretprobe/do_sys_openat2) carries the kind; a
+    // host whose BTF carries no vouchable funnel or f_flags walk
+    // names the capability down.
+    if openpath.is_some() {
+        plant_kprobe(
+            bpf,
+            OPENPATH_PROGRAM,
+            super::btf_openpath::OPENPATH_SYMBOL,
+            PIN_PROG_OPENPATH,
+            PIN_LINK_OPENPATH,
+        )?;
+    } else {
+        vlog!(
+            "engine",
+            "open-path capability named down (no vouchable do_sys_openat2 funnel or file.f_flags walk in this kernel's BTF)"
+        );
+    }
     bpf.take_map(MAP_STATS)
         .ok_or_else(|| format!("the probe object carries no '{MAP_STATS}' map"))?
         .pin(PIN_MAP_STATS)
@@ -359,174 +379,6 @@ pub(super) fn plant(
     Ok(())
 }
 
-/// Write the BTF-parsed offsets through the pin, slot by slot in the
-/// events.rs order: the struct-walk slots the file probes read, from
-/// the host's own BTF, plus the two anchor slots the unlink/rename
-/// lane's symbol walk resolved
-/// (the vfs_unlink dentry argument index and the renamedata
-/// old_dentry member offset), written through the OFF_SLOT_*
-/// constants so a contract drift names its slot. Every write error
-/// names the slot.
-pub(super) fn write_offsets(
-    offsets: &btf::ProbeOffsets,
-    lane: &UnlinkLane,
-    offpath: Option<&super::btf_offpath::OffPathOffsets>,
-    iouring: Option<&super::btf_offpath::IouringLane>,
-    identity: &btf::IdentityOffsets,
-    membacked: Option<&super::btf_offpath::MemBackedLane>,
-) -> Result<(), String> {
-    vlog!(
-        "engine",
-        "writing the BTF-parsed offsets into the pinned map"
-    );
-    let map_data = MapData::from_pin(PIN_MAP_OFFSETS)
-        .map_err(|e| format!("pinned offsets map {PIN_MAP_OFFSETS}: {e}"))?;
-    let mut owned = Map::Array(map_data);
-    let mut map: Array<_, u64> = Array::try_from(&mut owned)
-        .map_err(|e| format!("the pinned offsets map is not an array: {e}"))?;
-    // The write list IS the parsed array, slot = index: the contract
-    // between btf.rs (the values, built in slot order) and events.rs
-    // (the OFF_SLOT_* indices) is slot-alignment itself, so this loop
-    // structurally cannot lag it (the night-hunter-3 lesson: a
-    // lagging writer once left the fd-walk slots zero on every host).
-    // A value the map cannot hold fails right here, by slot, never
-    // silently.
-    for (slot, value) in offsets.iter().enumerate() {
-        map.set(slot as u32, value, 0)
-            .map_err(|e| format!("offsets[{slot}] write failed: {e}"))?;
-    }
-    // The two anchor slots, by their own constants: the night-hunter-3
-    // lesson names the failure class a lagging writer breeds, so the
-    // non-contiguous tail is written by the same OFF_SLOT_* contract
-    // the BPF readers use - a renumber names itself here.
-    set_slot(
-        &mut map,
-        OFF_SLOT_UNLINK_DENTRY_ARG,
-        u64::from(lane.dentry_arg),
-    )?;
-    set_slot(
-        &mut map,
-        OFF_SLOT_RENAMEDATA_OLD_DENTRY,
-        lane.old_dentry_offset,
-    )?;
-    // The where-did-it-go walk's three slots (night-frontier-Z13), by
-    // their own constants: they ride only when the lane's arm
-    // verified - a host whose BTF cannot vouch the walk leaves them
-    // zero, and every rename record's new_name field then rides the
-    // honest named absence (the record-verify door below can also
-    // zero them post-verification, by the same slots).
-    if let Some(walk) = lane.new_name {
-        set_slot(
-            &mut map,
-            OFF_SLOT_RENAMEDATA_NEW_DENTRY,
-            walk.new_dentry_offset,
-        )?;
-        set_slot(&mut map, OFF_SLOT_DENTRY_D_NAME, walk.dentry_d_name_offset)?;
-        set_slot(&mut map, OFF_SLOT_QSTR_NAME, walk.qstr_name_offset)?;
-    }
-    // The off-path slots (night-frontier-Z7, D4), by their own
-    // constants: the dirty pair and the io_kiocb hop ride only when
-    // their lanes verified - a named-down capability leaves the
-    // slots zero, and its program is never attached.
-    if let Some(offpath) = offpath {
-        let dirty_pair = [
-            (OFF_SLOT_PAGE_MAPPING, offpath.page_mapping),
-            (OFF_SLOT_ADDR_SPACE_HOST, offpath.address_space_host),
-        ];
-        for (slot, value) in dirty_pair {
-            let Some(value) = value else {
-                return Err(format!(
-                    "the off-path offsets parse lost the slot {slot} the anchor verified - refusing"
-                ));
-            };
-            map.set(slot, &value, 0)
-                .map_err(|e| format!("offsets[{slot}] write failed: {e}"))?;
-        }
-    }
-    if let Some(lane) = iouring {
-        map.set(OFF_SLOT_IO_KIOCB_FILE, &lane.io_kiocb_file_offset, 0)
-            .map_err(|e| format!("offsets[{OFF_SLOT_IO_KIOCB_FILE}] write failed: {e}"))?;
-    }
-    // The identity-walk slots (night-frontier-Z8, D5), by their own
-    // constants: the netns chain every record rides - written
-    // EXPLICITLY, never by array position (the same law the anchors
-    // and the off-path hops ride; the core array ride above covers
-    // slots 0..12 and must never grow into this tail). Identity is
-    // CORE: the parse already refused by name at the attach boundary,
-    // so these slots always carry verified values when the estate
-    // plants.
-    for (slot, value) in [
-        (
-            super::events::OFF_SLOT_TASK_NSPROXY,
-            identity[btf::IDENT_SLOT_TASK_NSPROXY],
-        ),
-        (
-            super::events::OFF_SLOT_NSPROXY_NET,
-            identity[btf::IDENT_SLOT_NSPROXY_NET],
-        ),
-        (
-            super::events::OFF_SLOT_NET_NS,
-            identity[btf::IDENT_SLOT_NET_NS],
-        ),
-        (
-            super::events::OFF_SLOT_NS_COMMON_INUM,
-            identity[btf::IDENT_SLOT_NS_COMMON_INUM],
-        ),
-    ] {
-        map.set(slot, &value, 0)
-            .map_err(|e| format!("offsets[{slot}] write failed: {e}"))?;
-    }
-    // The memory-backed walk slots (night-frontier-Z9, D6), by their
-    // own constants. They ride only when the ladder verified; a
-    // named-down capability leaves the slots zero, and its program
-    // is never attached (the io_uring lane's own shape).
-    if let Some(lane) = membacked {
-        for (slot, value) in [
-            (
-                super::events::OFF_SLOT_VM_FAULT_PAGE,
-                lane.vm_fault_page_offset,
-            ),
-            (
-                super::events::OFF_SLOT_SUPER_BLOCK_S_TYPE,
-                lane.sb_type_offset,
-            ),
-            (super::events::OFF_SLOT_FS_TYPE_NAME, lane.fst_name_offset),
-        ] {
-            map.set(slot, &value, 0)
-                .map_err(|e| format!("offsets[{slot}] write failed: {e}"))?;
-        }
-    }
-    Ok(())
-}
-
-/// One offsets-map slot write, its error naming the slot - the
-/// write_offsets tail's shared shape (a drift or refusal names its
-/// slot, never a bare map error).
-fn set_slot(map: &mut Array<&mut MapData, u64>, slot: u32, value: u64) -> Result<(), String> {
-    map.set(slot, &value, 0)
-        .map_err(|e| format!("offsets[{slot}] write failed: {e}"))
-}
-
-/// Zero the where-did-it-go walk's three offsets slots (night-
-/// frontier-Z13): the rename record's new-name arm's NAMED-DOWN
-/// shape. The record-verify door calls this when a real rename's
-/// record does not carry the destination name it must - the walk
-/// cannot be trusted on this host, so the slots go to zero and the
-/// probe's zero-gate turns every rename record's new_name field into
-/// the honest absence (the unplant_offpath_capability twin for a
-/// FIELD capability: nothing to unplant, the slots themselves stand
-/// down).
-pub(super) fn zero_rename_name_slots() -> Result<(), String> {
-    let map_data = MapData::from_pin(PIN_MAP_OFFSETS)
-        .map_err(|e| format!("pinned offsets map {PIN_MAP_OFFSETS}: {e}"))?;
-    let mut owned = Map::Array(map_data);
-    let mut map: Array<&mut MapData, u64> = Array::try_from(&mut owned)
-        .map_err(|e| format!("the pinned offsets map is not an array: {e}"))?;
-    set_slot(&mut map, OFF_SLOT_RENAMEDATA_NEW_DENTRY, 0)?;
-    set_slot(&mut map, OFF_SLOT_DENTRY_D_NAME, 0)?;
-    set_slot(&mut map, OFF_SLOT_QSTR_NAME, 0)
-}
-
 /// Unplant ONE off-path capability (night-frontier-Z7, D4): the
 /// record verification failed for it, so its pins come down - the
 /// pinned links first (the detach law: an interrupted cleanup leaves
@@ -539,6 +391,7 @@ pub(super) fn unplant_offpath_capability(bit: u64) -> Result<usize, String> {
         super::estate::OFFPATH_BIT_SPLICE => &[PIN_PROG_SPLICE, PIN_LINK_SPLICE],
         super::estate::OFFPATH_BIT_IOURING => &[PIN_PROG_IOURING, PIN_LINK_IOURING],
         super::estate::OFFPATH_BIT_MEMBACKED => &[PIN_PROG_MEMBACKED, PIN_LINK_MEMBACKED],
+        super::estate::OFFPATH_BIT_OPENPATH => &[PIN_PROG_OPENPATH, PIN_LINK_OPENPATH],
         _ => return Err(format!("unknown off-path capability bit {bit}")),
     };
     let mut removed = 0usize;
@@ -561,3 +414,10 @@ pub(super) fn unplant_offpath_capability(bit: u64) -> Result<usize, String> {
 
 mod attach;
 use attach::{plant_kprobe, plant_tracepoint};
+
+// The offsets-map writer (night-frontier-Z14's split at the 600-LOC
+// cap - a pure move, gates green in between): the pinned map's slot
+// writes, by OFF_SLOT_* constant. The re-export keeps the loader's
+// path as it was.
+mod offsets;
+pub(super) use offsets::{write_offsets, zero_rename_name_slots};

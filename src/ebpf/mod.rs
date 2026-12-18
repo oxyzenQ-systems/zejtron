@@ -115,6 +115,13 @@ pub const PIN_PROG_MEMBACKED: &str = "/sys/fs/bpf/zejtron/membacked_probe";
 /// Link pin - the memory-backed fault probe's attachment.
 pub const PIN_LINK_MEMBACKED: &str = "/sys/fs/bpf/zejtron/membacked_probe_link";
 
+/// Program pin - the open-funnel probe (night-frontier-Z14, the
+/// O_PATH close): the do_sys_openat2 kretprobe, role-named like
+/// every capability pin.
+pub const PIN_PROG_OPENPATH: &str = "/sys/fs/bpf/zejtron/openpath_probe";
+/// Link pin - the open-funnel probe's attachment.
+pub const PIN_LINK_OPENPATH: &str = "/sys/fs/bpf/zejtron/openpath_probe_link";
+
 /// Link pin - the rename probe's attach link.
 pub const PIN_LINK_RENAME: &str = "/sys/fs/bpf/zejtron/rename_probe_link";
 
@@ -153,14 +160,16 @@ pub const PIN_MAP_GENERATION: &str = "/sys/fs/bpf/zejtron/generation";
 
 /// Every pin the attach lane plants, in removal order (every link
 /// precedes its own program - unlinking a link detaches it; the
-/// core links lead). Thirty-two pins: one link/program pair per
+/// core links lead). Thirty-four pins: one link/program pair per
 /// probe (the exec tracepoint, the sock tracepoint, the five file
 /// probes - the open
 /// probe, the write probe, the writev probe, and since
 /// night-frontier-2 the unlink and rename probes - and the
-/// post-mortem exit tracepoint, plus the four off-path probes: the
-/// dirty anchor, the splice probe, the io_uring probe, and since
-/// night-frontier-Z9 the memory-backed fault probe) and eight maps
+/// post-mortem exit tracepoint, plus the five capability probes: the
+/// dirty anchor, the splice probe, the io_uring probe, since
+/// night-frontier-Z9 the memory-backed fault probe, and since
+/// night-frontier-Z14 the open-funnel kretprobe - the O_PATH close)
+/// and eight maps
 /// (stats, sock_events, proc_events, tracked_inodes, file_events,
 /// offsets, the drop census, and since night-frontier-Z2 the
 /// generation stamp). The exec probe reuses its
@@ -177,8 +186,10 @@ pub const PIN_MAP_GENERATION: &str = "/sys/fs/bpf/zejtron/generation";
 /// generation stamp joined when the estate had to prove it is this
 /// boot's own camera, thirty from night-frontier-Z7 (the
 /// off-path trio), thirty-two from night-frontier-Z9 (the
-/// memory-backed fault probe, the tmpfs residual's closer).
-pub const ALL_PINS: [&str; 32] = [
+/// memory-backed fault probe, the tmpfs residual's closer),
+/// thirty-four from night-frontier-Z14 (the open-funnel kretprobe,
+/// the O_PATH peeks' closer).
+pub const ALL_PINS: [&str; 34] = [
     PIN_LINK,
     PIN_LINK_SOCK,
     PIN_LINK_OPEN,
@@ -207,10 +218,12 @@ pub const ALL_PINS: [&str; 32] = [
     PIN_LINK_SPLICE,
     PIN_LINK_IOURING,
     PIN_LINK_MEMBACKED,
+    PIN_LINK_OPENPATH,
     PIN_PROG_DIRTY,
     PIN_PROG_SPLICE,
     PIN_PROG_IOURING,
     PIN_PROG_MEMBACKED,
+    PIN_PROG_OPENPATH,
 ];
 
 /// True when every pin of a complete attach exists. A partial pin
@@ -534,6 +547,10 @@ pub mod ringbuf;
 pub mod summary;
 pub mod tracked;
 mod verify_offpath;
+mod verify_openpath;
+/// The rename record's where-did-it-go door (night-frontier-Z13):
+/// a real rename must come back carrying its destination name
+/// before the arm's slots stay planted.
 mod verify_rename;
 mod verify_write;
 

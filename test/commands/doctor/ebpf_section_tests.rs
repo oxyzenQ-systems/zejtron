@@ -162,10 +162,12 @@ fn pins_row_lists_every_pin_in_planting_order() {
             "splice_probe_link",
             "iouring_probe_link",
             "membacked_probe_link",
+            "openpath_probe_link",
             "dirty_probe",
             "splice_probe",
             "iouring_probe",
-            "membacked_probe"
+            "membacked_probe",
+            "openpath_probe"
         ]
     );
 }

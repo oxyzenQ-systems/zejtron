@@ -78,10 +78,10 @@ fn estate_counts_classify_the_whole_pin_estate() {
     // printing a wrong count.
     let (programs, links, maps) = crate::ebpf::summary::estate_counts();
     assert_eq!(
-        programs, 12,
-        "the estate plants twelve probe programs (the off-path set: dirty, splice, io_uring, memory-backed)"
+        programs, 13,
+        "the estate plants thirteen probe programs (the capability set: dirty, splice, io_uring, memory-backed, open-path)"
     );
-    assert_eq!(links, 12, "every program rides one link pin");
+    assert_eq!(links, 13, "every program rides one link pin");
     assert_eq!(maps, 8, "the estate plants eight maps");
     assert_eq!(
         programs + links + maps,
@@ -115,8 +115,8 @@ fn attach_success_default_is_one_quiet_line() {
     assert!(!concise.contains(PIN_DIR), "no pin directory: {concise}");
     assert!(!concise.contains("BTF"), "no BTF detail: {concise}");
     // The shape it DOES carry: the counts and the camera posture.
-    assert!(concise.contains("12 programs"));
-    assert!(concise.contains("12 links"));
+    assert!(concise.contains("13 programs"));
+    assert!(concise.contains("13 links"));
     assert!(concise.contains("8 maps"));
     assert!(concise.contains("probes attached successfully"));
     // The off-path truth rides the quiet line (night-frontier-Z7,

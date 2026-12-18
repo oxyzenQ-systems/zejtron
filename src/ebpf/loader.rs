@@ -340,6 +340,26 @@ pub fn attach() -> Result<String, String> {
             None
         }
     };
+    // The open-funnel lane (night-frontier-Z14, the O_PATH close):
+    // the do_sys_openat2 FUNC seat and the f_flags member walk, from
+    // the same BTF blob. ADDITIVE like every capability lane: a host
+    // whose BTF carries neither vouchable fact names the capability
+    // down and plants nothing for it.
+    let openpath_lane = match super::btf_openpath::verify_openpath_lane_in(&btf_data) {
+        Ok(lane) => {
+            vlog!(
+                "btf",
+                "open-funnel anchor verified from BTF: do_sys_openat2 (file.f_flags at \
+                 {flags}, the O_PATH filter's hop)",
+                flags = lane.f_flags_offset
+            );
+            Some(lane)
+        }
+        Err(error) => {
+            vlog!("btf", "open-path capability named down: {error}");
+            None
+        }
+    };
 
     // 1.8. The mount prerequisites (night-improve-61): the tracepoint
     //      attaches resolve through tracefs and the pins live on
@@ -426,7 +446,10 @@ pub fn attach() -> Result<String, String> {
     );
     let mut bpf = Ebpf::load(camera_object::PROBE_ELF)
         .map_err(|e| fail(format!("the probe object failed to load: {e}")))?;
-    vlog!("engine", "probe object loaded - planting eight programs");
+    vlog!(
+        "engine",
+        "probe object loaded - planting the program estate"
+    );
 
     let attach_result = plant::plant(
         &mut bpf,
@@ -434,6 +457,7 @@ pub fn attach() -> Result<String, String> {
         dirty_anchor.as_ref(),
         iouring_lane.as_ref().filter(|_| iouring_seated),
         membacked_lane.as_ref(),
+        openpath_lane.as_ref(),
     );
     match attach_result {
         Ok(()) => {
@@ -449,6 +473,7 @@ pub fn attach() -> Result<String, String> {
                 iouring_lane.as_ref().filter(|_| iouring_seated),
                 &identity_offsets,
                 membacked_lane.as_ref(),
+                openpath_lane.as_ref(),
             ) {
                 return Err(fail(e));
             }
@@ -510,6 +535,28 @@ pub fn attach() -> Result<String, String> {
                     Err(reason) => {
                         super::plant::zero_rename_name_slots().map_err(fail)?;
                         vlog!("engine", "rename new-name named down: {reason}");
+                    }
+                }
+            }
+            // The open-funnel door (night-frontier-Z14): a real O_PATH
+            // peek of a tracked scratch must come back through the
+            // probe before the capability is claimed - the write
+            // probe's own record-verify doctrine, the silent-anchor
+            // killer. A failure unplants the probe's pins and names
+            // the capability down (the additive lanes' law), never an
+            // attach refusal; the bit stays off so the drain-boundary
+            // compare skips the zeroed slot (the named-down posture).
+            if openpath_lane.is_some() {
+                match super::verify_openpath::verify_openpath_probe() {
+                    Ok(()) => {
+                        offpath_mask |= super::estate::OFFPATH_BIT_OPENPATH;
+                    }
+                    Err(reason) => {
+                        super::plant::unplant_offpath_capability(
+                            super::estate::OFFPATH_BIT_OPENPATH,
+                        )
+                        .map_err(fail)?;
+                        vlog!("engine", "open-path capability named down: {reason}");
                     }
                 }
             }

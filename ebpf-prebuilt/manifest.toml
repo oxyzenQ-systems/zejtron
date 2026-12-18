@@ -19,10 +19,10 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-18T13:50:20Z"
+generated = "2026-12-18T13:56:10Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "ab021d2347e64a6b5cee11837738a620b2c1b587de4b630b066a973226e7247d"
+ebpf_tree_blake3 = "90b51bc53cdc34309893b19ed580e74202ecf8343a0465b1973081a355dca524"
 built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
