@@ -1061,6 +1061,130 @@ modules, 108 built-in, 108 sysfs entries)` on this repo's own
 module-less runner, the hidden verdict bold red beside the ID
 plane's own vocabulary.
 
+**33. The open-funnel close - the O_PATH peek truth** (night-
+frontier-Z14; `ebpf/src/openpath.rs` - the kretprobe, the BTF lane
+`src/ebpf/btf_openpath.rs`, the record door `src/ebpf/verify_openpath.rs`,
+the offsets-map slot 28 `src/ebpf/events.rs`, the row
+`src/evidence/row.rs` - the `peeked` word). The hole the estate's
+own funnel archaeology named (night-frontier-Z13, recorded in the
+README's Limitations): an open(2)/openat(2)/openat2(2) carrying
+O_PATH installs a descriptor that can neither read nor write, and
+the path-only fd crosses no `vfs_open` - the interior anchor every
+kprobe open camera (this estate included) rides. The silent class
+is the attacker's own toolkit: a scanning loop that O_PATH-probes
+paths pays no read cost and trips no atime, an exfil-staging handle
+holds a file invisibly, a permission probe maps the reachable
+surface without touching it. The close is the one funnel the
+committed corpus proves present on every dialect 5.15 through 7.3:
+a KRETPROBE at `do_sys_openat2`'s return - the anchor class no
+argument-position scan needs, because the probe reads NO argument
+at all (the 5.15-era `const char __user *filename` churned to
+`struct filename *` across the span, and a lane that never reads an
+argument is a lane the churn cannot touch). The return value is the
+installed fd; the fd walks the estate's own BTF-verified fd-table
+chain to the struct file; the file's own `f_flags` - the number
+fcntl(F_GETFL) returns, the userspace-observable truth - carries the
+O_PATH filter BEFORE the tracked gate's inode walk, so a normal open
+pays the fd descent plus one member read and leaves (the write
+probe's own cost shape, one syscall class over); the gate bounds the
+ring traffic by questions; and the record is the same 144-byte
+contract with op=11 - a NEW word in the append-only vocabulary
+(`peeked`, the raw lane's `open (path-only)`), never a widening of
+op=1, so an existing "opened" consumer's rows can never drift in
+meaning to include path-only handles. The offsets map grows slot 28
+(`file.f_flags`, the corpus pinning three packings across the span:
+64 on 5.15/6.1, 72 on 6.6/6.8, 40 on the 7.x rework - the member
+moves exactly the way every walk in this estate moves, which is why
+it is data); the drain-boundary re-derivation and the drift compare
+ride the slot behind the new `OFFPATH_BIT_OPENPATH` mask bit (the
+off-path family law: a host whose BTF cannot vouch the symbol or
+the walk names the capability down, the probe unplanted, never an
+attach refusal); and the record door at attach fires a REAL O_PATH
+peek of a tracked scratch through openat(2) and demands op=11 with
+the scratch's own identity back - the write probe's record-verify
+doctrine, the silent-anchor killer, at the one boundary every
+capability rides. The cost table re-pins consciously (one program,
+370 instructions, programs 3174 -> 3544, the whole camera 3897 ->
+4267, zero new maps, zero new rings) - and the re-pin caught a real
+defect before it shipped: the census's section walker knew
+`kprobe/` and `tracepoint/` but not `kretprobe/`, and the new
+program rode the object invisible to the cost contract until the
+walker learned the prefix (a program the census cannot see is a
+program the cost contract silently drops - the exact class this
+table exists to prevent). The residual narrows honestly: a FAILED
+open carries no fd and no inode to gate on, so attempts stay
+unrecorded; the flags beyond O_PATH (O_NOFOLLOW, O_DIRECTORY,
+O_CLOEXEC) do not ride the record - the op word IS the class; and
+the kernel-internal plane (filp_open and friends) stays the
+vfs_open probe's own truth, one funnel per plane, neither
+double-recording the other. Pinned by `test/ebpf/btf_openpath_tests.rs`
+(the synthetic blobs: the happy shape, the four refusal arms by
+name), `test/ebpf/btf_corpus_tests.rs` (the lane per REAL dialect,
+all five vouching, the three f_flags packings frozen as the
+migration history), `test/ebpf/verify_openpath_tests.rs` (the door's
+predicate), `test/ebpf/estate_tests.rs` and the pin-order battery
+(the thirty-four-pin estate, the mask bit, the presence law's
+core split), `test/ebpf/cost_tests.rs` (the conscious re-pin);
+detonated live by the C77 root leg's open-funnel window (a real
+O_PATH peek inside a real why window, the row demanded by name,
+mask-aware both directions) and asserted on the kernel-floor lane's
+own attach (the 5.15.0 corpus vouches the lane, so a named-down
+there is a door failure the floor refuses to carry silently).
+
+**34. The stamp's own error bar - the clock-step truth**
+(night-frontier-Z14; the measurement `src/info/clockstep.rs`, the
+entry `src/commands/lane_unaccounted.rs`
+([`clock_step_entry`]), the capture seat `src/ebpf/fileprobe.rs`
+(the measurement rides beside the PRE breath), the theorem
+`proofs/src/kani_cores.rs`
+(the `clock_step_fold_is_the_documented_arithmetic_for_all_monotone_windows`
+harness),
+the live leg `scripts/netrunner/critical-sim.sh` - the clock-step
+leg). The hole: "nanosecond precision" is a claim every vendor
+prints and none measures - the stamps' resolution regime was
+unnamed, and a buyer could not tell a 1ns tsc floor from a coarse
+hpet dwell by reading any report the estate rendered. The close is
+the per-capture measurement: a bounded 4096-read loop over
+CLOCK_MONOTONIC (the userspace twin of the stamps' own
+bpf_ktime_get_ns domain - the same timekeeper, the same mult/shift
+pair, read through the vDSO; the conversion constants themselves
+are NOT exposed to userspace, and the row says so - no kernel
+module this read-only tool will ever carry), folded into four
+observed facts: the adjacent read pairs that returned the SAME
+instant (the strongest coarseness proof userspace can make - two
+reads S ns apart that agree demonstrate the clock does not resolve
+S-scale intervals), the smallest NONZERO step observed (the
+demonstrated resolution floor - never claimed as the clock's true
+quantum), the largest single step (the loop's jitter ceiling, the
+number that keeps the other two honest), and the mean read spacing.
+The row rides the Unaccounted family on EVERY live window
+(state-backed like the wall-skew entry: the ordering resolution of
+the stamps is a fact of every live capture, not an anomaly to name
+only when it fires), the clocksource regime named beside the
+numbers, both arms in the family's own voice - the fine arm (rows
+whose stamps differ are ordered by the clock itself - the kernel's
+monotone guarantee, the one claim that is not an observation - while
+ordering finer than the floor was not demonstrated by this capture)
+and the coarse arm (two events inside one step are
+indistinguishable by stamp, ordered by capture order alone). The
+fold is pure (i128 throughout, total on hostile slices via a
+documented clamp) and rides the for-all tier: the Kani matrix's
+ninth theorem proves the partition identity, the floor's presence
+law and value, the ceiling law, and the floor-division mean over
+all 8-read monotone windows inside the observed-quantum class (the
+proofs crate seats the live loop's one clock read through a path
+shim onto the SAME included clock_core bytes - the include law,
+wired the only way a second crate can), the proptest bridge samples
+the wide domain (arbitrary u64 deltas, windows to 64 reads) with
+shrinking witnesses, and the critical simulation's clock-step leg
+asserts the row rendered with sane instrument numbers on every root
+CI lane - the nanosecond-precision claim verified live per capture,
+never a vendor word. Pinned by `test/info/clockstep_tests.rs` (the
+fold's four facts, the degenerate shapes, the defensive clamp, the
+live loop's own sanity bounds), `test/commands/lane_unaccounted_tests.rs` (both arms' wording, the regime seat, the
+degenerate guard), and the proofs tier's own record
+([PROOFS.md](PROOFS.md)).
+
 ## How a newcomer reads this tree
 
 This page for the shape, [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)

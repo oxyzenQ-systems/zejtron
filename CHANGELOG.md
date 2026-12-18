@@ -67,6 +67,91 @@ v11.0.0
 
 ### Added
 
+- **camera: the open-funnel close - the O_PATH peek truth
+  (night-frontier-Z14).** The estate's own funnel archaeology
+  (night-frontier-Z13, recorded in the README's Limitations) named
+  the one syscall-plane funnel present on every committed dialect
+  5.15 through 7.3 - and the silent class it could close: an
+  O_PATH open installs a handle that can neither read nor write,
+  crosses no vfs_open, and rendered silence on every kprobe open
+  camera (the scanning loop, the exfil-staging handle, the
+  permission probe). The close is a KRETPROBE at do_sys_openat2's
+  return - reading NO argument (the filename parameter's type
+  churned across the span; a lane that anchors at the return is a
+  lane the churn cannot touch): the returned fd walks the
+  BTF-verified fd-table chain to the struct file, the file's own
+  f_flags (the number fcntl(F_GETFL) returns) carries the O_PATH
+  filter before the tracked gate, and the record rides op 11 -
+  "peeked (path-only open)" on the ledger row, "open (path-only)"
+  on the raw lane - a NEW word in the append-only vocabulary,
+  never a widening of op=1, so no existing "opened" consumer's rows
+  drift in meaning. The offsets map grows slot 28 (file.f_flags -
+  the corpus pins three packings across the span: 64, 72, 40 on the
+  7.x rework), the drain-boundary re-derivation and the drift
+  compare ride the slot behind the new OFFPATH_BIT_OPENPATH mask
+  bit (the off-path family law: unverifiable means named down,
+  never an attach refusal), and the record door at attach fires a
+  REAL O_PATH peek of a tracked scratch and demands op=11 with the
+  scratch's own identity back before the capability stamps - the
+  write probe's record-verify doctrine, the silent-anchor killer.
+  The cost table re-pins consciously (one program, 370
+  instructions, programs 3174 -> 3544, the whole camera 3897 ->
+  4267, zero new maps, zero new rings) - and the re-pin caught a
+  real defect before it shipped: the cost census's section walker
+  knew "kprobe/" and "tracepoint/" but not "kretprobe/", and the
+  new program rode the object invisible to the cost contract until
+  the walker learned the prefix. The estate grows to thirty-four
+  pins (13 programs, 13 links, 8 maps); the pin estate, the mask
+  consistency verdict, the presence law's core split, the doctor's
+  pins row, and the attach summary's capability label ("open-path")
+  all carry the new pair. The residual narrows honestly: failed
+  opens carry no fd to gate on (attempts stay unrecorded), the
+  flags beyond O_PATH do not ride the record, and the
+  kernel-internal plane stays vfs_open's own truth. Live proof: the
+  C77 root leg's open-funnel window (a real O_PATH peek inside a
+  real why window, mask-aware both directions) and the
+  kernel-floor lane's own attach assertion (the 5.15.0 corpus
+  vouches the lane, so a named-down there fails loudly). Pinned by
+  the btf_openpath synthetic suite (the four refusal arms by name),
+  the corpus suite (all five dialects vouching, the f_flags
+  migration history frozen), the door's predicate pins, the
+  estate/pin-order battery, and the cost re-pin. Docs:
+  INNOVATIONS.md entry 33, EBPF_LIFECYCLE.md section 5, the
+  EVIDENCE-LEDGER kind list, README Limitations.
+- **camera: the stamp's own error bar - the clock-step truth
+  (night-frontier-Z14).** "Nanosecond precision" is a claim every
+  vendor prints and none measures; the stamps' resolution regime
+  was unnamed. Every live window now measures and names it: a
+  bounded 4096-read loop over CLOCK_MONOTONIC (the userspace twin
+  of the stamps' own bpf_ktime_get_ns domain - the same
+  timekeeper, the same mult/shift pair, read through the vDSO; the
+  conversion constants themselves are not exposed to userspace,
+  and the row says so), folded into four observed facts - the
+  adjacent read pairs that returned the SAME instant (the
+  strongest coarseness proof userspace can make), the smallest
+  NONZERO step observed (the demonstrated resolution floor, never
+  claimed as the clock's true quantum), the largest single step
+  (the jitter ceiling that keeps the other two honest), and the
+  mean read spacing. The row rides the Unaccounted family on every
+  live window (state-backed like the wall-skew entry), the
+  clocksource regime named beside the numbers, both arms in the
+  family's voice: rows whose stamps differ are ordered by the
+  clock itself (the kernel's monotone guarantee - the one claim
+  that is not an observation), while ordering finer than the
+  demonstrated floor was not - and a coarse regime's pairs that
+  stood still name their indistinguishability plainly. The fold is
+  pure (i128 throughout, total on hostile slices) and rides the
+  for-all tier: the proofs matrix gains its ninth theorem (the
+  partition identity, the floor's presence law and value, the
+  ceiling law, the floor-division mean, over all monotone windows
+  inside the observed-quantum class), the proptest bridge samples
+  the wide domain, and the critical simulation's clock-step leg
+  asserts the row rendered with sane instrument numbers on every
+  root CI lane - the precision claim verified live per capture.
+  Pinned by the clockstep unit suite (the fold's facts, the
+  degenerate shapes, the defensive clamp, the live loop's sanity
+  bounds) and both arms' wording pins. Docs: INNOVATIONS.md entry
+  34, README Limitations, PROOFS.md.
 - **ci: the never-linger law's second seat and the dated family
   shape (night-master-infra-1).** The lane machinery aligned with
   the mature zylaxium port of the same engine: the lane-expiry and

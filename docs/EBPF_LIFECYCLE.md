@@ -396,6 +396,30 @@ hard way:
   (memory-backed page))"; the cost contract re-pinned consciously -
   one program, 287 instructions, zero new maps, zero new rings.
 
+- **The open-funnel truth (night-frontier-Z14).** The residual the
+  open probe carried - an O_PATH open installs a handle that can
+  neither read nor write, and the path-only fd crosses no vfs_open,
+  so the scanning/probing/staging class rendered silence - is closed
+  at the one funnel the committed corpus proves present on every
+  dialect: a KRETPROBE at `do_sys_openat2`'s return. The probe reads
+  NO argument (the filename parameter's type churned across the
+  span, and a lane that anchors at the return is a lane the churn
+  cannot touch): the returned fd walks the BTF-verified fd-table
+  chain to the struct file, the file's own `f_flags` (the number
+  fcntl(F_GETFL) returns) carries the O_PATH filter before the
+  tracked gate, and the record rides op 11 - `peeked (path-only
+  open)` on the ledger row, `open (path-only)` on the raw lane - a
+  NEW word in the append-only vocabulary, never a widening of
+  op=1. Record-verified at attach (a real O_PATH peek of a tracked
+  scratch must come back through the probe), named in the attach
+  summary (the `open-path` capability), named down where the host
+  cannot demonstrate its own record. The narrowed residual: a
+  FAILED open carries no fd and no inode to gate on, so attempts
+  stay unrecorded; the flags beyond O_PATH do not ride the record;
+  and the kernel-internal plane (filp_open and friends) stays the
+  vfs_open probe's own truth - one funnel per plane, neither
+  double-recording the other.
+
 - **The pre-attach past (night-frontier-Z10, D7).** The camera
   starts at attach. What crossed the kernel before the attach is
   unreachable by this lane - and since Z10 the absence is no

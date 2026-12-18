@@ -299,6 +299,7 @@ Field map:
   - `unlinked` - no payload (the unlink probe's record: the watched file was deleted).
   - `renamed` - no payload (the rename probe's record: the file moved away from the name the ledger knows it by; the destination name rides the row-level `note` field).
   - `spliced-out` - no payload (the splice probe's outbound record: the file's content was copied away, nothing wrote it).
+  - `peeked` - no payload (the open-funnel probe's path-only record, night-frontier-Z14: an O_PATH open installed a handle that can neither read nor write - the scanning/probing/staging class no vfs_open-anchored camera could see; the row names who holds the path-only handle).
   - `journal-mention` - no payload (the log lane's weakest hit).
   A new kind is a specification event: the variant joins the
   code's enum, this list, and a version line - never silently.
