@@ -291,7 +291,7 @@ pub fn attach() -> Result<String, String> {
         openpath_lane.as_ref(),
     );
     match attach_result {
-        Ok(()) => {
+        Ok(writev_sys_preloaded) => {
             // 6.5. Write the BTF-parsed offsets through the pin - the
             //     last planted piece, and the one the whole file lane
             //     rides on. A failure here cleans everything (the
@@ -352,6 +352,15 @@ pub fn attach() -> Result<String, String> {
                     "engine",
                     "the writev kprobe arm stayed silent for its own record: {kprobe_error}"
                 );
+                if !writev_sys_preloaded {
+                    return Err(fail(format!(
+                        "the vectorized-write lane has no working arm on this kernel: the \
+                         interior anchor ({writev_symbol}) stayed silent for its own record \
+                         and the syscall-plane fallback was refused at load - the lane \
+                         cannot record a single vectorized write, so the camera cannot \
+                         promise one"
+                    )));
+                }
                 super::plant::unplant_writev_kprobe_arm().map_err(fail)?;
                 super::plant::plant_writev_sys_arm(&mut bpf).map_err(fail)?;
                 vlog!(

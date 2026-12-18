@@ -14,6 +14,8 @@
 //! ride the pin constants in [`super`] (the one directory contract).
 
 use aya::Ebpf;
+use aya::programs::TracePoint;
+use aya::programs::links::FdLink;
 
 use super::{
     PIN_LINK, PIN_LINK_DIRTY, PIN_LINK_EXIT, PIN_LINK_IOURING, PIN_LINK_MEMBACKED, PIN_LINK_OPEN,
@@ -200,7 +202,7 @@ pub(super) fn plant(
     iouring: Option<&super::btf_offpath::IouringLane>,
     membacked: Option<&super::btf_offpath::MemBackedLane>,
     openpath: Option<&super::btf_openpath::OpenPathLane>,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     plant_tracepoint(
         bpf,
         PROGRAM,
@@ -339,6 +341,30 @@ pub(super) fn plant(
             "open-path capability named down (no vouchable do_sys_openat2 funnel or file.f_flags walk in this kernel's BTF)"
         );
     }
+    // The vectorized-write lane's syscall-plane arm PRELOADS here,
+    // before the maps are taken out of the object (night-frontier-Z15,
+    // the cachyos witness board's own finding: a program loaded AFTER
+    // take_map resolves no map fds - "fd 9 is not pointing to valid
+    // bpf_map" - the load needs the object's map set whole). LOAD
+    // ONLY: the attach happens at the door phase, where the record
+    // verdict decides whether the arm rides at all. A verifier that
+    // refuses the preload names the fallback down (the loader's door
+    // phase carries the posture) - the arm is the FALLBACK, never a
+    // plant-ordered fact.
+    let writev_sys_preloaded = match preload_writev_sys_arm(bpf) {
+        Ok(()) => {
+            vlog!(
+                "engine",
+                "writev syscall-plane arm preloaded (the door decides whether it attaches)"
+            );
+            true
+        }
+        Err(error) => {
+            vlog!("engine", "writev syscall-plane arm preloaded down: {error}");
+            false
+        }
+    };
+
     bpf.take_map(MAP_STATS)
         .ok_or_else(|| format!("the probe object carries no '{MAP_STATS}' map"))?
         .pin(PIN_MAP_STATS)
@@ -385,7 +411,7 @@ pub(super) fn plant(
     // rides the identity gate.
     super::estate::write_generation_stamp()?;
     vlog!("engine", "generation stamp written: this boot, this build");
-    Ok(())
+    Ok(writev_sys_preloaded)
 }
 
 /// Unplant ONE off-path capability (night-frontier-Z7, D4): the
@@ -424,21 +450,64 @@ pub(super) fn unplant_offpath_capability(bit: u64) -> Result<usize, String> {
 mod attach;
 use attach::{plant_kprobe, plant_tracepoint};
 
-/// Plant the vectorized-write lane's syscall-plane arm
+/// PRELOAD the vectorized-write lane's syscall-plane arm
+/// (night-frontier-Z15): LOAD ONLY - no attach, no pin. The load
+/// must run while the object's map set is whole (the take_map tail
+/// strips the maps a program's relocations resolve through - the
+/// cachyos board's "fd 9 is not pointing to valid bpf_map"); the
+/// attach happens at the door phase, where the record verdict
+/// decides whether the arm rides.
+pub(super) fn preload_writev_sys_arm(bpf: &mut Ebpf) -> Result<(), String> {
+    let program: &mut TracePoint = bpf
+        .program_mut(WRITEV_SYS_PROGRAM)
+        .ok_or_else(|| format!("the probe object carries no '{WRITEV_SYS_PROGRAM}' program"))?
+        .try_into()
+        .map_err(|e| format!("'{WRITEV_SYS_PROGRAM}' is not a tracepoint program: {e}"))?;
+    program
+        .load()
+        .map_err(|e| format!("the verifier refused the '{WRITEV_SYS_PROGRAM}' program: {e}"))
+}
+
+/// Attach the PRELOADED vectorized-write lane's syscall-plane arm
 /// (night-frontier-Z15): the caller has already proven the interior
-/// kprobe arm silent (its record door failed) and pulled its pins -
-/// this plants the sys_enter tracepoint program at the lane's own
-/// pins. The same plant_tracepoint chain the core programs use: same
-/// pins, same fail protocol, no new machinery.
+/// kprobe arm silent (its record door failed) and pulled its pins,
+/// and the preload already ran inside plant() (the load needs the
+/// object's whole map set). This attaches at the lane's tracepoint
+/// and pins - the plant_tracepoint chain minus the load.
 pub(super) fn plant_writev_sys_arm(bpf: &mut Ebpf) -> Result<(), String> {
-    plant_tracepoint(
-        bpf,
-        WRITEV_SYS_PROGRAM,
-        WRITEV_SYS_TRACEPOINT_CATEGORY,
-        WRITEV_SYS_TRACEPOINT_EVENT,
-        crate::ebpf::PIN_PROG_WRITEV_SYS,
-        crate::ebpf::PIN_LINK_WRITEV_SYS,
-    )
+    let program: &mut TracePoint = bpf
+        .program_mut(WRITEV_SYS_PROGRAM)
+        .ok_or_else(|| format!("the probe object carries no '{WRITEV_SYS_PROGRAM}' program"))?
+        .try_into()
+        .map_err(|e| format!("'{WRITEV_SYS_PROGRAM}' is not a tracepoint program: {e}"))?;
+    let link_id = program
+        .attach(
+            WRITEV_SYS_TRACEPOINT_CATEGORY,
+            WRITEV_SYS_TRACEPOINT_EVENT,
+        )
+        .map_err(|e| {
+            format!(
+                "the {WRITEV_SYS_TRACEPOINT_CATEGORY}/{WRITEV_SYS_TRACEPOINT_EVENT} attach failed: {e}"
+            )
+        })?;
+    let link = program
+        .take_link(link_id)
+        .map_err(|e| format!("the attached link could not be taken: {e}"))?;
+    let fd_link: FdLink = link
+        .try_into()
+        .map_err(|e| format!("the writev syscall-plane link is not fd-backed (cannot pin): {e}"))?;
+    fd_link.pin(crate::ebpf::PIN_LINK_WRITEV_SYS).map_err(|e| {
+        format!(
+            "the link pin {} failed: {e}",
+            crate::ebpf::PIN_LINK_WRITEV_SYS
+        )
+    })?;
+    program.pin(crate::ebpf::PIN_PROG_WRITEV_SYS).map_err(|e| {
+        format!(
+            "the program pin {} failed: {e}",
+            crate::ebpf::PIN_PROG_WRITEV_SYS
+        )
+    })
 }
 
 /// Unplant the vectorized-write lane's interior kprobe arm
