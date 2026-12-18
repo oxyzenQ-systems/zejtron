@@ -58,8 +58,8 @@
 set -Eeuo pipefail
 
 if [[ $# -gt 0 ]]; then
-        echo "error: this script takes no arguments" >&2
-        exit 2
+	echo "error: this script takes no arguments" >&2
+	exit 2
 fi
 
 : "${GITHUB_TOKEN:?GITHUB_TOKEN must be set}"
@@ -77,21 +77,21 @@ PAGE_LIMIT="${PAGE_LIMIT:-5}"
 [[ "$PAGE_LIMIT" =~ ^[0-9]+$ ]] || PAGE_LIMIT=5
 
 api() { # api <method> <path> [json-data]
-        local method="$1" path="$2" data="${3:-}"
-        local args=(
-                -sS --fail-with-body --retry 5 --retry-delay 5
-                -X "$method"
-                -H "Authorization: Bearer ${GITHUB_TOKEN}"
-                -H "Accept: application/vnd.github+json"
-        )
-        if [[ -n "$data" ]]; then
-                args+=(-H "Content-Type: application/json" -d "$data")
-        fi
-        curl "${args[@]}" "${API}${path}"
+	local method="$1" path="$2" data="${3:-}"
+	local args=(
+		-sS --fail-with-body --retry 5 --retry-delay 5
+		-X "$method"
+		-H "Authorization: Bearer ${GITHUB_TOKEN}"
+		-H "Accept: application/vnd.github+json"
+	)
+	if [[ -n "$data" ]]; then
+		args+=(-H "Content-Type: application/json" -d "$data")
+	fi
+	curl "${args[@]}" "${API}${path}"
 }
 
 json_value() { # json_value <python-expression> - reads JSON on stdin
-        python3 -c "
+	python3 -c "
 import json, sys
 try:
     data = json.load(sys.stdin)
@@ -107,22 +107,22 @@ trap 'rm -f "$lane_prs"' EXIT
 echo "== The lane pull requests (${LANE_FAMILY_REGEX}, expiry TTL ${LANE_EXPIRY_SEC}s) =="
 page=1
 while ((page <= PAGE_LIMIT)); do
-        page_json="$(api GET "/pulls?state=open&per_page=100&page=${page}")" ||
-                {
-                        echo "::error::the open pull request enumeration was refused - the never-linger law is dark. CALL OWNER"
-                        exit 1
-                }
-        printf '%s' "$page_json" |
-                python3 -c '
+	page_json="$(api GET "/pulls?state=open&per_page=100&page=${page}")" ||
+		{
+			echo "::error::the open pull request enumeration was refused - the never-linger law is dark. CALL OWNER"
+			exit 1
+		}
+	printf '%s' "$page_json" |
+		python3 -c '
 import json, re, sys
 family = re.compile(sys.argv[1])
 for pr in json.load(sys.stdin):
     if family.fullmatch(pr["head"]["ref"]):
         print(pr["number"], pr["head"]["ref"], pr["draft"], pr["created_at"])
 ' "$LANE_FAMILY_REGEX" >>"$lane_prs"
-        n="$(printf '%s' "$page_json" | json_value 'len(data)')"
-        [ "${n:-0}" -lt 100 ] && break
-        page=$((page + 1))
+	n="$(printf '%s' "$page_json" | json_value 'len(data)')"
+	[ "${n:-0}" -lt 100 ] && break
+	page=$((page + 1))
 done
 echo "lane pull requests: $(wc -l <"$lane_prs")"
 
@@ -131,16 +131,16 @@ expired=0
 kept=0
 refused=0
 while read -r pr_number pr_head pr_draft pr_created; do
-        [ -n "$pr_number" ] || continue
-        if [[ "$pr_draft" == "True" ]]; then
-                echo "keep pull request #${pr_number} (${pr_head} - a draft is the owner's parking brake)"
-                kept=$((kept + 1))
-                continue
-        fi
-        # The TTL clock: the pull request's creation time is the lane's
-        # birth; a clock that cannot be read never closes anything
-        # (fail-closed hygiene: never expire what cannot be proven old).
-        age="$(python3 -c '
+	[ -n "$pr_number" ] || continue
+	if [[ "$pr_draft" == "True" ]]; then
+		echo "keep pull request #${pr_number} (${pr_head} - a draft is the owner's parking brake)"
+		kept=$((kept + 1))
+		continue
+	fi
+	# The TTL clock: the pull request's creation time is the lane's
+	# birth; a clock that cannot be read never closes anything
+	# (fail-closed hygiene: never expire what cannot be proven old).
+	age="$(python3 -c '
 import datetime, sys
 try:
     created = datetime.datetime.fromisoformat(
@@ -149,18 +149,18 @@ try:
 except Exception:
     pass
 ' "$pr_created" 2>/dev/null)"
-        if [ -z "$age" ]; then
-                echo "keep pull request #${pr_number} (the creation clock could not be read - never expire what cannot be proven old)"
-                kept=$((kept + 1))
-                continue
-        fi
-        if ((age < LANE_EXPIRY_SEC)); then
-                echo "keep pull request #${pr_number} (age ${age}s < TTL ${LANE_EXPIRY_SEC}s - the lane is still inside its day)"
-                kept=$((kept + 1))
-                continue
-        fi
-        echo "expire pull request #${pr_number} (${pr_head}, age ${age}s >= TTL ${LANE_EXPIRY_SEC}s)"
-        comment_json="$(python3 -c '
+	if [ -z "$age" ]; then
+		echo "keep pull request #${pr_number} (the creation clock could not be read - never expire what cannot be proven old)"
+		kept=$((kept + 1))
+		continue
+	fi
+	if ((age < LANE_EXPIRY_SEC)); then
+		echo "keep pull request #${pr_number} (age ${age}s < TTL ${LANE_EXPIRY_SEC}s - the lane is still inside its day)"
+		kept=$((kept + 1))
+		continue
+	fi
+	echo "expire pull request #${pr_number} (${pr_head}, age ${age}s >= TTL ${LANE_EXPIRY_SEC}s)"
+	comment_json="$(python3 -c '
 import json, sys
 print(json.dumps({
     "body": (
@@ -175,19 +175,19 @@ print(json.dumps({
     ).format(age=sys.argv[1], ttl=sys.argv[2]),
 }))
 ' "$age" "$LANE_EXPIRY_SEC")"
-        if api POST "/issues/${pr_number}/comments" "$comment_json" >/dev/null 2>&1; then
-                echo "  left the expiry comment"
-        else
-                echo "::warning::the expiry comment on pull request #${pr_number} was refused - the close below still rides"
-                refused=$((refused + 1))
-        fi
-        if api PATCH "/pulls/${pr_number}" '{"state":"closed"}' >/dev/null 2>&1; then
-                echo "  closed pull request #${pr_number} - the branch sweep deletes ${pr_head} in the same run"
-                expired=$((expired + 1))
-        else
-                echo "::warning::closing pull request #${pr_number} was refused - it stays and the next pass retries"
-                refused=$((refused + 1))
-        fi
+	if api POST "/issues/${pr_number}/comments" "$comment_json" >/dev/null 2>&1; then
+		echo "  left the expiry comment"
+	else
+		echo "::warning::the expiry comment on pull request #${pr_number} was refused - the close below still rides"
+		refused=$((refused + 1))
+	fi
+	if api PATCH "/pulls/${pr_number}" '{"state":"closed"}' >/dev/null 2>&1; then
+		echo "  closed pull request #${pr_number} - the branch sweep deletes ${pr_head} in the same run"
+		expired=$((expired + 1))
+	else
+		echo "::warning::closing pull request #${pr_number} was refused - it stays and the next pass retries"
+		refused=$((refused + 1))
+	fi
 done <"$lane_prs"
 
 echo "== The lane expiry pass concluded: ${expired} expired, ${kept} kept, ${refused} refused =="
