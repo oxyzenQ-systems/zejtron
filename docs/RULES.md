@@ -108,7 +108,8 @@ janitor workflow (daily 03:00 UTC, verdict-less hygiene) may use
 for the lane's own lifecycle - deleting the lane's own merged and
 stale branches (the never-linger law's out-of-window seat) and
 closing, with the explanatory comment, every open lane pull request
-of the `chore/deps-weekly-*` family older than the expiry TTL
+of the `chore/deps-weekly-YYYY-MM-DD` family (an exact dated-shape
+full match, never a bare prefix) older than the expiry TTL
 (night-independent-8; a human pull request is never touched).
 
 Every job in every workflow declares `timeout-minutes`; no lane runs

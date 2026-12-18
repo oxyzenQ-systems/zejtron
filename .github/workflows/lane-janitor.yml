@@ -24,11 +24,13 @@ name: zejtron - Lane Janitor
 # approval was refused, an auto-merge arming that never fired, a
 # watchdog that died) lingered until the next Sunday supersede: up
 # to a week. The pass closes every open lane pull request of the
-# chore/deps-weekly- family (never a human one) older than the
-# expiry TTL (default 86400 seconds, one day) with an explanatory
-# comment, and the branch sweep riding the same run deletes its
-# head branch - the never-linger law now holds day-by-day, not
-# week-by-week.
+# exact dated family shape chore/deps-weekly-YYYY-MM-DD (a full
+# match against the family regex, never a bare prefix - a human
+# branch can never collide with the family by prefix luck) older
+# than the expiry TTL (default 86400 seconds, one day) with an
+# explanatory comment, and the branch sweep riding the same run
+# deletes its head branch - the never-linger law now holds
+# day-by-day, not week-by-week.
 #
 # The schedule law (night-consistent-1): the estate's one clock hour
 # is 03:00 UTC. The janitor is verdict-less hygiene - it carries no
@@ -36,10 +38,14 @@ name: zejtron - Lane Janitor
 # and deleted branches - so it rides the same hour every day instead
 # of joining the Sunday verdict sweep, and the script's tip-age
 # guard makes the Sunday overlap with the sweep itself harmless.
-# The dispatch below is the owner's instant-cleanup button: any
-# day, one click, every lingered lane branch gone in seconds - and
-# the expiry override input makes the same click the instant expiry
-# lever, a forensic close of every aged lane pull request.
+# The weekly maintenance workflow's queue-reset job runs the same
+# two scripts on every maintenance run (the second seat,
+# night-master-infra-1), so the law holds even on a
+# scheduler-silent day. The dispatch below is the owner's
+# instant-cleanup button: any day, one click, every lingered lane
+# branch gone in seconds - and the expiry override input makes the
+# same click the instant expiry lever, a forensic close of every
+# aged lane pull request.
 
 "on":
   schedule:
@@ -98,6 +104,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           fetch-depth: 1
+          fetch-tags: false
 
       # night-independent-8: the expiry pass runs first, so a pull
       # request it closes has its head branch swept by the branch

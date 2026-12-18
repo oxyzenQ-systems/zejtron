@@ -4,9 +4,11 @@
 # OS: Linux only — zejtron is a Linux introspection tool.
 #
 # THE LANE JANITOR (night-independent-4, the merged-lane linger
-# fix): GitHub's "Automatically delete head branches" setting never
-# fires for a merge the job token performs - the GITHUB_TOKEN is an
-# app installation token, and the setting honors user and
+# fix; the exact dated shape and the encoded delete ride the
+# night-master-infra-1 alignment with the zylaxium port): GitHub's
+# "Automatically delete head branches" setting never fires for a
+# merge the job token performs - the GITHUB_TOKEN is an app
+# installation token, and the setting honors user and
 # merge-queue merges only (proven live: lane pull request #8, merged
 # by github-actions[bot] on 2026-12-10, left branch
 # chore/deps-weekly-2026-12-10 standing). The ship deletes the lane
@@ -22,7 +24,7 @@
 # refused), and orphaned (a push whose pull request step died before
 # opening). Two guards keep the rule from ever biting a live ship:
 #   - the open-pull guard: a branch an OPEN pull request claims is
-#     never touched, whatever its prefix;
+#     never touched, whatever its name;
 #   - the tip-age guard: a lane branch whose tip commit is younger
 #     than MIN_TIP_AGE_SEC (default 5400, 90 minutes) is skipped -
 #     a sweep that pushed its branch seconds ago and has not opened
@@ -52,38 +54,40 @@
 set -Eeuo pipefail
 
 if [[ $# -gt 0 ]]; then
-	echo "error: this script takes no arguments" >&2
-	exit 2
+        echo "error: this script takes no arguments" >&2
+        exit 2
 fi
 
 : "${GITHUB_TOKEN:?GITHUB_TOKEN must be set}"
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane prefix the ship passes (--head, ship-dependency-lane.sh):
-# the same spelling, the same family, one definition each side.
-LANE_PREFIX="chore/deps-weekly-"
+# The lane family the ship passes (--head, ship-dependency-lane.sh)
+# and the expiry pass closes: the same spelling, the same family, one
+# definition each side. The exact dated shape, so a human branch can
+# never collide with the family by prefix luck.
+LANE_FAMILY_REGEX='chore/deps-weekly-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 MIN_TIP_AGE_SEC="${MIN_TIP_AGE_SEC:-5400}"
 PAGE_LIMIT="${PAGE_LIMIT:-5}"
 [[ "$MIN_TIP_AGE_SEC" =~ ^[0-9]+$ ]] || MIN_TIP_AGE_SEC=5400
 [[ "$PAGE_LIMIT" =~ ^[0-9]+$ ]] || PAGE_LIMIT=5
 
 api() { # api <method> <path> [json-data]
-	local method="$1" path="$2" data="${3:-}"
-	local args=(
-		-sS --fail-with-body --retry 5 --retry-delay 5
-		-X "$method"
-		-H "Authorization: Bearer ${GITHUB_TOKEN}"
-		-H "Accept: application/vnd.github+json"
-	)
-	if [[ -n "$data" ]]; then
-		args+=(-H "Content-Type: application/json" -d "$data")
-	fi
-	curl "${args[@]}" "${API}${path}"
+        local method="$1" path="$2" data="${3:-}"
+        local args=(
+                -sS --fail-with-body --retry 5 --retry-delay 5
+                -X "$method"
+                -H "Authorization: Bearer ${GITHUB_TOKEN}"
+                -H "Accept: application/vnd.github+json"
+        )
+        if [[ -n "$data" ]]; then
+                args+=(-H "Content-Type: application/json" -d "$data")
+        fi
+        curl "${args[@]}" "${API}${path}"
 }
 
 json_value() { # json_value <python-expression> - reads JSON on stdin
-	python3 -c "
+        python3 -c "
 import json, sys
 try:
     data = json.load(sys.stdin)
@@ -100,42 +104,43 @@ trap 'rm -f "$open_heads" "$lane_tips"' EXIT
 echo "== The open-pull guard (heads a live pull request claims) =="
 page=1
 while ((page <= PAGE_LIMIT)); do
-	page_json="$(api GET "/pulls?state=open&per_page=100&page=${page}")" ||
-		{
-			echo "::error::the open pull request enumeration was refused - the never-linger law is dark. CALL OWNER"
-			exit 1
-		}
-	printf '%s' "$page_json" |
-		python3 -c '
+        page_json="$(api GET "/pulls?state=open&per_page=100&page=${page}")" ||
+                {
+                        echo "::error::the open pull request enumeration was refused - the never-linger law is dark. CALL OWNER"
+                        exit 1
+                }
+        printf '%s' "$page_json" |
+                python3 -c '
 import json, sys
 for pr in json.load(sys.stdin):
     print(pr["head"]["ref"])
 ' >>"$open_heads"
-	n="$(printf '%s' "$page_json" | json_value 'len(data)')"
-	[ "${n:-0}" -lt 100 ] && break
-	page=$((page + 1))
+        n="$(printf '%s' "$page_json" | json_value 'len(data)')"
+        [ "${n:-0}" -lt 100 ] && break
+        page=$((page + 1))
 done
 sort -u -o "$open_heads" "$open_heads"
 echo "open pull request heads: $(wc -l <"$open_heads")"
 
-echo "== The lane branches (${LANE_PREFIX}*) =="
+echo "== The lane branches (${LANE_FAMILY_REGEX}) =="
 page=1
 while ((page <= PAGE_LIMIT)); do
-	page_json="$(api GET "/branches?per_page=100&page=${page}")" ||
-		{
-			echo "::error::the branch enumeration was refused - the never-linger law is dark. CALL OWNER"
-			exit 1
-		}
-	printf '%s' "$page_json" |
-		python3 -c '
-import json, sys
+        page_json="$(api GET "/branches?per_page=100&page=${page}")" ||
+                {
+                        echo "::error::the branch enumeration was refused - the never-linger law is dark. CALL OWNER"
+                        exit 1
+                }
+        printf '%s' "$page_json" |
+                python3 -c '
+import json, re, sys
+family = re.compile(sys.argv[1])
 for branch in json.load(sys.stdin):
-    if branch["name"].startswith("chore/deps-weekly-"):
+    if family.fullmatch(branch["name"]):
         print(branch["name"], branch["commit"]["sha"])
-' >>"$lane_tips"
-	n="$(printf '%s' "$page_json" | json_value 'len(data)')"
-	[ "${n:-0}" -lt 100 ] && break
-	page=$((page + 1))
+' "$LANE_FAMILY_REGEX" >>"$lane_tips"
+        n="$(printf '%s' "$page_json" | json_value 'len(data)')"
+        [ "${n:-0}" -lt 100 ] && break
+        page=$((page + 1))
 done
 echo "lane branches: $(wc -l <"$lane_tips")"
 
@@ -144,17 +149,17 @@ deleted=0
 kept=0
 refused=0
 while read -r branch tip; do
-	[ -n "$branch" ] || continue
-	if grep -qxF "$branch" "$open_heads"; then
-		echo "keep ${branch} (an open pull request claims it)"
-		kept=$((kept + 1))
-		continue
-	fi
-	# The tip-age guard reads the commit the branch points at; a
-	# commit that cannot be aged is never deleted (fail-closed
-	# hygiene: never destroy what cannot be proven old).
-	age_json="$(api GET "/commits/${tip}")" || age_json=""
-	age="$(printf '%s' "$age_json" | python3 -c '
+        [ -n "$branch" ] || continue
+        if grep -qxF "$branch" "$open_heads"; then
+                echo "keep ${branch} (an open pull request claims it)"
+                kept=$((kept + 1))
+                continue
+        fi
+        # The tip-age guard reads the commit the branch points at; a
+        # commit that cannot be aged is never deleted (fail-closed
+        # hygiene: never destroy what cannot be proven old).
+        age_json="$(api GET "/commits/${tip}")" || age_json=""
+        age="$(printf '%s' "$age_json" | python3 -c '
 import datetime, json, sys
 try:
     committed = datetime.datetime.fromisoformat(
@@ -163,33 +168,33 @@ try:
 except Exception:
     pass
 ' 2>/dev/null)"
-	if [ -z "$age" ]; then
-		echo "keep ${branch} (the tip commit could not be aged - never delete what cannot be proven old)"
-		kept=$((kept + 1))
-		continue
-	fi
-	if ((age < MIN_TIP_AGE_SEC)); then
-		echo "keep ${branch} (tip age ${age}s - a ship may still be mid-flight)"
-		kept=$((kept + 1))
-		continue
-	fi
-	# The deletion rides the git refs endpoint (the nested-name
-	# law): the REST branches endpoint does not resolve a nested
-	# branch name in its deletion path - a raw nested name and
-	# its URL-encoded form both answer 404 there, while the GET
-	# shape coincidentally tolerates raw slashes (proven live by
-	# the janitor's first dispatched pass, run 48813091625,
-	# 2026-12-11, both lane branches refused). The git refs
-	# endpoint owns the hierarchy: DELETE /git/refs/heads/<name>
-	# resolves every nested shape and answers 204 (proven on the
-	# same repository the same hour).
-	if api DELETE "/git/refs/heads/${branch}" >/dev/null 2>&1; then
-		echo "deleted ${branch} (${age}s old, no open pull request claims it)"
-		deleted=$((deleted + 1))
-	else
-		echo "::warning::deleting ${branch} was refused - the branch stays and the next pass retries"
-		refused=$((refused + 1))
-	fi
+        if [ -z "$age" ]; then
+                echo "keep ${branch} (the tip commit could not be aged - never delete what cannot be proven old)"
+                kept=$((kept + 1))
+                continue
+        fi
+        if ((age < MIN_TIP_AGE_SEC)); then
+                echo "keep ${branch} (tip age ${age}s - a ship may still be mid-flight)"
+                kept=$((kept + 1))
+                continue
+        fi
+        # The deletion rides the git refs endpoint (the nested-name
+        # law): the REST branches endpoint does not resolve a nested
+        # branch name in its deletion path - a raw nested name and
+        # its URL-encoded form both answer 404 there. The git refs
+        # endpoint owns the hierarchy: DELETE /git/refs/heads/<name>
+        # resolves every nested shape and answers 204. The branch
+        # name is URL-encoded so the slash inside the dated family
+        # survives the path (the shape the zylaxium port proven
+        # live).
+        encoded="${branch//\//%2F}"
+        if api DELETE "/git/refs/heads/${encoded}" >/dev/null 2>&1; then
+                echo "deleted ${branch} (${age}s old, no open pull request claims it)"
+                deleted=$((deleted + 1))
+        else
+                echo "::warning::deleting ${branch} was refused - the branch stays and the next pass retries"
+                refused=$((refused + 1))
+        fi
 done <"$lane_tips"
 
 echo "== The lane janitor pass concluded: ${deleted} deleted, ${kept} kept, ${refused} refused =="

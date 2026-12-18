@@ -303,11 +303,17 @@ every human ships through, with the job token alone:
   fired, a watchdog that died can no longer sit open until the next
   Sunday supersede: an unresolved lane pull request lingers at most
   a day, not a week. Three guards keep the pass from biting a live
-  lane: the lane-prefix guard (only the chore/deps-weekly- family is
-  judged, a human pull request is never touched), the draft guard (a
+  lane: the lane-family guard (only the exact dated shape
+  chore/deps-weekly-YYYY-MM-DD is judged - a full match against the
+  family regex, never a bare prefix, so a human branch can never
+  collide with the family by prefix luck), the draft guard (a
   draft is the owner's parking brake) and the TTL clock itself (a
   healthy lane resolves in minutes to hours, so a lane older than a
-  day is always a dark state, never a slow one).
+  day is always a dark state, never a slow one). The second seat
+  (night-master-infra-1): the weekly maintenance workflow's
+  queue-reset job runs the same two passes over the open queue on
+  every maintenance run - changed week or no-change week alike - so
+  the never-linger law holds even on a scheduler-silent day.
 
 The serde-family freeze (night-independent-5) rides the same lane:
 the weekly sweep may move every lockfile except the serde family -

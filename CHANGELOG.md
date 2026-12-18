@@ -67,6 +67,29 @@ v11.0.0
 
 ### Added
 
+- **ci: the never-linger law's second seat and the dated family
+  shape (night-master-infra-1).** The lane machinery aligned with
+  the mature zylaxium port of the same engine: the lane-expiry and
+  lane-janitor passes now judge the exact dated shape
+  `chore/deps-weekly-YYYY-MM-DD` (a full match against the family
+  regex, never a bare prefix - a human branch can never collide
+  with the family by prefix luck), the branch deletion rides the
+  URL-encoded git refs path, the janitor checkout stops pulling
+  tags (`fetch-tags: false`), and the weekly maintenance workflow
+  gained the queue-reset job (the law's second seat) running the
+  same two passes on every maintenance run - changed week or
+  no-change week alike - so the never-linger law holds even on a
+  scheduler-silent day. The proof battery
+  (scripts/tests/lane-expiry-family-test.sh, gate-keepers section
+  23) pins the family predicate, the fail-closed age clock, and the
+  expiry-comment JSON against synthetic queue shapes;
+  docs/MAINTENANCE.md, docs/RULES.md, and
+  docs/workflow/about-ci.md synced. The observed linger of a
+  freshly merged lane branch (chore/deps-weekly-2026-12-18, merged
+  08:56 UTC, the janitor ran 09:01 UTC) was the tip-age guard
+  working as designed - a mid-flight ship is never bitten - and
+  the branch sweeps on the next daily pass; the queue-reset seat
+  narrows the gap the daily scheduler cannot cover.
 - **docs: the brand's signed origin record
   (night-masterclass-branding-1).** The nanosecond-precision claim
   was verified end to end before any brand work started (the eBPF

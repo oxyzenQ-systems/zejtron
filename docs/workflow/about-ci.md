@@ -146,8 +146,10 @@ proven live: merged green, the branch left standing). The ship
 deletes the branch with its own hand on the merge its watchdog
 observes; the janitor owns every merge that outlives the ship run -
 daily at 03:00 UTC (the estate's one clock hour) and on manual
-dispatch, it deletes every lane branch (`chore/deps-weekly-*`) no
-open pull request claims, guarded by the open-pull rule (a live
+dispatch, it deletes every lane branch matching the exact dated
+shape `chore/deps-weekly-YYYY-MM-DD` (a full match against the
+family regex, never a bare prefix) that no open pull request
+claims, guarded by the open-pull rule (a live
 lane is never touched) and a 90-minute tip-age floor (a mid-flight
 ship is never bitten). The branch contract lives in
 `scripts/ci/lane-janitor.sh`; both passes are verdict-less hygiene -
@@ -160,9 +162,11 @@ other seat could reach - an open lane pull request whose required
 check never concludes (the approval-required state whose approval
 was refused, an auto-merge arming that never fired, a watchdog that
 died) once lingered until the next Sunday supersede: up to a week.
-The pass closes every open lane pull request of the
-`chore/deps-weekly-*` family (never a human one) older than the
-expiry TTL - 86400 seconds, one day - with an explanatory comment,
+The pass closes every open lane pull request of the exact dated
+family shape `chore/deps-weekly-YYYY-MM-DD` (a full match against
+the family regex - never a bare prefix, never a human one) older
+than the expiry TTL - 86400 seconds, one day - with an explanatory
+comment,
 and the branch sweep riding the same run deletes its head branch:
 the never-linger law holds day-by-day, not week-by-week. Three
 guards keep the pass from biting a live lane: the lane-prefix
@@ -171,7 +175,11 @@ the TTL clock itself (a healthy lane resolves in minutes to hours,
 so a lane older than a day is always a dark state, never a slow
 one). The manual dispatch accepts an `expiry_sec` override - the
 owner's instant lever for a forensic close beside the instant
-branch cleanup.
+branch cleanup. The second seat (night-master-infra-1): the weekly
+maintenance workflow's queue-reset job runs the same two passes
+over the open queue on every maintenance run - changed week or
+no-change week alike - so the never-linger law holds even on a
+scheduler-silent day.
 
 ## CLA/DCO Gate
 
