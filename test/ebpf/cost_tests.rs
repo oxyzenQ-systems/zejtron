@@ -73,9 +73,12 @@ const PROGRAM_PINS: [(&str, usize); 13] = [
     // night-frontier-Z14 (the open-funnel close): the O_PATH lane's
     // one program - the return read, the fd-table descent, the
     // f_flags filter, the identity walk, the gate, and the publish,
-    // every hop a per-slot read (the wall law). 370 instructions:
-    // one program, zero new maps, zero new rings.
-    ("kretprobe/do_sys_openat2", 370),
+    // every hop a per-slot read (the wall law), and the stage census
+    // the silent-anchor hunt demanded (the zjw shape: a ran counter
+    // and six per-stage counters, so a door that stays silent names
+    // its furthest stage). 607 instructions: one program, zero new
+    // maps, one stats census, zero new rings.
+    ("kretprobe/do_sys_openat2", 607),
     ("tracepoint/io_uring/io_uring_submit_sqe", 261),
     ("tracepoint/raw_syscalls/sys_enter", 1314),
     ("tracepoint/sched/sched_process_exec", 12),

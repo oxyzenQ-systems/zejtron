@@ -335,10 +335,30 @@ pub const STATS_ZJW_STAGE_COUNT: u32 = 14;
 /// in its own command's error, so a question that was never answered
 /// is at least never silent.
 pub const STATS_QUESTIONS_REFUSED: u32 = STATS_ZJW_STAGE_BASE + STATS_ZJW_STAGE_COUNT;
+/// stats[18]: the open-funnel probe's RAN count (night-frontier-Z14,
+/// the silent-anchor hunt's census): one increment per kretprobe
+/// firing whose return carried a nonnegative fd - the slot that
+/// separates "the kretprobe never fires" (zero, the anchor class)
+/// from every downstream stage.
+pub const STATS_ZOP_RAN: u32 = STATS_QUESTIONS_REFUSED + 1;
+/// stats[19..24]: the open-funnel probe's per-stage census (the zjw
+/// shape): stage s lives in slot STATS_ZOP_STAGE_BASE + (s - 1), the
+/// six stages of the walk - 1 the fd-table descent missed, 2 the
+/// f_flags read missed, 3 the O_PATH filter turned the open away,
+/// 4 the identity walk missed, 5 the tracked gate turned the file
+/// away, 6 the record was submitted to the ring. The furthest stage
+/// derives userspace-side; the door's refusal names it (the write
+/// door's furthest_stage precedent, the exact instrument the
+/// silent-anchor class demands).
+pub const STATS_ZOP_STAGE_BASE: u32 = STATS_ZOP_RAN + 1;
+/// The open-funnel census's stage count (openpath.rs's stage map:
+/// 1..6).
+pub const STATS_ZOP_STAGE_COUNT: u32 = 6;
 /// The stats map's slot count (the map's max_entries): the three
 /// scalar slots plus the fourteen stage counters plus the question
-/// census slot.
-pub const STATS_SLOTS: u32 = STATS_QUESTIONS_REFUSED + 1;
+/// census slot plus the open-funnel census (the ran count and six
+/// stage counters).
+pub const STATS_SLOTS: u32 = STATS_ZOP_STAGE_BASE + STATS_ZOP_STAGE_COUNT;
 
 // The static name IS the userspace contract (the loader opens the
 // map by name), so it stays lowercase exactly like the object's

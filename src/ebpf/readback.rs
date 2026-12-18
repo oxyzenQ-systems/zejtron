@@ -50,6 +50,12 @@ const STATS_ZJW_STAGE_COUNT: u32 = 14;
 /// userspace tracked_inodes writer (the insert is a userspace
 /// syscall); the BPF programs never touch the slot.
 const STATS_QUESTIONS_REFUSED: u32 = STATS_ZJW_STAGE_BASE + STATS_ZJW_STAGE_COUNT;
+/// The open-funnel census's slots (night-frontier-Z14): the ran
+/// count (one per kretprobe firing with a nonnegative fd) and the
+/// six stage counters (the zjw shape) - the same lockstep contract
+/// every stats slot rides.
+const STATS_ZOP_RAN: u32 = STATS_QUESTIONS_REFUSED + 1;
+const STATS_ZOP_STAGE_BASE: u32 = STATS_ZOP_RAN + 1;
 
 /// Read one stats slot through the pin: the same `MapData::from_pin`
 /// lane the events counter rides - a pinned map opens by path, like
@@ -86,6 +92,36 @@ fn set_stats_slot(slot: u32, value: u64) -> Result<(), String> {
 /// pin reads as a diagnosis, not a generic failure).
 pub fn read_events_counter() -> Result<u64, String> {
     read_stats_slot(STATS_EVENTS)
+}
+
+/// The open-funnel probe's stage census (night-frontier-Z14): the
+/// ran count and the six stage counters exactly as the pinned stats
+/// map holds them right now, cumulative since attach - the write
+/// door's furthest_stage instrument, the silent-anchor hunter's own
+/// telescope. The refusal that names a stage is a refusal a fix can
+/// aim at; the mute one is the class this census exists to end.
+pub fn read_openpath_census() -> Result<[u64; 7], String> {
+    let map_data = MapData::from_pin(PIN_MAP_STATS)
+        .map_err(|e| format!("pinned stats map {PIN_MAP_STATS}: {e}"))?;
+    let map = Map::Array(map_data);
+    let counter: Array<_, u64> = Array::try_from(&map)
+        .map_err(|e| format!("the pinned stats map is not an array map: {e}"))?;
+    let mut census = [0u64; 7];
+    let slots = [
+        STATS_ZOP_RAN,
+        STATS_ZOP_STAGE_BASE,
+        STATS_ZOP_STAGE_BASE + 1,
+        STATS_ZOP_STAGE_BASE + 2,
+        STATS_ZOP_STAGE_BASE + 3,
+        STATS_ZOP_STAGE_BASE + 4,
+        STATS_ZOP_STAGE_BASE + 5,
+    ];
+    for (index, slot) in slots.into_iter().enumerate() {
+        census[index] = counter
+            .get(&slot, 0)
+            .map_err(|e| format!("stats[{slot}] read failed: {e}"))?;
+    }
+    Ok(census)
 }
 
 /// The question census (night-frontier-Z5): the count of refused

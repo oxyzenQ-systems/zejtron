@@ -58,7 +58,8 @@ use aya_ebpf::{
     programs::RetProbeContext,
 };
 
-use super::{read_offset_slot, read_ptr_at, read_u32_at, read_u64_at};
+use super::{STATS_ZOP_RAN, STATS_ZOP_STAGE_BASE, read_offset_slot, read_ptr_at, read_u32_at,
+            read_u64_at, stats};
 use crate::events::{
     DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_OPEN_PATH, FileEvent, OFF_SLOT_FDT_FD,
     OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILES_FDT,
@@ -82,6 +83,18 @@ const PT_REGS_RC: usize = 80;
 /// itself, not a kernel fact; stable since 2.6.39, under the
 /// estate's floor).
 const O_PATH: u32 = 0x20_0000;
+
+/// The stage census (night-frontier-Z14's silent-anchor hunt, the
+/// zjw shape): every exit path counts its stage in the stats map so
+/// a door that stayed silent NAMES the furthest stage it reached
+/// userspace-side - the write door's furthest_stage precedent, the
+/// instrument the "attachable, pinned, absolutely silent" class
+/// demands (the write probe's own second-generation story).
+unsafe fn zop_stage(stage: u64) {
+    if let Some(counter) = stats.get(STATS_ZOP_STAGE_BASE + (stage as u32 - 1)) {
+        counter.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
+    }
+}
 
 /// The open-funnel program (night-frontier-Z14): a kretprobe at
 /// do_sys_openat2's return, filtering to path-only opens by the
@@ -111,6 +124,13 @@ pub fn openpath_probe(ctx: RetProbeContext) -> u32 {
         if retval < 0 {
             return 0;
         }
+        // The ran census: the kretprobe FIRED and a nonnegative fd
+        // came back. Zero here after the door's own opens is the
+        // anchor-silent verdict - the class this census exists to
+        // name.
+        if let Some(ran) = stats.get(STATS_ZOP_RAN) {
+            ran.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
+        }
         let fd = retval as u64;
         let fdu = fd as u32;
 
@@ -119,36 +139,47 @@ pub fn openpath_probe(ctx: RetProbeContext) -> u32 {
         // rides the frame).
         let task = bpf_get_current_task() as usize;
         let Some(files_off) = read_offset_slot(OFF_SLOT_TASK_FILES) else {
+            zop_stage(1);
             return 0;
         };
         let Some(files) = read_ptr_at(task, files_off).filter(|f| *f != 0) else {
+            zop_stage(1);
             return 0;
         };
         let Some(fdt_off) = read_offset_slot(OFF_SLOT_FILES_FDT) else {
+            zop_stage(1);
             return 0;
         };
         let Some(fdt) = read_ptr_at(files, fdt_off).filter(|f| *f != 0) else {
+            zop_stage(1);
             return 0;
         };
         let Some(max_off) = read_offset_slot(OFF_SLOT_FDT_MAX_FDS) else {
+            zop_stage(1);
             return 0;
         };
         let Some(max_fds) = read_u32_at(fdt, max_off) else {
+            zop_stage(1);
             return 0;
         };
         if fdu >= max_fds {
+            zop_stage(1);
             return 0;
         }
         let Some(fd_arr_off) = read_offset_slot(OFF_SLOT_FDT_FD) else {
+            zop_stage(1);
             return 0;
         };
         let Some(fd_array) = read_ptr_at(fdt, fd_arr_off) else {
+            zop_stage(1);
             return 0;
         };
         if fd_array == 0 {
+            zop_stage(1);
             return 0;
         }
         let Some(file) = read_ptr_at(fd_array, fd * 8).filter(|f| *f != 0) else {
+            zop_stage(1);
             return 0;
         };
 
@@ -159,15 +190,24 @@ pub fn openpath_probe(ctx: RetProbeContext) -> u32 {
         // file without the O_PATH bit is a normal open - the
         // vfs_open probe's own truth, never double-recorded here.
         let Some(flags_off) = read_offset_slot(OFF_SLOT_FILE_F_FLAGS) else {
+            zop_stage(2);
             return 0;
         };
         if flags_off == 0 {
+            zop_stage(2);
             return 0;
         }
         let Some(flags) = read_u32_at(file, flags_off) else {
+            zop_stage(2);
             return 0;
         };
         if flags & O_PATH == 0 {
+            // The expected exit for every normal open - the lane's
+            // own price control, counted so a path-only open that
+            // lands HERE (the filter's truth wrong on this kernel)
+            // is distinguishable from the walk never reaching the
+            // filter.
+            zop_stage(3);
             return 0;
         }
 
@@ -176,27 +216,35 @@ pub fn openpath_probe(ctx: RetProbeContext) -> u32 {
         // canonical device token - the (inode, device) pair the
         // filter map keys on.
         let Some(f_inode_off) = read_offset_slot(OFF_SLOT_FILE_F_INODE) else {
+            zop_stage(4);
             return 0;
         };
         let Some(inode) = read_ptr_at(file, f_inode_off) else {
+            zop_stage(4);
             return 0;
         };
         let Some(i_ino_off) = read_offset_slot(OFF_SLOT_INODE_I_INO) else {
+            zop_stage(4);
             return 0;
         };
         let Some(ino) = read_u64_at(inode, i_ino_off) else {
+            zop_stage(4);
             return 0;
         };
         let Some(i_sb_off) = read_offset_slot(OFF_SLOT_INODE_I_SB) else {
+            zop_stage(4);
             return 0;
         };
         let Some(sb) = read_ptr_at(inode, i_sb_off) else {
+            zop_stage(4);
             return 0;
         };
         let Some(s_dev_off) = read_offset_slot(OFF_SLOT_SUPER_BLOCK_S_DEV) else {
+            zop_stage(4);
             return 0;
         };
         let Some(s_dev) = read_u32_at(sb, s_dev_off) else {
+            zop_stage(4);
             return 0;
         };
 
@@ -206,9 +254,14 @@ pub fn openpath_probe(ctx: RetProbeContext) -> u32 {
         let device = device_token_from_kernel(s_dev);
         let key = pack_filter_key(ino, device);
         if tracked_inodes.get(&key).is_none() {
+            zop_stage(5);
             return 0;
         }
 
+        // Stage 6: the gate passed and the record is being submitted
+        // (the ring's own reserve truth rides the drop census beside
+        // it, the ring's law).
+        zop_stage(6);
         // The record: the same 144-byte contract every file probe
         // publishes, op=11 the vocabulary's twelfth word, the actor's
         // identity block read at event time (Z8, D5), the rename tail

@@ -20,7 +20,7 @@
 use std::ffi::CString;
 use std::time::{Duration, Instant};
 
-use super::events::{FILE_OP_OPEN_PATH, FileEvent};
+use super::events::{FILE_OP_OPEN, FILE_OP_OPEN_PATH, FileEvent};
 use super::ringbuf::drain_file_events;
 use super::tracked::{track_file, untrack_file};
 use super::verify_write::create_scratch;
@@ -56,6 +56,63 @@ pub fn verify_openpath_probe() -> Result<(), String> {
     }
     let inode = stat.st_ino;
     let device = device_token_from_stat(stat.st_dev);
+    // THE SEAT CHECK (the diagnosis arm, night-frontier-Z14's
+    // silent-anchor hunt): a NORMAL open of the same tracked scratch
+    // must come back through the vfs_open probe as op=1 - the same
+    // ring, the same tracked gate, the same identity math the
+    // open-funnel record rides. A seat that cannot vouch its own
+    // op=1 has no business blaming the kretprobe; a seat that CAN
+    // narrows every silent verdict to the open-funnel lane itself.
+    let deadline = Instant::now() + Duration::from_millis(400);
+    let seat = loop {
+        track_file(inode, device)?;
+        // SAFETY: a normal read-only open of the scratch this door
+        // owns; the fd is closed on every path.
+        let fd = unsafe {
+            libc::openat(
+                libc::AT_FDCWD,
+                path_c.as_ptr(),
+                libc::O_RDONLY | libc::O_CLOEXEC,
+            )
+        };
+        if fd < 0 {
+            let err = std::io::Error::last_os_error();
+            let _ = untrack_file(inode, device);
+            break Err(format!(
+                "the open-funnel door's seat-check openat failed: {err}"
+            ));
+        }
+        // SAFETY: closing the fd this door owns.
+        let _ = unsafe { libc::close(fd) };
+        let drained = match drain_file_events() {
+            Ok(events) => events,
+            Err(error) => {
+                let _ = untrack_file(inode, device);
+                break Err(format!(
+                    "the open-funnel door's seat-check drain failed: {error}"
+                ));
+            }
+        };
+        if drained
+            .iter()
+            .any(|event| openpath_record_of(event, inode, device, FILE_OP_OPEN))
+        {
+            let _ = untrack_file(inode, device);
+            break Ok(());
+        }
+        if Instant::now() > deadline {
+            let _ = untrack_file(inode, device);
+            break Err(format!(
+                "the door's own SEAT stayed silent: a normal open of the tracked \
+                 scratch (inode {inode:#x}) produced no op={FILE_OP_OPEN} record \
+                 either - the ring, the gate, or the identity math is the failure, \
+                 not the open-funnel lane"
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    seat?;
+    // The target arm: the O_PATH peek itself.
     let deadline = Instant::now() + Duration::from_millis(400);
     loop {
         track_file(inode, device)?;
@@ -93,10 +150,28 @@ pub fn verify_openpath_probe() -> Result<(), String> {
         }
         if Instant::now() > deadline {
             let _ = untrack_file(inode, device);
+            // The stage census names the furthest stage the probe
+            // reached (the write door's furthest_stage instrument): a
+            // zero ran-count is the kretprobe-silent verdict (the
+            // anchor class the write probe's own history carries); a
+            // ran-count with stage 3 climbing is the filter's truth
+            // wrong on this kernel; a stage 5 climb is the gate's;
+            // a stage 6 climb with no record is the ring's.
+            let census = super::readback::read_openpath_census()
+                .map(|c| {
+                    format!(
+                        "census ran={} fd-walk={} flags-read={} non-opath={} \
+                         identity={} gate-miss={} published={}",
+                        c[0], c[1], c[2], c[3], c[4], c[5], c[6]
+                    )
+                })
+                .unwrap_or_else(|e| format!("census unreadable: {e}"));
             break Err(format!(
                 "the probe stayed silent for its own O_PATH peek \
                  (scratch inode {inode:#x} tracked, no op={FILE_OP_OPEN_PATH} record \
-                 drained) - the capability cannot demonstrate its own record"
+                 drained; the seat check passed - a normal open's op=1 record \
+                 came back; {census}) - the capability cannot demonstrate its \
+                 own record"
             ));
         }
         std::thread::sleep(Duration::from_millis(50));
@@ -104,10 +179,16 @@ pub fn verify_openpath_probe() -> Result<(), String> {
 }
 
 /// The record the door demands: the scratch's own identity and the
-/// open-funnel op - the pure predicate, separated so the door's law
-/// is pinnable without a live ring.
+/// named op - the pure predicate, separated so the door's law
+/// is pinnable without a live ring (the seat check's op=1 and the
+/// target's op=11 ride the same shape).
+fn openpath_record_of(event: &FileEvent, inode: u64, device: u64, op: u8) -> bool {
+    event.inode == inode && event.device == device && event.op == op
+}
+
+/// The target arm's own predicate: the open-funnel op.
 fn openpath_record(event: &FileEvent, inode: u64, device: u64) -> bool {
-    event.inode == inode && event.device == device && event.op == FILE_OP_OPEN_PATH
+    openpath_record_of(event, inode, device, FILE_OP_OPEN_PATH)
 }
 
 #[cfg(test)]

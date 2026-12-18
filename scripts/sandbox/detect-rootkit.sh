@@ -200,7 +200,10 @@ lacks_unaccounted_category() {
 }
 
 echo "── z11 detonation: attach (root, the lane the legs ride) ──"
-if ! "${BIN}" doctor --attach >attach.out 2>&1; then
+# -v (night-frontier-Z14): the door reasons ride the engine trace -
+# a capability named down is a fact either way, but the REASON a
+# named-down carries is the diagnosis the silent-anchor hunt needs.
+if ! "${BIN}" doctor --attach -v >attach.out 2>&1; then
 	fail_leg a-attach "the attach itself refused on the floor kernel (binary ${BIN})"
 	fail_leg b-pidhide "skipped (no camera)"
 	fail_leg c-silent-deletion "skipped (no camera)"
