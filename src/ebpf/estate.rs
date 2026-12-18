@@ -114,15 +114,15 @@ pub const OFFPATH_BIT_RENAME_NAME: u64 = 16;
 pub const OFFPATH_BIT_OPENPATH: u64 = 32;
 /// The vmsplice direction arm's bit (night-frontier-Z15, the
 /// direction-resolution close): the vmsplice arm rides the splice
-/// probe's own program and pin pair, but its capability is its own
-/// - the door fires BOTH vmsplice arms at attach (a real
+/// probe's own program and pin pair, but its capability is its own:
+/// the door fires BOTH vmsplice arms at attach (a real
 /// user-to-pipe vmsplice AND a real pipe-to-user vmsplice must come
 /// back through the probe) before the bit is set. A door failure
 /// zeroes the f_mode slot (the FIELD stand-down, the rename-name
-/// law - the splice probe itself stays planted and serving; only
+/// law: the splice probe itself stays planted and serving; only
 /// the direction naming stands down) and leaves this bit OFF. A
 /// splice named-down carries the arm with it (one program, one pin
-/// pair) - the bit stays OFF there too, the door names why.
+/// pair), the bit stays OFF there too, and the door names why.
 pub const OFFPATH_BIT_VMSPLICE: u64 = 64;
 /// The map's slot count (the BPF side's max_entries, hardcoded
 /// beside the map). Userspace-only by design - the readers name the
@@ -442,9 +442,9 @@ pub(crate) fn offpath_pin_bit(pin: &str) -> Option<u64> {
 /// refuses the attach), but WHICH arm rides is per-host: the kprobe
 /// arm's pins exist only where the interior anchor proved live, the
 /// syscall-plane arm's only where the interior anchor proved silent
-/// - a presence verdict that demanded both pairs would read every
+/// (a presence verdict that demanded both pairs would read every
 /// fallback host as unattached, the exact false-negative class the
-/// core-camera law exists to prevent.
+/// core-camera law exists to prevent).
 pub(crate) fn optional_lane_pin(pin: &str) -> bool {
     offpath_pin_bit(pin).is_some()
         || pin == crate::ebpf::PIN_PROG_WRITEV

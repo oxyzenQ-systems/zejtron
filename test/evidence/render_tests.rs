@@ -275,8 +275,7 @@ fn the_custody_digest_changes_when_a_row_changes() {
     // untouched) fails the same way - the row is evidence too.
     tampered = out
         .lines()
-        .enumerate()
-        .map(|(i, line)| {
+        .map(|line| {
             if line.contains("custody: blake3") {
                 line.replacen(
                     "custody: blake3 ",

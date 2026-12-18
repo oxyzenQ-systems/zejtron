@@ -26,17 +26,6 @@ use super::btf::BtfFile;
 /// pointer to struct file.
 const WRITEV_SYMBOLS: [&str; 2] = ["vfs_writev", "do_iter_write"];
 
-/// Verify the writev probe's attach point from the host's own BTF:
-/// return the symbol whose FUNC prototype the host vouches for
-/// (first argument a pointer to struct file), or an error naming
-/// exactly what could not be verified. The refusal, not a guess,
-/// is the point.
-pub fn verify_writev_symbol() -> Result<&'static str, String> {
-    let data = std::fs::read("/sys/kernel/btf/vmlinux")
-        .map_err(|e| format!("cannot read /sys/kernel/btf/vmlinux: {e}"))?;
-    verify_writev_symbol_in(&data)
-}
-
 /// The pure verifier: given the raw BTF file bytes, return the
 /// verified symbol. Separated from [`verify_writev_symbol`] so the
 /// tests can drive it with synthetic blobs end to end. Preference

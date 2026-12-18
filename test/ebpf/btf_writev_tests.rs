@@ -12,7 +12,7 @@ use super::tests::{StrTab, TypeWriter, build_btf};
 // The verified functions moved to btf_writev.rs (night-hunter-4's
 // pure move at the 600 LOC cap); the pins follow the function, the
 // wiring stays in the btf module's tests tree.
-use crate::ebpf::btf_writev::{verify_writev_symbol, verify_writev_symbol_in};
+use crate::ebpf::btf_writev::verify_writev_symbol_in;
 
 // ── The writev-lane symbol verification pins (night-improve-42) ──
 
@@ -161,15 +161,17 @@ fn the_live_host_verifies_the_writev_symbol_or_refuses_by_name() {
     // The live-host twin of the offsets probe (skip when the host
     // ships no BTF). Two honest outcomes on a host that ships
     // vmlinux BTF: the verification names the verified symbol (any
-    // kernel 5.10 through the current 6.x line carries vfs_writev or
+    // kernel 5.10 through the current line carries vfs_writev or
     // do_iter_write under this exact shape - verified against the
     // reference probe), or a future refactor refuses by naming the
     // piece it could not vouch for - the same attach-time honesty
-    // the offsets contract rides.
-    if !std::path::Path::new("/sys/kernel/btf/vmlinux").exists() {
+    // the offsets contract rides. The bytes are read ONCE and both
+    // walks ride the same read (night-frontier-Z15's one-read law,
+    // the loader/lanes.rs shape the attach boundary carries).
+    let Ok(data) = std::fs::read("/sys/kernel/btf/vmlinux") else {
         return;
-    }
-    match verify_writev_symbol() {
+    };
+    match verify_writev_symbol_in(&data) {
         Ok(symbol) => {
             assert!(
                 symbol == "vfs_writev" || symbol == "do_iter_write",
@@ -177,14 +179,12 @@ fn the_live_host_verifies_the_writev_symbol_or_refuses_by_name() {
             );
             // The verification is deterministic: a second walk over
             // the same vmlinux lands on the same symbol.
-            let again = verify_writev_symbol().expect("the second verification succeeds");
+            let again = verify_writev_symbol_in(&data).expect("the second verification succeeds");
             assert_eq!(symbol, again, "the verification must be deterministic");
         }
         Err(err) => {
             assert!(
-                err.contains("not struct file")
-                    || err.contains("no BTF FUNC record")
-                    || err.contains("cannot read"),
+                err.contains("not struct file") || err.contains("no BTF FUNC record"),
                 "a BTF-present host refuses by naming the unverified piece: {err}"
             );
         }

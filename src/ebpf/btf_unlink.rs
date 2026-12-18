@@ -97,17 +97,12 @@ pub struct NewNameWalk {
     pub qstr_name_offset: u64,
 }
 
-/// Verify the unlink/rename probes' anchors from the host's own BTF:
-/// return the verified lane, or an error naming exactly what could
-/// not be verified. The refusal, not a guess, is the point.
-pub fn verify_unlink_lane() -> Result<UnlinkLane, String> {
-    let data = std::fs::read("/sys/kernel/btf/vmlinux")
-        .map_err(|e| format!("cannot read /sys/kernel/btf/vmlinux: {e}"))?;
-    verify_unlink_lane_in(&data)
-}
-
 /// The pure verifier: given the raw BTF file bytes, return the
-/// verified lane. Separated from [`verify_unlink_lane`] so the tests
+/// verified lane. Separated from the file-bound form (night-
+/// frontier-Z15's pure move retired it: the attach boundary reads
+/// the host's BTF ONCE - loader/lanes.rs - and drives every lane's
+/// verifier with the same bytes, so a second file-bound reader would
+/// be a second read of the same file, the drift class) so the tests
 /// and the fuzz harness can drive it with synthetic blobs end to
 /// end. Both anchors are verified from the same parse; a refusal on
 /// either names its own stage. The new-name arm (night-frontier-Z13)

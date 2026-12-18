@@ -560,11 +560,16 @@ pub mod ringbuf;
 pub mod summary;
 pub mod tracked;
 mod verify_offpath;
+// The two doors the 600-LOC cap moved out of verify_offpath (night-
+// frontier-Z15 - pure moves, the loader/lanes.rs sibling precedent):
+// the io_uring raw-syscall door and the vmsplice both-arms pipe door.
+mod verify_iouring;
 mod verify_openpath;
 /// The rename record's where-did-it-go door (night-frontier-Z13):
 /// a real rename must come back carrying its destination name
 /// before the arm's slots stay planted.
 mod verify_rename;
+mod verify_vmsplice;
 mod verify_write;
 
 /// The verb surface: the loader's attach/detach, the doctor's and

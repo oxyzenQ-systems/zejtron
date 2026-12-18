@@ -246,7 +246,12 @@ pub(crate) fn custody_digest_test_hook(canonical: &str) -> String {
 /// does not match (the certificate violation, named). Pure: the
 /// buyer's own tooling mirrors this function against the spec's fold
 /// definition; the reference implementation is here so the mirror
-/// has something to mirror.
+/// has something to mirror. The binary itself never calls it - the
+/// verification runs in the BUYER's tooling (that is the whole
+/// point: the filed artifact verifies without the tool) - and the
+/// test suite drives it end to end; the scoped allow names that
+/// split, the events.rs BPF-side-constant precedent.
+#[allow(dead_code)]
 pub fn verify_custody(rendered: &str) -> Result<(), String> {
     let lines: Vec<String> = rendered.lines().map(|l| l.to_owned()).collect();
     let Some(index) = lines.iter().rposition(|line| {
@@ -305,8 +310,8 @@ pub fn verify_custody(rendered: &str) -> Result<(), String> {
 
 /// Strip every ANSI CSI escape sequence from `text`: the canonical
 /// text the custody fold speaks. The estate's tier wrappers are SGR
-/// sequences (`ESC [ params m`) - the only escapes the renderer adds
-/// - and a piped Mono render wraps with the identity, so the strip
+/// sequences (`ESC [ params m`), the only escapes the renderer adds,
+/// and a piped Mono render wraps with the identity, so the strip
 /// is the identity there and the exact plain text on a terminal: the
 /// fold is mode-independent by construction. The state machine is
 /// the standard CSI grammar (ESC [ ... final byte 0x40..=0x7e; a
