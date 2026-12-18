@@ -67,6 +67,32 @@ v11.0.0
 
 ### Added
 
+- **ledger: the self-verifying report - the chain-of-custody row
+  (night-frontier-Z15).** The README's "filed as a compliance
+  record" promise stops relying on the filing process: every
+  report's LAST line is now a custody row - `custody: blake3
+  <digest> over <N> rows` - the digest over the canonical text of
+  every line above it (escape-stripped, render order, newline-
+  joined, no trailing newline), the row excluded from its own fold
+  (the fixed point: the digest describes the evidence, never
+  itself). The canonical text is mode-independent by construction
+  (the estate's tier wrappers are the only escapes the render
+  adds), so a terminal render and a piped Mono render carry the
+  SAME digest; the certified render determinism makes same
+  evidence carry the same digest, and two filed reports whose
+  digests disagree are a certificate violation that travels with
+  the artifact itself. A due-diligence team verifies a filed
+  report WITHOUT running anything - the reference verifier
+  (`verify_custody`, pure) is published beside the renderer, its
+  refusals naming every class (no row, a malformed digest, a count
+  that disagrees with the report, the fold mismatch), and a
+  verifier re-derives with any standard ANSI stripper and any
+  blake3: the golden vector is pinned CROSS-IMPLEMENTATION against
+  the reference b3sum 1.8.7's digest of the same bytes. The JSON
+  lane is untouched (a JSON custody field is its own spec event);
+  the spec's grammar section (docs/EVIDENCE-LEDGER.md) carries the
+  shape and the fold definition.
+
 - **camera: the writev syscall-plane arm - the door decides the
   lane (night-frontier-Z15, the out-hunt).** Found live by the
   Supermassive Kernel Witnesses leg on the CachyOS 7.3.9 kernel:

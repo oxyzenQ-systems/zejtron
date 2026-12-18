@@ -69,8 +69,12 @@ fn sample_report() -> EvidenceReport {
 #[test]
 fn the_locked_shape_renders_verbatim() {
     let out = render_report(&sample_report());
+    // The custody row (night-frontier-Z15) rides LAST; the sixteen
+    // lines above it stay the locked shape, verbatim.
+    let mut lines = out.lines();
+    let body: String = lines.by_ref().take(16).collect::<Vec<_>>().join("\n");
     assert_eq!(
-        out,
+        body,
         "Evidence report: /etc/passwd\n\
          Mode: live (window 10s)\n\
          \n\
@@ -87,6 +91,21 @@ fn the_locked_shape_renders_verbatim() {
          Verdict:\n\
          \x20 The evidence supports: the supports line\n\
          \x20 The evidence cannot support: the cannot-support line"
+    );
+    let custody = lines.next().expect("the custody row rides last");
+    assert!(
+        custody.starts_with("  custody: blake3 ") && custody.ends_with(" over 16 rows"),
+        "the custody row names the algorithm, the digest, and the count: {custody}"
+    );
+    let digest = custody
+        .trim_start()
+        .strip_prefix("custody: blake3 ")
+        .and_then(|rest| rest.split_whitespace().next())
+        .expect("the custody digest rides the row");
+    assert_eq!(digest.len(), 64, "the digest is a full blake3 hex");
+    assert!(
+        lines.next().is_none(),
+        "the custody row is the LAST line - nothing rides after it"
     );
 }
 
@@ -183,4 +202,131 @@ fn no_ansi_escape_bytes_ever() {
         !out.contains('\u{1b}'),
         "the ledger never colors, so NO_COLOR needs no honoring"
     );
+}
+
+// ── night-frontier-Z15: the chain-of-custody row ──────────────────
+
+#[test]
+fn the_custody_row_certifies_its_own_report_without_running_anything() {
+    // The self-verifying report's own law: the rendered text carries
+    // everything its verification needs. verify_custody re-folds the
+    // lines above the row and compares - the due-diligence workflow,
+    // zero tool runs.
+    let out = render_report(&sample_report());
+    crate::evidence::render::verify_custody(&out)
+        .unwrap_or_else(|e| panic!("the report's own custody row must verify: {e}"));
+}
+
+#[test]
+fn the_custody_digest_is_the_cross_implementation_golden_vector() {
+    // The fold through the estate's own blake3, against the reference
+    // b3sum 1.8.7 binary's digest of the SAME canonical bytes (the
+    // sample report's sixteen plain lines, newline-joined, no
+    // trailing newline - the join's own shape): one input, two
+    // implementations, one digest. The corpus pins the hash over
+    // megabytes; this pins the FOLD PATH the custody row speaks.
+    let out = render_report(&sample_report());
+    let lines: Vec<&str> = out.lines().collect();
+    let canonical = lines[..16].join("\n");
+    assert_eq!(
+        crate::evidence::render::custody_digest_test_hook(&canonical),
+        "adfb55d50fb0b91df0e5250a88d46225b825501b69dc6dcbfd97da5b4a492865"
+    );
+}
+
+#[test]
+fn the_custody_digest_is_mode_independent_by_construction() {
+    // The strip is the identity in Mono (the wrappers are the
+    // identity there) and the exact plain text on a terminal: the
+    // SAME lines fold to the SAME digest under both renders. The
+    // test drives the stripper over the estate's own wrapper shapes.
+    let plain = "Verdict:\n  The evidence supports: x";
+    let decorated = "\u{1b}[32mVerdict:\u{1b}[0m\n  \u{1b}[32mThe evidence supports:\u{1b}[0m x";
+    assert_eq!(
+        crate::evidence::render::strip_ansi(decorated),
+        plain,
+        "the stripper recovers the canonical text from the wrapped form"
+    );
+    // And a bare ESC (no CSI) consumes exactly one following byte -
+    // the standard grammar's own shape, the mirror's own law.
+    assert_eq!(crate::evidence::render::strip_ansi("\u{1b}xok"), "ok");
+}
+
+#[test]
+fn the_custody_digest_changes_when_a_row_changes() {
+    // The certificate's teeth: one byte of evidence moved, the
+    // digest moves. Two renders of the same report agree (the
+    // determinism certificate's own shape); a tampered report's
+    // fold disagrees with the row it carries - the violation named.
+    let out = render_report(&sample_report());
+    let mut tampered = out.replace("the supports line", "the supports line.");
+    // The tampered text keeps the ORIGINAL custody row - exactly the
+    // filed-artifact class the verification exists for.
+    match crate::evidence::render::verify_custody(&tampered) {
+        Err(message) => {
+            assert!(
+                message.contains("fold does not match"),
+                "the violation names itself: {message}"
+            );
+        }
+        Ok(()) => panic!("a tampered report must not verify"),
+    }
+    // And a report whose custody DIGEST was doctored (the rows
+    // untouched) fails the same way - the row is evidence too.
+    tampered = out
+        .lines()
+        .enumerate()
+        .map(|(i, line)| {
+            if line.contains("custody: blake3") {
+                line.replacen(
+                    "custody: blake3 ",
+                    "custody: blake3 0000000000000000000000000000000000000000000000000000000000000000 ",
+                    1,
+                )
+            } else {
+                line.to_owned()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(crate::evidence::render::verify_custody(&tampered).is_err());
+}
+
+#[test]
+fn the_custody_row_excludes_itself_from_its_own_fold() {
+    // The fixed point, pinned as the negative: folding the rows ABOVE
+    // the custody row reproduces its digest; folding the custody row
+    // itself in would be a DIFFERENT digest - the row describes the
+    // evidence, never itself.
+    let out = render_report(&sample_report());
+    let lines: Vec<&str> = out.lines().collect();
+    let custody = lines.last().expect("the custody row rides last");
+    let digest_in_row = custody
+        .trim_start()
+        .strip_prefix("custody: blake3 ")
+        .and_then(|rest| rest.split_whitespace().next())
+        .expect("the digest rides the row");
+    let with_self = crate::evidence::render::custody_digest_test_hook(&lines.join("\n"));
+    assert_ne!(
+        with_self, digest_in_row,
+        "the row's own bytes must not ride its fold - the fixed point's negative"
+    );
+}
+
+#[test]
+fn the_custody_verifier_names_a_report_without_a_row() {
+    // A report without a custody row is not a self-verifying
+    // artifact - the verifier refuses by name, never guesses.
+    let no_row = render_report(&sample_report())
+        .lines()
+        .filter(|line| !line.contains("custody: blake3"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    match crate::evidence::render::verify_custody(&no_row) {
+        Err(message) => assert!(
+            message.contains("no custody row"),
+            "the refusal names the class: {message}"
+        ),
+        Ok(()) => panic!("a report without a custody row must not verify"),
+    }
 }

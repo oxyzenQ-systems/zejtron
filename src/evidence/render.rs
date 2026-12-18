@@ -51,6 +51,27 @@
 //!   and an absent lane are different truths.
 //! - Unaccounted is always present; empty renders `(none observed)`.
 //! - Verdict is always present, exactly two lines.
+//! - The custody row (night-frontier-Z15): ONE trailing line - the
+//!   self-verifying report. The digest is blake3 (the estate's own
+//!   std-only implementation, the one hash family across the object
+//!   pin, the release checksums, and the corpus digests) over the
+//!   CANONICAL text of every line above it, in render order, joined
+//!   by newline - the canonical text being each line with every ANSI
+//!   CSI escape sequence removed (the estate's own tier wrappers are
+//!   the only escapes the render adds, so a terminal render and a
+//!   piped Mono render fold to the SAME bytes: the certificate is
+//!   mode-independent by construction). The row is excluded from its
+//!   own fold (a fixed point, not a paradox): the digest describes
+//!   the evidence, never itself. The estate's render determinism is
+//!   certified - same rows in, same bytes out - so the same evidence
+//!   always carries the SAME digest, and two filed reports whose
+//!   digests disagree are a certificate violation that travels out
+//!   of CI and into the buyer's hands with the violation stamped in
+//!   the artifact itself. A due-diligence team verifies a filed
+//!   report WITHOUT running anything: strip the escapes, fold the
+//!   lines above the custody row, compare - [`verify_custody`] is
+//!   the reference implementation, pure and published beside the
+//!   renderer it mirrors.
 
 use super::EvidenceReport;
 
@@ -174,7 +195,149 @@ pub fn render_report(report: &EvidenceReport) -> String {
         report.verdict.cannot_support
     ));
 
+    // The custody row (night-frontier-Z15): the self-verifying
+    // report's own line. The fold covers every line above, canonical
+    // (escape-stripped), render order, newline-joined; the row
+    // excludes itself - the digest describes the evidence, never
+    // itself. blake3 is the estate's own std-only implementation (the
+    // corpus pins its multi-chunk behavior against the reference
+    // b3sum), zero new dependencies.
+    let custody = custody_digest(&lines);
+    lines.push(format!(
+        "  {}",
+        crate::output::grey_out(&format!(
+            "custody: blake3 {custody} over {} rows",
+            lines.len()
+        ))
+    ));
+
     lines.join("\n")
+}
+
+/// The canonical fold: every rendered line, escape-stripped, in
+/// render order, newline-joined, through the estate's own blake3.
+/// The one definition the custody row's digest and the verifier's
+/// re-derivation both speak - a fold that drifted between the two
+/// would certify nothing.
+pub(crate) fn custody_digest(lines: &[String]) -> String {
+    let canonical: String = lines
+        .iter()
+        .map(|line| strip_ansi(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    crate::info::provenance::blake3::blake3_hex(canonical.as_bytes())
+}
+
+/// The test-side fold over an arbitrary canonical string: the
+/// golden-vector and fixed-point pins drive it with the exact bytes
+/// they want hashed (the reference b3sum's own input shape), never a
+/// rendered report they would have to re-parse.
+#[cfg(test)]
+pub(crate) fn custody_digest_test_hook(canonical: &str) -> String {
+    crate::info::provenance::blake3::blake3_hex(canonical.as_bytes())
+}
+
+/// Verify a rendered report's custody row WITHOUT running anything
+/// (the due-diligence seam, night-frontier-Z15): find the custody
+/// line, fold the canonical text of every line above it, and compare
+/// against the digest the line carries. `Ok(())` is the filed
+/// report's own proof; `Err` names exactly which part of the chain
+/// disagrees - a missing row, a mis-parsed digest, or a fold that
+/// does not match (the certificate violation, named). Pure: the
+/// buyer's own tooling mirrors this function against the spec's fold
+/// definition; the reference implementation is here so the mirror
+/// has something to mirror.
+pub fn verify_custody(rendered: &str) -> Result<(), String> {
+    let lines: Vec<String> = rendered.lines().map(|l| l.to_owned()).collect();
+    let Some(index) = lines.iter().rposition(|line| {
+        strip_ansi(line)
+            .trim_start()
+            .starts_with("custody: blake3 ")
+    }) else {
+        return Err("no custody row in the report - a report without one is \
+                    not a self-verifying artifact"
+            .to_owned());
+    };
+    let custody_line = strip_ansi(&lines[index]);
+    let trimmed = custody_line.trim_start();
+    let rest = trimmed
+        .strip_prefix("custody: blake3 ")
+        .expect("the prefix was matched above");
+    let mut parts = rest.split_whitespace();
+    let Some(digest) = parts.next() else {
+        return Err("the custody row carries no digest".to_owned());
+    };
+    if digest.len() != 64 || !digest.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(format!(
+            "the custody digest {digest:?} is not a 64-character hex blake3"
+        ));
+    }
+    let Some(count_word) = parts.next() else {
+        return Err("the custody row carries no row count".to_owned());
+    };
+    if count_word != "over" {
+        return Err(format!(
+            "the custody row's count word is {count_word:?}, not 'over' - the fold \
+             definition moved; refusing rather than misreading"
+        ));
+    }
+    let Some(count_part) = parts.next() else {
+        return Err("the custody row carries no row count".to_owned());
+    };
+    let count: usize = count_part
+        .parse()
+        .map_err(|_| format!("the custody row count {count_part:?} is not a number"))?;
+    if count != index {
+        return Err(format!(
+            "the custody row claims {count} rows above it but the report carries {index} - \
+             the row count disagrees with the report it certifies"
+        ));
+    }
+    let recomputed = custody_digest(&lines[..index]);
+    if recomputed != digest {
+        return Err(format!(
+            "the custody fold does not match: the report carries {digest} but the \
+             rows above fold to {recomputed} - the certificate violation, named"
+        ));
+    }
+    Ok(())
+}
+
+/// Strip every ANSI CSI escape sequence from `text`: the canonical
+/// text the custody fold speaks. The estate's tier wrappers are SGR
+/// sequences (`ESC [ params m`) - the only escapes the renderer adds
+/// - and a piped Mono render wraps with the identity, so the strip
+/// is the identity there and the exact plain text on a terminal: the
+/// fold is mode-independent by construction. The state machine is
+/// the standard CSI grammar (ESC [ ... final byte 0x40..=0x7e; a
+/// bare ESC consumes one following byte), so a verifier re-derives
+/// it with any standard ANSI stripper.
+pub(crate) fn strip_ansi(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\u{1b}' {
+            match chars.peek() {
+                Some('[') => {
+                    chars.next();
+                    // Consume the parameter bytes and one final byte.
+                    while let Some(&n) = chars.peek() {
+                        chars.next();
+                        if ('\u{40}'..='\u{7e}').contains(&n) {
+                            break;
+                        }
+                    }
+                }
+                Some(_) => {
+                    chars.next();
+                }
+                None => {}
+            }
+            continue;
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// The mode line: `Mode: <base> (window <label><qualifier>)`. The

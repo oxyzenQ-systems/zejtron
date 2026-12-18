@@ -1341,6 +1341,59 @@ costs pin slots and bytes, never cycles - the whole camera 4881 ->
 5593), and the witness estate itself: the leg that found the gap
 is the leg that proves the close.
 
+**37. The self-verifying report - the chain-of-custody row**
+(night-frontier-Z15; the row and the fold `src/evidence/render.rs`
+(the `custody_digest` fold, the `verify_custody` reference
+verifier, the canonical `strip_ansi` seam), the hash
+`build/blake3.rs` shared verbatim through
+`src/info/provenance.rs` - the estate's own std-only BLAKE3, the
+ONE hash family across the object pin, the release checksums, and
+the corpus digests, zero new dependencies; the spec
+`docs/EVIDENCE-LEDGER.md` section 2 carries the fold definition).
+The hole: the README's own promise ("deterministic UTC output...
+filed as a compliance record") stopped at determinism - a filed
+report was a PILE OF TEXT whose integrity depended on the filing
+process, and a due-diligence team had two choices, both weak:
+re-run the tool (a run cannot reproduce a past capture) or trust
+the file (trust is not a verification). The close is one additive
+row, the render's LAST line: `custody: blake3 <digest> over <N>
+rows` - the digest over the CANONICAL text of every line above it,
+in render order, newline-joined, no trailing newline; canonical
+meaning every ANSI CSI escape stripped (the estate's own tier
+wrappers are the only escapes the render adds, so a terminal
+render and a piped Mono render fold to the SAME bytes: the
+certificate is mode-independent by construction - the determinism
+the render already certified, now stamped INTO the artifact). The
+row is excluded from its own fold - the fixed point: the digest
+describes the evidence, never itself, and the negative is pinned
+(folding the row in yields a DIFFERENT digest). The math law is
+the estate's own determinism certificate pointed outward: same
+evidence, same digest - so two filed reports whose digests
+disagree are a certificate violation that travels OUT of CI and
+into the buyer's hands with the violation stamped in the artifact
+itself, and one byte of tampering (a row, a verdict, a digest
+doctored in place) fails the report's OWN row - the tamper-evidence
+rides the filing, not the filing process. The due-diligence
+workflow needs zero tool runs: strip the escapes, fold the lines
+above the custody row, compare - and `verify_custody` is the
+published reference implementation (pure, beside the renderer it
+mirrors), its refusals naming every class: no row, a non-hex or
+wrong-length digest, a count that disagrees with the report it
+certifies, and the fold mismatch itself. The golden vector is a
+CROSS-IMPLEMENTATION pin: the fold's digest is pinned against the
+reference b3sum 1.8.7's own digest of the same bytes (one input,
+two implementations, one digest - the corpus pins the hash over
+megabytes; this pins the fold path the row speaks). The row is
+additive at the render's tail (the JSON lane untouched - a JSON
+extension is its own spec event, named here for the next owner);
+the spec's grammar section carries the shape and the fold
+definition, and the drift pin's kind list is untouched (the row is
+a grammar line, not an evidence kind). Pinned by
+`test/evidence/render_tests.rs` (the verbatim tail, the self-
+certification round trip, the golden vector, the tamper arms, the
+fixed point's negative, the no-row refusal, the stripper's
+standard grammar).
+
 ## How a newcomer reads this tree
 
 This page for the shape, [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)

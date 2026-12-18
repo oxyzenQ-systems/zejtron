@@ -113,6 +113,7 @@ Unaccounted:
 Verdict:
   The evidence supports: <one line>
   The evidence cannot support: <one line>
+  custody: blake3 <64-hex digest> over <N> rows
 ```
 
 The block's parts, locked:
@@ -159,6 +160,28 @@ The block's parts, locked:
   evidence supports, and what it cannot support. Sparse evidence
   gets a sparse verdict that names the sparseness. A verdict line
   the rows do not back is a spec violation, not a style choice.
+
+- **Custody row** (night-frontier-Z15) - always present, exactly
+  one line, always LAST: the report certifies itself. The digest
+  is blake3 over the CANONICAL text of every line above it, in
+  render order, joined by newline, with NO trailing newline - the
+  canonical text being each line with every ANSI CSI escape
+  sequence removed (the color tiers decorate; the canonical text
+  is what a piped Mono render prints byte-exactly, so a terminal
+  render and a piped render fold to the SAME digest: the
+  certificate is mode-independent by construction). The custody
+  row is excluded from its own fold - the digest describes the
+  evidence, never itself - and the `<N>` is the count of the lines
+  above it, which a verifier cross-checks against the report it
+  reads (a count that disagrees with the report is a violation
+  the row itself names). The estate's render determinism is
+  certified - same rows in, same bytes out - so the same evidence
+  always carries the same digest, and two filed reports whose
+  digests disagree are a certificate violation that travels with
+  the artifact. A verifier re-derives without running anything:
+  strip the escapes, fold the lines above the row, compare. A
+  tampered report fails its own custody row; a report without one
+  is not a self-verifying artifact.
 
 ## 3. The laws
 
