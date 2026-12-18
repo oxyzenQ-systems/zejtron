@@ -43,6 +43,10 @@ use super::tracked::{track_file, untrack_file};
 /// watch truth compares the attach instant against, and the active
 /// clocksource regime the stamps' precision rides. One breath, one
 /// instant, four readings - the render breath re-pairs them all.
+/// The clock-step measurement (night-frontier-Z14) rides BESIDE the
+/// breath, not inside it: it is a bounded loop of reads, not a
+/// reading of one instant, so it keeps its own seat and its own
+/// name - the stamp's own error bar, measured at the same boundary.
 pub struct PreBreath {
     /// The wall offset at the window's open (night-frontier-Z2).
     pub offset: Option<i128>,
@@ -57,11 +61,15 @@ pub struct PreBreath {
     pub clocksource: Option<String>,
 }
 
-/// One live file window's capture: the selected events and the PRE
-/// breath (the four one-instant readings above).
+/// One live file window's capture: the selected events, the PRE
+/// breath (the four one-instant readings above), and the clock-step
+/// measurement (night-frontier-Z14 - the stamps' own resolution,
+/// measured at the window's open; `None` when a read failed, the
+/// honest absence the clock-step entry refuses to guess through).
 pub struct FileWindowCapture {
     pub events: Vec<FileEvent>,
     pub pre: PreBreath,
+    pub step: Option<crate::info::clockstep::ClockStep>,
 }
 
 /// Capture one live window for one file. Every error propagates
@@ -106,6 +114,12 @@ pub fn capture_file_window(
         monotonic_ns: crate::info::clock::monotonic_now_ns(),
         clocksource: crate::info::clock::current_clocksource(),
     };
+    // The clock-step loop (night-frontier-Z14), measured at the same
+    // boundary as the breath: a bounded 4096-read loop over the
+    // stamps' own CLOCK_MONOTONIC domain, folded into the four
+    // observed facts the Unaccounted family renders - the precision
+    // certificate every live capture now carries beside its rows.
+    let step = crate::info::clockstep::measure_clock_step();
     // The collection: the kprobes are live against the filter map
     // for exactly this long. std sleep, no reader thread — the ring
     // keeps the history and one drain takes it. The wait is
@@ -117,6 +131,7 @@ pub fn capture_file_window(
     Ok(FileWindowCapture {
         events: select_window(&drained, inode, device),
         pre,
+        step,
     })
 }
 

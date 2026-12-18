@@ -182,6 +182,86 @@ pub(crate) fn silent_deletion_entry(record_wall: &str) -> UnaccountedEntry {
     )
 }
 
+/// The clock-step entry (night-frontier-Z14, the stamp's own error
+/// bar): the resolution of the clock the stamps ride, measured by
+/// this capture's own bounded loop and named in the Unaccounted
+/// block - "nanosecond precision" as a per-capture fact with an
+/// error bar, not a vendor claim. State-backed (like the wall-skew
+/// entry): it rides whenever the measurement answered, because the
+/// ordering resolution of the stamps is a fact of EVERY live window,
+/// not an anomaly to be named only when it fires. Every clause is an
+/// observation of the loop or a kernel guarantee (the monotone
+/// clock orders differing stamps); the mult/shift quantum itself is
+/// not exposed to userspace, and the entry claims only what the loop
+/// DEMONSTRATED - the smallest step seen, never the clock's true
+/// step. The clocksource regime name rides beside the numbers (the
+/// Z10 regime row's own reader) so the physics is anchored: a tsc
+/// floor and an hpet dwell read differently for a reason.
+///
+/// The coarse arm (pairs that stood still) is the strongest honest
+/// coarseness proof userspace can make: two reads S ns apart that
+/// returned the SAME instant prove the clock does not resolve
+/// S-scale intervals - no inferred quantum, a demonstrated bound.
+pub(crate) fn clock_step_entry(
+    step: &crate::info::clockstep::ClockStep,
+    clocksource: Option<&str>,
+) -> UnaccountedEntry {
+    let pairs = step.reads.saturating_sub(1);
+    let regime = clocksource
+        .map(|name| format!(" ({name})"))
+        .unwrap_or_default();
+    match (step.zero_deltas, step.min_step_ns) {
+        // The fine arm: every pair moved, so the smallest observed
+        // step is the demonstrated floor. The kernel's monotone
+        // guarantee orders every differing pair - the one claim here
+        // that is not an observation.
+        (0, Some(floor)) => UnaccountedEntry::new(
+            1,
+            "clock step",
+            format!(
+                "the stamps' clock{regime} was measured at this window's open: \
+                 across {pairs} adjacent reads of CLOCK_MONOTONIC (the userspace \
+                 twin of the stamps' own bpf_ktime_get_ns domain) no two reads \
+                 returned the same instant, the smallest step observed between \
+                 adjacent reads was {floor} ns, and the mean spacing between \
+                 reads was {} ns - rows whose stamps differ are ordered by the \
+                 clock itself, while ordering finer than {floor} ns was not \
+                 demonstrated by this capture",
+                step.mean_spacing_ns
+            ),
+        ),
+        // The degenerate guard: a loop with no adjacent pairs (and
+        // none that stood still) observed nothing - the live path's
+        // fixed 4096-read constant cannot reach this shape, and the
+        // pure builder refuses to invent a floor for it.
+        (0, None) => UnaccountedEntry::new(
+            1,
+            "clock step",
+            "the clock-step measurement observed no adjacent read pairs - no \
+             resolution fact rides this capture",
+        ),
+        // The coarse arm (every other shape carries standing-still
+        // pairs): the strongest coarseness proof userspace can make -
+        // two reads S ns apart that returned the SAME instant
+        // demonstrate the clock does not resolve S-scale intervals.
+        (zero, _) => UnaccountedEntry::new(
+            1,
+            "clock step",
+            format!(
+                "the stamps' clock{regime} was measured at this window's open: \
+                 across {pairs} adjacent reads of CLOCK_MONOTONIC (the userspace \
+                 twin of the stamps' own bpf_ktime_get_ns domain) {zero} pairs \
+                 returned the same instant - the clock's output holds still \
+                 between steps, so two events inside one step are \
+                 indistinguishable by stamp (rows sharing a timestamp are \
+                 ordered by capture order alone), and the demonstrated \
+                 resolution is coarser than the {} ns mean read spacing",
+                step.mean_spacing_ns
+            ),
+        ),
+    }
+}
+
 #[cfg(test)]
 #[path = "../../test/commands/lane_unaccounted_tests.rs"]
 mod tests;

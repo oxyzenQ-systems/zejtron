@@ -229,6 +229,138 @@ fn the_clocksource_switch_entry_names_both_regimes() {
 // ── night-frontier-Z11: the silent-deletion entry pins ──────────────
 
 #[test]
+fn the_clock_step_entry_fine_arm_names_the_demonstrated_floor() {
+    // The fine arm (night-frontier-Z14): every pair moved, so the
+    // smallest observed step is the demonstrated floor - and the
+    // entry's language never claims the clock's TRUE quantum (the
+    // mult/shift arithmetic is not exposed to userspace), only what
+    // this capture's loop demonstrated. The monotone guarantee is
+    // the one non-observation clause, and it is the kernel's.
+    let step = crate::info::clockstep::ClockStep {
+        reads: 4096,
+        zero_deltas: 0,
+        min_step_ns: Some(41),
+        max_step_ns: 900,
+        mean_spacing_ns: 47,
+    };
+    let entry = clock_step_entry(&step, Some("tsc"));
+    assert_eq!(entry.count, 1);
+    assert_eq!(entry.category, "clock step");
+    assert!(
+        entry.reason.contains("the stamps' clock (tsc)"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry.reason.contains("4095 adjacent reads"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry
+            .reason
+            .contains("smallest step observed between adjacent reads was 41 ns"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry
+            .reason
+            .contains("mean spacing between reads was 47 ns"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry.reason.contains("ordered by the clock itself"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry
+            .reason
+            .contains("ordering finer than 41 ns was not demonstrated by this capture"),
+        "{}",
+        entry.reason
+    );
+    // The regime seat is optional (an unreadable clocksource file is
+    // the Z10 named absence): the wording stands without it.
+    let bare = clock_step_entry(&step, None);
+    assert!(
+        bare.reason.contains("the stamps' clock was measured"),
+        "{}",
+        bare.reason
+    );
+    assert!(!bare.reason.contains("(tsc)"), "{}", bare.reason);
+}
+
+#[test]
+fn the_clock_step_entry_coarse_arm_names_the_still_pairs() {
+    // The coarse arm: pairs that stood still are the demonstrated
+    // coarseness bound - the strongest resolution proof userspace
+    // can make, and the entry says indistinguishable-by-stamp in the
+    // same breath as the ordering fallback (capture order alone).
+    let step = crate::info::clockstep::ClockStep {
+        reads: 4096,
+        zero_deltas: 37,
+        min_step_ns: Some(390),
+        max_step_ns: 12_000,
+        mean_spacing_ns: 52,
+    };
+    let entry = clock_step_entry(&step, Some("hpet"));
+    assert_eq!(entry.count, 1);
+    assert_eq!(entry.category, "clock step");
+    assert!(
+        entry.reason.contains("the stamps' clock (hpet)"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry.reason.contains("37 pairs returned the same instant"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry.reason.contains("indistinguishable by stamp"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry.reason.contains("ordered by capture order alone"),
+        "{}",
+        entry.reason
+    );
+    assert!(
+        entry
+            .reason
+            .contains("demonstrated resolution is coarser than the 52 ns mean read spacing"),
+        "{}",
+        entry.reason
+    );
+}
+
+#[test]
+fn the_clock_step_entry_degenerate_shape_names_its_own_emptiness() {
+    // The unreachable-on-the-live-path shape (a loop with no pairs):
+    // the pure builder refuses to invent a floor - the entry says it
+    // observed nothing, never a guessed quantum.
+    let step = crate::info::clockstep::ClockStep {
+        reads: 1,
+        zero_deltas: 0,
+        min_step_ns: None,
+        max_step_ns: 0,
+        mean_spacing_ns: 0,
+    };
+    let entry = clock_step_entry(&step, None);
+    assert_eq!(entry.category, "clock step");
+    assert!(
+        entry.reason.contains("observed no adjacent read pairs"),
+        "{}",
+        entry.reason
+    );
+    assert!(!entry.reason.contains("smallest step"), "{}", entry.reason);
+}
+
+#[test]
 fn the_silent_deletion_entry_names_the_lanes_disagreement() {
     // The input is the production shape: lane.rs feeds the
     // `format_unix_secs` render, whose trailing "(UTC)" is the only
