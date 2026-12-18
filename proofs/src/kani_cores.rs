@@ -373,3 +373,83 @@ fn sleep_blackout_sign_law_holds_for_all_stamp_pairs() {
         }
     }
 }
+
+// -- The clock-step fold's arithmetic laws (night-frontier-Z14) -----------
+
+/// FOR ALL monotone non-decreasing stamp windows of eight reads whose
+/// adjacent deltas sit inside the observed-quantum class [0, 4096) ns:
+/// the fold IS the documented arithmetic - the partition identity
+/// (zero pairs plus nonzero pairs is the pair count), the floor's
+/// presence law (the smallest observed step exists exactly when some
+/// pair moved, equals that pair's minimum, and never exceeds the
+/// jitter ceiling), the ceiling law (the largest observed step is the
+/// maximum nonzero delta), and the floor-division mean (mean * pairs
+/// <= span < (mean + 1) * pairs - the identity the row's "mean read
+/// spacing" rides). Domain: 7 deltas x 12 symbolic bits, the first
+/// stamp anchored at zero (the laws are delta-derived; the mean's
+/// span is the delta sum). Budget class: seconds. This is the
+/// theorem behind the stamp's own error bar: the entry's every number
+/// is this fold's arithmetic, proven for all windows the monotone
+/// kernel can produce inside the quantum class.
+#[cfg(kani)]
+#[kani::proof]
+fn clock_step_fold_is_the_documented_arithmetic_for_all_monotone_windows() {
+    const N: usize = 8;
+    let mut deltas = [0u64; N - 1];
+    for delta in &mut deltas {
+        *delta = kani::any();
+        kani::assume(*delta < 4096);
+    }
+    // The monotone window itself: first stamp anchored at zero, each
+    // next the running sum (7 * 4095 stays far inside u64).
+    let mut samples = [0u64; N];
+    for i in 1..N {
+        samples[i] = samples[i - 1] + deltas[i - 1];
+    }
+    let step = crate::clockstep_core::fold_clock_step(&samples);
+    // The partition identity: zero pairs plus nonzero pairs is the
+    // pair count, and zero_deltas counts exactly the zero deltas.
+    let zeros = deltas.iter().filter(|&&d| d == 0).count() as u64;
+    assert_eq!(step.reads, N as u64, "reads must echo the window length");
+    assert_eq!(step.zero_deltas, zeros, "the zero-pair count disagrees");
+    // The floor's presence law and its value: Some exactly when a
+    // nonzero delta exists, and then the minimum of those deltas.
+    let mut nonzeros = 0usize;
+    let mut nonzero_min = u64::MAX;
+    let mut nonzero_max = 0u64;
+    for &delta in &deltas {
+        if delta > 0 {
+            nonzeros += 1;
+            nonzero_min = nonzero_min.min(delta);
+            nonzero_max = nonzero_max.max(delta);
+        }
+    }
+    match (step.min_step_ns, nonzeros) {
+        (None, 0) => {}
+        (Some(min), _) => {
+            assert!(nonzeros > 0, "a floor appeared with no moving pair");
+            assert_eq!(min, nonzero_min, "the floor is not the minimum step");
+            assert!(min >= 1, "a zero-length step rode the floor");
+            assert!(min <= step.max_step_ns, "the floor exceeded the ceiling");
+        }
+        (None, _) => panic!("a moving pair produced no floor"),
+    }
+    // The ceiling law: the largest observed step is the maximum
+    // nonzero delta, zero when nothing moved.
+    assert_eq!(
+        step.max_step_ns, nonzero_max,
+        "the ceiling is not the maximum step"
+    );
+    // The floor-division mean: mean * pairs <= span < (mean+1) * pairs,
+    // the span being last - first == the delta sum.
+    let pairs = u64::try_from(N - 1).unwrap();
+    let span = samples[N - 1] - samples[0];
+    assert!(
+        step.mean_spacing_ns.saturating_mul(pairs) <= span,
+        "the mean overstates the span"
+    );
+    assert!(
+        span < step.mean_spacing_ns.saturating_add(1).saturating_mul(pairs),
+        "the mean understates the span"
+    );
+}

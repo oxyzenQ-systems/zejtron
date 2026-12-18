@@ -157,6 +157,10 @@ jobs:
           # the sleep blackout's sign law).
           - watch_gap_materiality_is_the_documented_decision_table_for_all_inputs
           - sleep_blackout_sign_law_holds_for_all_stamp_pairs
+          # The night-frontier-Z14 theorem (the stamp's own error bar:
+          # the clock-step fold's arithmetic, for all monotone
+          # windows inside the observed-quantum class).
+          - clock_step_fold_is_the_documented_arithmetic_for_all_monotone_windows
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin

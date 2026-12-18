@@ -49,9 +49,12 @@ the declaration.
   is syscall-backed, outside a model checker's reach), the
   timestamp's chronological ordering, and sampled bridges for the
   packing residual, the port decision table, the watch-truth
-  materiality, and the sleep blackout's sign law.
+  materiality, the sleep blackout's sign law, and the clock-step
+  fold's arithmetic (night-frontier-Z14 - the WIDE domain: arbitrary
+  u64 deltas, windows up to 64 reads, where the Kani form holds the
+  bounded for-all over the observed-quantum class).
 - **Kani** (bounded model checking, `cargo kani --lib --harness`):
-  FOR ALL INPUTS within each harness's domain. Eight totality
+  FOR ALL INPUTS within each harness's domain. Nine totality
   theorems, one harness per matrix job - a wedged harness consumes
   its own ceiling and can never starve a sibling's verdict:
 
@@ -65,6 +68,7 @@ the declaration.
 | `civil_arithmetic_round_trips_and_stays_in_domain_for_all_inputs` | Hinnant round trip + domain invariants (the yoe [0,399] law the leap-day fix restored) | +-4095 years, 41 symbolic bits | 39.7s |
 | `watch_gap_materiality_is_the_documented_decision_table_for_all_inputs` | the watch-truth materiality IS the documented decision table (the absence arm, the one-second bound, the unstamped and unreadable arms, the exact-arithmetic identity) | full u64 stamps + Option<u64> pre, clamped window [1s, 1h] | seconds class (the first CI run's hosted number is the standing record) |
 | `sleep_blackout_sign_law_holds_for_all_stamp_pairs` | the sleep materiality IS the documented sign law (None on unreadable stamps, the SLEEP_BOUND, the exact delta, never zero) | full u64 stamp pairs | seconds class (the first CI run's hosted number is the standing record) |
+| `clock_step_fold_is_the_documented_arithmetic_for_all_monotone_windows` | the clock-step fold IS the documented arithmetic - the partition identity, the floor's presence law and value, the ceiling law, the floor-division mean (night-frontier-Z14, the stamp's own error bar) | 8-read monotone windows, 7 deltas x 12 symbolic bits inside the observed-quantum class | seconds class (the first CI run's hosted number is the standing record) |
 
   Every job sits two orders of magnitude inside its own 15-minute
   ceiling. The numbers are this host's measurement (the port

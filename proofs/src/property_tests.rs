@@ -191,3 +191,58 @@ fn record_sizes_are_the_shared_contract() {
         size_of::<events_core::FileEvent>()
     );
 }
+
+// -- The clock-step fold's laws, sampled (night-frontier-Z14) -------------
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(4096))]
+
+    // The stamp's own error bar, sampled over random monotone windows
+    // (the Kani harness holds the for-all form over the bounded
+    // quantum class; this bridge samples the WIDE domain - arbitrary
+    // u64 deltas, windows up to 64 reads): the fold's four facts
+    // stay the documented arithmetic on every window the kernel's
+    // monotone guarantee can produce, with shrinking witnesses on any
+    // drift.
+    #[test]
+    fn clock_step_fold_matches_the_documented_arithmetic(
+        first in any::<u64>(),
+        deltas_raw in proptest::collection::vec(any::<u64>(), 0..64),
+    ) {
+        // Build a monotone window the same way the kernel's
+        // non-decreasing guarantee does: saturating accumulation from
+        // the first stamp (saturation keeps the window monotone at
+        // the u64 edge - the fold's domain, not a panic).
+        let mut samples = vec![first];
+        let mut deltas: Vec<u64> = Vec::with_capacity(deltas_raw.len());
+        let mut prev = first;
+        for raw in &deltas_raw {
+            let next = prev.saturating_add(*raw);
+            deltas.push(next - prev);
+            samples.push(next);
+            prev = next;
+        }
+        let step = crate::clockstep_core::fold_clock_step(&samples);
+        let pairs = u64::try_from(deltas.len()).unwrap();
+        assert_eq!(step.reads, samples.len() as u64);
+        let zeros = deltas.iter().filter(|&&d| d == 0).count() as u64;
+        prop_assert_eq!(step.zero_deltas, zeros);
+        let nonzeros: Vec<u64> = deltas.iter().copied().filter(|&d| d > 0).collect();
+        if nonzeros.is_empty() {
+            prop_assert!(step.min_step_ns.is_none());
+            prop_assert_eq!(step.max_step_ns, 0);
+        } else {
+            prop_assert_eq!(step.min_step_ns, Some(*nonzeros.iter().min().unwrap()));
+            prop_assert_eq!(step.max_step_ns, *nonzeros.iter().max().unwrap());
+        }
+        if pairs > 0 {
+            let span = i128::from(samples[samples.len() - 1])
+                - i128::from(samples[0]);
+            let mean = i128::from(step.mean_spacing_ns);
+            prop_assert!(mean * i128::from(pairs) <= span);
+            prop_assert!(span < (mean + 1) * i128::from(pairs));
+        } else {
+            prop_assert_eq!(step.mean_spacing_ns, 0);
+        }
+    }
+}

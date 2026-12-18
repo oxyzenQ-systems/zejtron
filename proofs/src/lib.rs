@@ -38,6 +38,25 @@ mod events_core;
 #[path = "../../src/info/clock.rs"]
 mod clock_core;
 
+/// The clock-step law (night-frontier-Z14, the stamp's own error
+/// bar): the pure fold over a bounded read window - the four
+/// observed facts whose arithmetic the Kani tier proves for all
+/// monotone domains. std only (the live loop's one clock read rides
+/// the shim below).
+#[path = "../../src/info/clockstep.rs"]
+mod clockstep_core;
+
+// The include law's path shim: clockstep.rs's live loop reads the
+// clock through `crate::info::clock::clock_gettime_ns`, and the
+// proofs crate seats that one path onto the SAME included bytes
+// (clock_core's own function) - the theorem lane verifies the same
+// fold the binary runs, wired the only way a second crate can.
+mod info {
+    pub(crate) mod clock {
+        pub(crate) use crate::clock_core::clock_gettime_ns;
+    }
+}
+
 // -- The instruments (each cfg-gated; see the module docs).
 
 #[cfg(test)]

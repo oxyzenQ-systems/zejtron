@@ -5,9 +5,13 @@
 // fold's four facts over crafted windows (the fine arm, the coarse
 // arm, the degenerate shapes, the defensive clamp), and the live
 // measurement's own sanity bounds - the facts must describe a loop
-// that really ran, never a frozen or runaway instrument.
+// that really ran, never a frozen or runaway instrument. The
+// `use super::*` shape is the clock_tests.rs discipline: the file is
+// #[path]-wired from src/info/clockstep.rs and from the proofs
+// crate's included copy alike, so `super::` reaches the module
+// exactly like the inline tests did.
 
-use crate::info::clockstep::{CLOCK_STEP_SAMPLES, ClockStep, fold_clock_step, measure_clock_step};
+use super::*;
 
 #[test]
 fn fold_fine_arm_every_read_moved() {
