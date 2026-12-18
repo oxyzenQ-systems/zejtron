@@ -69,6 +69,12 @@ struct Dialect {
     /// new_dentry, dentry's d_name, qstr's name - the three members
     /// the destination-name arm walks, per real kernel, frozen.
     new_name: Option<[u64; 3]>,
+    /// The open-funnel lane (night-frontier-Z14): struct file's
+    /// f_flags offset - the O_PATH filter's one hop after the
+    /// fd-walk. `None` = the dialect vouches neither the
+    /// do_sys_openat2 FUNC nor the member walk (the named-down
+    /// expectation); every committed dialect vouches both.
+    openpath_f_flags: Option<u64>,
 }
 
 const CORPUS: [Dialect; 5] = [
@@ -80,6 +86,7 @@ const CORPUS: [Dialect; 5] = [
         dentry_arg: 2,
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
+        openpath_f_flags: Some(64),
     },
     Dialect {
         blob: "6.1.0-50-amd64.btf",
@@ -89,6 +96,7 @@ const CORPUS: [Dialect; 5] = [
         dentry_arg: 2,
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
+        openpath_f_flags: Some(64),
     },
     Dialect {
         blob: "6.6.95-060695-generic.btf",
@@ -98,6 +106,7 @@ const CORPUS: [Dialect; 5] = [
         dentry_arg: 2,
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
+        openpath_f_flags: Some(72),
     },
     Dialect {
         blob: "6.8.0-31-generic.btf",
@@ -107,6 +116,7 @@ const CORPUS: [Dialect; 5] = [
         dentry_arg: 2,
         old_dentry_offset: 16,
         new_name: Some([40, 32, 8]),
+        openpath_f_flags: Some(72),
     },
     Dialect {
         blob: "7.3.3-1-cachyos.btf",
@@ -116,6 +126,7 @@ const CORPUS: [Dialect; 5] = [
         dentry_arg: 2,
         old_dentry_offset: 16,
         new_name: Some([32, 32, 8]),
+        openpath_f_flags: Some(40),
     },
 ];
 
@@ -514,5 +525,57 @@ fn the_memory_backed_derivation_harness() {
             }
             None => println!("memory-backed capability named down (no vouchable arm)"),
         }
+    }
+}
+
+// ── night-frontier-Z14: the open-funnel lane per dialect ─────────────
+
+#[test]
+fn the_openpath_lanes_derive_per_dialect() {
+    // The O_PATH close's own corpus lock: the do_sys_openat2 FUNC
+    // presence (the kretprobe's attach seat) and the f_flags member
+    // walk, derived from every committed blob. The census's frozen
+    // story: the funnel symbol vouches on ALL FIVE dialects - the
+    // Z13 funnel archaeology's own answer, now pinned in code
+    // instead of prose - and struct file's f_flags member MOVES with
+    // the kernel's own re-packing of the struct (64 on the 5.15/6.1
+    // pair, 72 on the 6.6/6.8 pair, 40 on the 7.x line's rework -
+    // three packings, exactly the reason the offset is per-host data
+    // the offsets map carries, never a compiled constant). A parser
+    // change that misreads any dialect fails here on every host,
+    // forever.
+    for dialect in &CORPUS {
+        let data = corpus_btf(dialect.blob);
+        let lane = crate::ebpf::btf_openpath::verify_openpath_lane_in(&data)
+            .unwrap_or_else(|e| panic!("{} vouched no openpath lane: {e}", dialect.blob));
+        assert_eq!(
+            Some(lane.f_flags_offset),
+            dialect.openpath_f_flags,
+            "{} f_flags walk drifted from its pin",
+            dialect.blob
+        );
+    }
+    // The migration history, pinned as the disagreement the way the
+    // f_path ladder pins its three packings: the 5.15-era packing
+    // (64), the 6.6-era re-pack (72), and the 7.x rework (40) - a
+    // parser pinned to any single era misreads another.
+    let five15 = CORPUS[0].openpath_f_flags;
+    let six6 = CORPUS[2].openpath_f_flags;
+    let sevenx = CORPUS[4].openpath_f_flags;
+    assert_ne!(five15, six6, "the 6.6 re-pack must differ from 5.15");
+    assert_ne!(six6, sevenx, "the 7.x rework must differ from 6.6");
+    assert_ne!(five15, sevenx, "the 7.x rework must differ from 5.15");
+}
+
+#[test]
+fn the_openpath_derivation_harness() {
+    // The new-dialect harness (the corpus doc's own recipe): print
+    // the openpath table so a newly committed dialect pins by
+    // observation, never by memory.
+    for dialect in &CORPUS {
+        let data = corpus_btf(dialect.blob);
+        let lane = crate::ebpf::btf_openpath::verify_openpath_lane_in(&data);
+        println!("=== {} ===", dialect.blob);
+        println!("do_sys_openat2 + file.f_flags: {lane:?}");
     }
 }

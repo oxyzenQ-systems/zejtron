@@ -113,8 +113,14 @@ const PROGRAM_PINS: [(&str, usize); 12] = [
 // the shared text 696 -> 628) then 3887 (the publish tail's own
 // hops inlined, .text 628 -> 713) - the price of every chain
 // fitting the floor verifier's wall, paid and re-paid in
-// instructions rather than in refused attaches.
-const SHARED_TEXT_PIN: usize = 713;
+// instructions rather than in refused attaches. Then
+// night-frontier-Z14's first hop: the offsets map grew 28 -> 29
+// slots (the open-funnel lane's f_flags member), and the write
+// probe's offset-set array - the one [0u64; OFF_SLOTS] local it
+// reads its hops through - grew with it: 713 -> 723, ten
+// instructions of one more zero-store. No probe grew, no walk
+// grew; the map's own tail grew, and the cost table says so.
+const SHARED_TEXT_PIN: usize = 723;
 
 /// The kernel-side ring contract: three bounded rings - the file
 /// events ring at 1 MiB (night-frontier-Z13's conscious re-pin: the

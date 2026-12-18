@@ -104,6 +104,14 @@ pub const OFFPATH_BIT_MEMBACKED: u64 = 8;
 /// drift - while a PLANTED arm whose chain moved still refuses by
 /// slot, exactly the off-path lanes' own law.
 pub const OFFPATH_BIT_RENAME_NAME: u64 = 16;
+/// The open-funnel lane's bit (night-frontier-Z14, the O_PATH close):
+/// the do_sys_openat2 kretprobe planted and record-verified at attach
+/// (the attach door's own O_PATH peek came back through the probe).
+/// A host whose BTF cannot vouch the symbol or the f_flags walk, or
+/// whose door fails, names the capability down: the probe unplants,
+/// the bit stays OFF, and the offsets slot rides the named-down
+/// zeros the drain-boundary compare skips (the off-path family law).
+pub const OFFPATH_BIT_OPENPATH: u64 = 32;
 /// The map's slot count (the BPF side's max_entries, hardcoded
 /// beside the map). Userspace-only by design - the readers name the
 /// slots by constant and never need the count; the scoped allow is

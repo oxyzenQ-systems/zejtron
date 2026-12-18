@@ -485,10 +485,18 @@ pub mod btf;
 pub mod lane;
 pub use lane::{LaneVerdict, floor_label, lane_verdict};
 mod btf_decode;
+/// The identity walk's parse (night-frontier-Z8, D5; split from
+/// btf.rs at the 600-LOC cap, night-frontier-Z14): the netns chain
+/// every record's identity block rides.
+mod btf_identity;
 /// The planting half of the loader (night-hunter-4's pure move at
 /// the 600 LOC cap): the probe-object names and the per-program
 /// plant chain the loader's attach orchestrates.
 mod btf_offpath;
+/// The open-funnel lane's BTF anchor (night-frontier-Z14): the
+/// syscall-plane O_PATH close - do_sys_openat2 vouched present and
+/// struct file's f_flags member walked from the host's own BTF.
+mod btf_openpath;
 mod btf_unlink;
 mod btf_writev;
 /// The camera object (night-netrunner-Z1): the embedded probe, its plant-time anchor gate.

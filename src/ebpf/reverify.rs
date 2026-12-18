@@ -56,13 +56,13 @@ use aya::maps::{Array, Map, MapData};
 
 use super::estate;
 use super::events::{
-    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FS_TYPE_NAME,
+    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FS_TYPE_NAME,
     OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS, OFF_SLOT_NS_COMMON_INUM, OFF_SLOT_NSPROXY_NET,
     OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
     OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_TYPE, OFF_SLOT_TASK_NSPROXY,
     OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOT_VM_FAULT_PAGE, OFF_SLOTS,
 };
-use super::{PIN_MAP_OFFSETS, btf, btf_offpath, btf_unlink};
+use super::{PIN_MAP_OFFSETS, btf, btf_offpath, btf_openpath, btf_unlink};
 
 /// The refusal marker (the repo-owned sentinel): every drift refusal
 /// starts with this exact string, so a classifier or a test matches
@@ -109,6 +109,7 @@ const SLOT_NAMES: [&str; OFF_SLOTS as usize] = [
     "renamedata.new_dentry offset",
     "dentry.d_name offset",
     "qstr.name offset",
+    "file.f_flags",
 ];
 
 /// The planted walk table, exactly as the pinned offsets map holds
@@ -187,6 +188,15 @@ fn derived_offsets() -> Result<[u64; OFF_SLOTS as usize], String> {
         derived[OFF_SLOT_SUPER_BLOCK_S_TYPE as usize] = lane.sb_type_offset;
         derived[OFF_SLOT_FS_TYPE_NAME as usize] = lane.fst_name_offset;
     }
+    // The open-funnel lane's f_flags hop (night-frontier-Z14): the
+    // same blob, the openpath lane's parse - a soft member of the
+    // derive (the off-path family law: a host whose BTF cannot vouch
+    // the lane derives zeros, which is exactly what a named-down
+    // capability's planted slot holds; a PLANTED lane whose member
+    // moved still refuses by slot).
+    if let Ok(lane) = btf_openpath::verify_openpath_lane_in(&data) {
+        derived[OFF_SLOT_FILE_F_FLAGS as usize] = lane.f_flags_offset;
+    }
     // The identity-walk slots (night-frontier-Z8, D5): the same blob,
     // the identity parse - a HARD member of the derive (identity is
     // core: the attach boundary refused without it, so an estate that
@@ -244,6 +254,7 @@ fn drift_slot(
             {
                 Some(estate::OFFPATH_BIT_RENAME_NAME)
             }
+            slot if slot == OFF_SLOT_FILE_F_FLAGS as usize => Some(estate::OFFPATH_BIT_OPENPATH),
             _ => None,
         };
         if let Some(bit) = bit

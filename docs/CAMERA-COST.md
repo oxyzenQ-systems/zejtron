@@ -40,8 +40,8 @@ instruction is 8 bytes. The derivation harness prints this table
 | `tracepoint/sched/sched_process_exit` | 75 |
 | `tracepoint/sock/inet_sock_set_state` | 266 |
 | programs total | **3174** |
-| `.text` (shared helper text) | 713 |
-| **the whole camera** | **3887** |
+| `.text` (shared helper text) | 723 |
+| **the whole camera** | **3897** |
 
 night-frontier-Z7 (D4) re-pinned the table consciously: the off-path
 trio rides the same cost contract - the mmap-dirty truth, the splice
@@ -104,7 +104,15 @@ slot straight from the map, the frame holding the record alone at
 628 -> 713 as the publish tail's own hops inlined) - instructions
 paid and re-paid instead of attaches refused.
 
-For scale: a 3887-instruction camera is still a few microseconds of
+night-frontier-Z14's first hop re-pinned the shared text consciously:
+the offsets map grew 28 -> 29 slots (the open-funnel lane's f_flags
+member, the O_PATH close's one hop), and the write probe's offset-set
+local - the one [0u64; OFF_SLOTS] array it reads its hops through -
+grew with it: 713 -> 723, ten instructions of one more zero-store. No
+probe grew, no walk grew; the map's own tail grew, and the table says
+so.
+
+For scale: a 3897-instruction camera is still a few microseconds of
 work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.

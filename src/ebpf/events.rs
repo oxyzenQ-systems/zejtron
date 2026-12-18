@@ -153,115 +153,30 @@ pub fn is_port_surface_event(family: u16, protocol: u8, oldstate: u8, newstate: 
 // one truth for both sides of the ring.
 // ─────────────────────────────────────────────────────────────────────
 
-/// `op` for FileEvent: a file was opened (the vfs_open kprobe fired
-/// on the queried inode's path).
-pub const FILE_OP_OPEN: u8 = 1;
+// ─────────────────────────────────────────────────────────────────────
+// night-frontier-Z14, the op vocabulary's split at the 600-LOC cap
+// (the dropcensus.rs/procexit.rs precedent: a pure move, gates green
+// in between). The child rides the parent's #[path] chain on both
+// sides of the ring; the re-export keeps every consumer's path as it
+// was - the ebpf crate's #[path] include of this file compiles the
+// child beside it, and the proofs package's private include does the
+// same through the chain the parent declares.
+// ─────────────────────────────────────────────────────────────────────
 
-/// `op` for FileEvent: a file was written (the syscall-anchored
-/// write probe fired on the queried inode's file - night-improve-57:
-/// the write(2) entry itself, not the inlinable interior).
-pub const FILE_OP_WRITE: u8 = 2;
-
-/// `op` for FileEvent: a file was unlinked. DEFINED at night-improve-3
-/// but left unproduced there (the vfs_unlink signature churned across
-/// the floor, so no single compiled offset served the range; op=3
-/// stayed reserved so the record contract never renumbers).
-/// night-frontier-2 produces it at last: the unlink probe's dentry
-/// argument position is derived from the host's own BTF at attach
-/// (src/ebpf/btf_unlink.rs) and rides the offsets map - the position
-/// is per-host data, not a compiled constant, and a signature move
-/// re-derives instead of misreading.
-pub const FILE_OP_UNLINK: u8 = 3;
-
-/// `op` for FileEvent: a file was written through the vectorized
-/// path (the vfs_writev kprobe fired on the queried inode's file).
-/// op=4, night-improve-42: the false-negative gap named in README
-/// Limitations since phase 3 - a writev/pwritev write never crossed
-/// vfs_write, so the ledger could read silent ("no writes") while a
-/// vectorized writer was active on the file. writev(2), pwritev(2),
-/// and pwritev2(2) all funnel through vfs_writev, so one op covers
-/// the syscall family; the host-side label names the path ("writev")
-/// so the row tells the operator WHICH write path crossed. The op
-/// vocabulary renumbers never.
-pub const FILE_OP_WRITEV: u8 = 4;
-
-/// `op` for FileEvent: a file was renamed (night-frontier-2): the
-/// vfs_rename kprobe fired on the queried inode's file - the rename
-/// half of the forensic pair (the ledger can now answer "who moved
-/// it" beside "who deleted it"). The record carries the OLD dentry's
-/// identity: at vfs_rename entry the file still sits at its old name,
-/// so the (inode, device) the filter map knows is the old side's.
-/// op=5, the vocabulary's sixth word; the numbering never renumbers.
-pub const FILE_OP_RENAME: u8 = 5;
-
-/// `op` for FileEvent: an mmap'd page of the file became dirty
-/// (night-frontier-Z7, D4 - the off-path write truth): a memory
-/// store through a MAP_SHARED mapping wrote the file WITHOUT any
-/// write(2) crossing - the exact gap every kprobe write camera
-/// (this one included, until now) renders as silence, and the gap a
-/// real attacker writes through deliberately. The probe anchors the
-/// kernel's own page-dirtying path (filemap_dirty_folio on folio
-/// kernels, __set_page_dirty_nobuffers on the page-shape ones - the
-/// anchor chosen from the host's own BTF at attach), descends the
-/// mapping to the backing inode through BTF-walked offsets, and the
-/// tracked_inodes gate keeps the cost bounded by questions, not by
-/// host activity. The memory-backed residual (tmpfs/ramfs never
-/// reach these anchors) is night-frontier-Z9's own close - op=10.
-/// op=6, the vocabulary's seventh word.
-pub const FILE_OP_MMAP_DIRTY: u8 = 6;
-
-/// `op` for FileEvent: splice moved data INTO the file (night-
-/// frontier-Z7, D4): splice(2) copied from another descriptor (a
-/// pipe, another file) into the tracked file's descriptor - a copy
-/// path that crosses no write(2) and no writev probe. The probe
-/// rides raw_syscalls/sys_enter (the write probe's own tracepoint,
-/// the zero-observed-failures anchor class), filters to __NR_splice,
-/// resolves BOTH descriptors through the BTF-verified fd-table walk,
-/// and records the tracked side. op=7, the vocabulary's eighth word.
-pub const FILE_OP_SPLICE_IN: u8 = 7;
-
-/// `op` for FileEvent: splice moved data OUT OF the file (night-
-/// frontier-Z7, D4): splice(2) copied the tracked file's content
-/// away - the exfiltration half of the copy-path truth, the
-/// direction the write-class probes never saw because nothing wrote
-/// the file. Same probe, same fd-table walk, the tracked side named.
-/// op=8, the vocabulary's ninth word.
-pub const FILE_OP_SPLICE_OUT: u8 = 8;
-
-/// `op` for FileEvent: an io_uring write-class submission targeted
-/// the file (night-frontier-Z7, D4): async kiocb writes call
-/// call_write_iter directly and cross NEITHER write probe - the
-/// named residual since night-improve-42. The probe rides the
-/// io_uring:io_uring_submit_sqe tracepoint (availability-scanned per
-/// host at attach; a kernel without it refuses the capability by
-/// name, never guesses), descends the submitted io_kiocb to its
-/// struct file through BTF-walked offsets, filters to the write-class
-/// opcodes (the liburing ABI numbers), and the tracked_inodes gate
-/// bounds the cost. The record fires at submission; the acting pid
-/// is the submitting task (for io-wq offload, the worker's own -
-/// the task that drove the kernel path, named as such by the row).
-/// op=9, the vocabulary's tenth word.
-pub const FILE_OP_IO_URING_WRITE: u8 = 9;
-
-/// `op` for FileEvent: an mmap store crossed a MEMORY-BACKED file's
-/// page (night-frontier-Z9, D6 - the memory-backed write truth, the
-/// off-path estate's third rung): a memory store through a MAP_SHARED
-/// mapping on a tmpfs/ramfs-backed file (memfd_create rides tmpfs's
-/// own superblock class) wrote the file WITHOUT any dirty-anchor
-/// crossing - the residual the Z7 estate named, closed through the
-/// shared-write fault path, the one mechanism the store cannot skip.
-/// The anchor (fault_dirty_shared_page on the 5.15-6.8 line, the
-/// surviving wp_page_shared arm on the 7.x line - per-host BTF data,
-/// the writev probe's attach-symbol precedent) gates on the
-/// superblock's registered filesystem name read at event time
-/// (i_sb->s_type->name = tmpfs/ramfs, the kernel's own registration
-/// table, never a compiled guess), record-verified with a real memfd
-/// store before the capability is claimed (the verify_offpath door).
-/// The 7.x line's non-present fault arm is inlined past any vouchable
-/// symbol - a first store through a fresh PTE stays outside the
-/// record there: named, never guessed. op=10, the vocabulary's
-/// eleventh word.
-pub const FILE_OP_MMAP_MEMBACKED: u8 = 10;
+// The explicit #[path] pins the child for both crate shapes (the
+// dropcensus/procexit precedent's own form).
+#[path = "events/ops.rs"]
+pub mod ops;
+// The scoped allow names the split: the proofs package compiles this
+// file through a PRIVATE #[path] module (night-datapath-1's include
+// law), where a re-export nothing reaches is called unused by
+// -D warnings.
+#[allow(unused_imports)]
+pub use ops::{
+    FILE_OP_IO_URING_WRITE, FILE_OP_MMAP_DIRTY, FILE_OP_MMAP_MEMBACKED, FILE_OP_OPEN,
+    FILE_OP_RENAME, FILE_OP_SPLICE_IN, FILE_OP_SPLICE_OUT, FILE_OP_UNLINK, FILE_OP_WRITE,
+    FILE_OP_WRITEV,
+};
 
 /// One file action, as the kernel saw it at the moment it happened.
 ///
@@ -528,10 +443,22 @@ pub const OFF_SLOT_DENTRY_D_NAME: u32 = 26;
 #[allow(dead_code)]
 pub const OFF_SLOT_QSTR_NAME: u32 = 27;
 
+/// `offsets[28]`: struct file, member f_flags (night-frontier-Z14,
+/// the open-funnel close): the open flags the kernel set on the
+/// file - O_PATH included, the same bits fcntl(F_GETFL) returns to
+/// userspace - read by the O_PATH filter after the fd-walk resolves
+/// the returned descriptor's struct file. BTF-derived at attach
+/// (btf_openpath.rs); zero = the lane unverified on this host, and
+/// the probe's zero-gate stands the capability down.
+#[allow(dead_code)]
+pub const OFF_SLOT_FILE_F_FLAGS: u32 = 28;
+
 /// The number of slots the offsets map carries (the map's
 /// max_entries on the BPF side, the write count on the host side).
-/// Twenty-eight: the twenty-five through night-frontier-Z9 plus the
-/// three new-name-walk slots night-frontier-Z13 appends (25..27).
+/// Twenty-nine: the twenty-five through night-frontier-Z9, the
+/// three new-name-walk slots night-frontier-Z13 appends (25..27),
+/// and the open-funnel lane's f_flags hop night-frontier-Z14
+/// appends (28).
 /// The slots were never renumbered - the append-only law holds: a
 /// capability the host cannot verify leaves its slots zero.
 ///
@@ -539,7 +466,7 @@ pub const OFF_SLOT_QSTR_NAME: u32 = 27;
 /// with it; the host writes the slots by OFF_SLOT_* index and never
 /// needs the count); the scoped allow names the split.
 #[allow(dead_code)]
-pub const OFF_SLOTS: u32 = 28;
+pub const OFF_SLOTS: u32 = 29;
 
 // ─────────────────────────────────────────────────────────────────────
 // night-frontier-Z13 (the wall fix), the drop-census slots, split

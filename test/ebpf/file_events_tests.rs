@@ -184,7 +184,11 @@ fn offsets_slots_are_frozen_then_appended() {
     assert_eq!(OFF_SLOT_RENAMEDATA_NEW_DENTRY, 25);
     assert_eq!(OFF_SLOT_DENTRY_D_NAME, 26);
     assert_eq!(OFF_SLOT_QSTR_NAME, 27);
-    assert_eq!(OFF_SLOTS, 28);
+    // The open-funnel lane's hop (night-frontier-Z14): the O_PATH
+    // filter's f_flags member, appended at the tail - the append-only
+    // law holds.
+    assert_eq!(OFF_SLOT_FILE_F_FLAGS, 28);
+    assert_eq!(OFF_SLOTS, 29);
 }
 
 // ── night-frontier-Z1, the drop-census slots ────────────────────────
