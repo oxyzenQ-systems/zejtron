@@ -31,7 +31,7 @@
 # archive pool.
 https://archive.ubuntu.com/ubuntu
 https://azure.archive.ubuntu.com/ubuntu
-https://mirrors.edge.kernel.org/ubuntu
+# down 2026-12-18 (unreachable ([Errno 104] Connection reset by peer) after 2 attempt(s)) - https://mirrors.edge.kernel.org/ubuntu
 # down 2026-12-09 (unreachable (timed out) after 2 attempt(s)) - https://mirror.math.princeton.edu/pub/ubuntu
 https://ubuntu.osuosl.org/ubuntu
 https://ubuntu.mirror.constant.com
