@@ -872,6 +872,36 @@ if [ "$IS_ROOT" = "1" ] && [ "$attach_ok" = "1" ] && command -v perl >/dev/null 
                         note "memory-backed live window: the capability was named down on this host - the attach summary carries the reason, and the row must not exist"
                 fi
 
+                # The open-funnel live window (night-frontier-Z14, the
+                # O_PATH close): a REAL path-only open inside a REAL why
+                # window - the handle class every vfs_open-anchored camera
+                # renders as silence. The actor opens the tracked file
+                # O_PATH and holds it briefly; the window must drain the
+                # open-funnel record. MASK-AWARE, both directions honest
+                # (the memfd leg's own law): a host whose attach carried
+                # the open-path capability MUST render the row; a host
+                # where the capability was named down must NOT render one.
+                if printf '%s' "${offpath_label:-}" | grep -q "open-path"; then
+                        op_file="$SCRATCH/openpath-proof.bin"
+                        : >"$op_file"
+                        timeout 20 "$BIN" why "$op_file" --since 5s --raw \
+                                >"$SCRATCH/openpath-why.out" 2>"$SCRATCH/openpath-why.err" &
+                        op_why=$!
+                        sleep 0.5
+                        "$SCRATCH/offpath-actor" opath "$op_file"
+                        op_rc=$?
+                        wait "$op_why" || true
+                        if [ "$op_rc" -eq 0 ] &&
+                                grep -q "open (path-only)" "$SCRATCH/openpath-why.out"; then
+                                pass "open-funnel live window: a real O_PATH peek renders the path-only row"
+                        else
+                                fail "open-funnel live window: a real O_PATH peek renders the path-only row" \
+                                        "actor rc=$op_rc: why-out ($(head -c 220 "$SCRATCH/openpath-why.out" 2>/dev/null | tr '\n' ' ')) why-err ($(head -c 160 "$SCRATCH/openpath-why.err" 2>/dev/null | tr '\n' ' '))"
+                        fi
+                else
+                        note "open-funnel live window: the capability was named down on this host - the attach summary carries the reason, and the row must not exist"
+                fi
+
         elif [ "$attach_ok" = "1" ]; then
                 note "off-path live windows skipped (no cc on this seat) - the attach's record verification carried the proof"
                 # The watch-truth legs below still ride the young-camera law:
