@@ -106,9 +106,12 @@ v11.0.0
   `ots verify` after a calendar confirms - the receipt proves WHEN
   the bytes existed, never WHO wrote them, and the record says so).
   TRADEMARK.md, docs/README.md, and the README's IP section gained
-  the cross-references; the origin record's OTS upgrade and any
-  GPG-signed tag over it stay owner acts by design (the honest
-  residuals of this session).
+  the cross-references; the origin record's OTS upgrade landed the
+  next day (night-master-infra-1, 2026-12-18 - the committed
+  receipt now carries the Bitcoin block attestations, the earliest
+  in block 980581, merkle-verified against the chain), while any
+  GPG-signed tag over the record stays an owner act by design (the
+  honest residual of the branding session).
 
 - **ci: the red lane's branch deletion rides the git refs endpoint
   (night-master-infra-1).** The ship's red path (a lane pull request
