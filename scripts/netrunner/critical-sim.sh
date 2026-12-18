@@ -140,11 +140,18 @@ note() {
 # attached seat, not only where the actor builds.
 reattach_young_camera() {
 	if "$BIN" doctor --detach >"$SCRATCH/re-attach-detach.out" 2>&1; then
-		if "$BIN" doctor --attach >"$SCRATCH/attach.out" 2>"$SCRATCH/attach.err"; then
+		# -v (night-frontier-Z14, the silent-anchor hunt's report
+		# path): the fresh attach re-runs every record door, so
+		# the reasons a named-down capability carries ride the
+		# engine trace on stderr - stdout stays the ledger-clean
+		# summary the label greps read (the pipe law), and the
+		# mask-aware legs below can quote the door's census
+		# verdict from the very attach the label came from.
+		if "$BIN" doctor --attach -v >"$SCRATCH/attach.out" 2>"$SCRATCH/attach.err"; then
 			offpath_label="$(grep -oE 'off-path truth: [a-z_+-]+' "$SCRATCH/attach.out" | head -1 | cut -d' ' -f3-)"
 			note "the young-camera legs re-attached a fresh camera (off-path truth: ${offpath_label:-none named})"
 		else
-			note "the re-attach refused ($(head -c 160 "$SCRATCH/attach.err" 2>/dev/null | tr '\n' ' ')); the legs ride the detached estate and refuse by name"
+			note "the re-attach refused ($(grep -v '^\[' "$SCRATCH/attach.err" 2>/dev/null | head -1 | head -c 160 | tr '\n' ' ')); the legs ride the detached estate and refuse by name"
 		fi
 	else
 		note "the re-attach could not detach the session camera; the legs ride it as it stands"
@@ -559,8 +566,23 @@ fi
 # 7. The privileged leg: root gets the live forensic pair, non-root
 #    gets the honest refusal. One attach, two proofs, one detach.
 attach_ok=0
+# The named-down reason (night-frontier-Z14, the silent-anchor
+# hunt's report path): the door refusals ride the -v engine trace on
+# stderr; this reader surfaces one capability's own verdict line so
+# the lane's note NAMES the class (the BTF walk, the door's stage
+# census) instead of pointing at a summary that names nothing. The
+# census line is the door's own words: the ran count, the per-stage
+# counters, the seat verdict - the instrument the hunt built, now
+# reporting through the lane that carries the mask-aware windows.
+named_down_reason() {
+	grep -E "${1} capability named down" "$SCRATCH/attach.err" 2>/dev/null | tail -1 | cut -c1-220
+}
+
 if [ "$IS_ROOT" = "1" ]; then
-	if "$BIN" doctor --attach >"$SCRATCH/attach.out" 2>"$SCRATCH/attach.err"; then
+	# -v: stdout stays byte-for-byte the summary the label greps read
+	# (the pipe law - verbose rides stderr only), and the door reasons
+	# land in attach.err where named_down_reason reads them.
+	if "$BIN" doctor --attach -v >"$SCRATCH/attach.out" 2>"$SCRATCH/attach.err"; then
 		attach_ok=1
 		pass "doctor --attach attaches on this host"
 		# The off-path truth label (night-frontier-Z7, D4): the attach
@@ -575,7 +597,7 @@ if [ "$IS_ROOT" = "1" ]; then
 				"the summary carries no off-path label: $(head -1 "$SCRATCH/attach.out")"
 		fi
 	else
-		note "attach refused on this host ($(head -1 "$SCRATCH/attach.err")) - the forensic pair rides the refusal direction"
+		note "attach refused on this host ($(grep -v '^\[' "$SCRATCH/attach.err" 2>/dev/null | head -1)) - the forensic pair rides the refusal direction"
 	fi
 else
 	if "$BIN" doctor --attach >"$SCRATCH/attach.out" 2>"$SCRATCH/attach.err"; then
@@ -869,7 +891,8 @@ if [ "$IS_ROOT" = "1" ] && [ "$attach_ok" = "1" ] && command -v perl >/dev/null 
 					"the capability is claimed but the seat could not drive it (ctl=$(head -1 "$ctl" 2>/dev/null))"
 			fi
 		else
-			note "memory-backed live window: the capability was named down on this host - the attach summary carries the reason, and the row must not exist"
+			mem_reason="$(named_down_reason memory-backed)"
+			note "memory-backed live window: the capability was named down on this host - the row must not exist${mem_reason:+; the attach named it down: ${mem_reason}}"
 		fi
 
 		# The open-funnel live window (night-frontier-Z14, the
@@ -899,7 +922,8 @@ if [ "$IS_ROOT" = "1" ] && [ "$attach_ok" = "1" ] && command -v perl >/dev/null 
 					"actor rc=$op_rc: why-out ($(head -c 220 "$SCRATCH/openpath-why.out" 2>/dev/null | tr '\n' ' ')) why-err ($(head -c 160 "$SCRATCH/openpath-why.err" 2>/dev/null | tr '\n' ' '))"
 			fi
 		else
-			note "open-funnel live window: the capability was named down on this host - the attach summary carries the reason, and the row must not exist"
+			op_reason="$(named_down_reason open-path)"
+			note "open-funnel live window: the capability was named down on this host - the row must not exist${op_reason:+; the attach named it down: ${op_reason}}"
 		fi
 
 	elif [ "$attach_ok" = "1" ]; then
