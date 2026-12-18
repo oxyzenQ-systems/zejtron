@@ -205,3 +205,35 @@ fn the_derived_table_lays_the_anchors_at_their_slots() {
     // pin holds the shape.
     assert_eq!(std::mem::size_of::<btf::ProbeOffsets>(), 13 * 8);
 }
+
+#[test]
+fn the_live_host_derives_every_slot_the_attach_plants() {
+    // The drift class the floor witness caught live (night-frontier-
+    // Z15's own CI board): a NEW slot the attach parser derives but
+    // the drain-boundary re-derivation forgot reads as a drift at
+    // offsets[29] on EVERY attach of every host - the whole camera
+    // refusing the drains it exists to serve. The live-host parity:
+    // on a host that ships vmlinux BTF and vouches the walks, the
+    // re-derivation's table must carry the f_mode hop the attach
+    // parser plants - slot 29, both sides of ONE blob read. Soft on
+    // hosts whose kernel below the floor refuses the walks: the
+    // parity claims nothing where the parses themselves cannot run.
+    if !std::path::Path::new("/sys/kernel/btf/vmlinux").exists() {
+        return;
+    }
+    let Ok(data) = std::fs::read("/sys/kernel/btf/vmlinux") else {
+        return;
+    };
+    let Ok(derived) = super::derived_offsets() else {
+        return;
+    };
+    let Ok(offpath) = crate::ebpf::btf_offpath::parse_offpath_offsets(&data) else {
+        return;
+    };
+    assert_eq!(
+        derived[crate::ebpf::events::OFF_SLOT_FILE_F_MODE as usize],
+        offpath.file_f_mode.unwrap_or(0),
+        "the f_mode hop must re-derive beside the pair it rides - a slot the \
+         attach plants but the boundary forgets is a drift on every host"
+    );
+}

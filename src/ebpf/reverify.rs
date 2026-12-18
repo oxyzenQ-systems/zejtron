@@ -56,11 +56,11 @@ use aya::maps::{Array, Map, MapData};
 
 use super::estate;
 use super::events::{
-    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FS_TYPE_NAME,
-    OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS, OFF_SLOT_NS_COMMON_INUM, OFF_SLOT_NSPROXY_NET,
-    OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
-    OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_TYPE, OFF_SLOT_TASK_NSPROXY,
-    OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOT_VM_FAULT_PAGE, OFF_SLOTS,
+    OFF_SLOT_ADDR_SPACE_HOST, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FILE_F_MODE,
+    OFF_SLOT_FS_TYPE_NAME, OFF_SLOT_IO_KIOCB_FILE, OFF_SLOT_NET_NS, OFF_SLOT_NS_COMMON_INUM,
+    OFF_SLOT_NSPROXY_NET, OFF_SLOT_PAGE_MAPPING, OFF_SLOT_QSTR_NAME,
+    OFF_SLOT_RENAMEDATA_NEW_DENTRY, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_TYPE,
+    OFF_SLOT_TASK_NSPROXY, OFF_SLOT_UNLINK_DENTRY_ARG, OFF_SLOT_VM_FAULT_PAGE, OFF_SLOTS,
 };
 use super::{PIN_MAP_OFFSETS, btf, btf_offpath, btf_openpath, btf_unlink};
 
@@ -69,7 +69,7 @@ use super::{PIN_MAP_OFFSETS, btf, btf_offpath, btf_openpath, btf_unlink};
 /// the class, never the prose.
 pub const OFFSETS_DRIFT: &str = "offsets drift at the drain boundary";
 
-/// The twenty-eight slots the re-derivation covers, in events.rs
+/// The thirty slots the re-derivation covers, in events.rs
 /// OFF_SLOT_* order: the thirteen core struct offsets the attach
 /// trace (src/ebpf/loader.rs's OFF_TRACE) names, the two anchor
 /// slots the symbol walk resolves, the three off-path slots
@@ -114,7 +114,7 @@ const SLOT_NAMES: [&str; OFF_SLOTS as usize] = [
 ];
 
 /// The planted walk table, exactly as the pinned offsets map holds
-/// it right now: all twenty-eight slots, read through the pin (the same
+/// it right now: all thirty slots, read through the pin (the same
 /// `MapData::from_pin` lane as every readback - no capability
 /// needed). Slot = index, the night-hunter-3 lesson's own contract
 /// (the writer rides the parsed array whole, so the map's order IS
@@ -177,6 +177,11 @@ fn derived_offsets() -> Result<[u64; OFF_SLOTS as usize], String> {
         derived[OFF_SLOT_PAGE_MAPPING as usize] = offpath.page_mapping.unwrap_or(0);
         derived[OFF_SLOT_ADDR_SPACE_HOST as usize] = offpath.address_space_host.unwrap_or(0);
         derived[OFF_SLOT_IO_KIOCB_FILE as usize] = offpath.io_kiocb_file.unwrap_or(0);
+        // The vmsplice direction arm's hop (night-frontier-Z15): the
+        // SOFT member re-derives beside the pair - a host whose BTF
+        // cannot vouch it derives zero, exactly what a named-down
+        // arm's planted slot holds (the family's own law).
+        derived[OFF_SLOT_FILE_F_MODE as usize] = offpath.file_f_mode.unwrap_or(0);
     }
     // The memory-backed walk slots (night-frontier-Z9, D6): the same
     // blob, the memory-backed lane's parse. A host whose BTF cannot
