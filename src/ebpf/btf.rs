@@ -564,7 +564,12 @@ mod openpath_lane_tests;
 
 // The identity walk's parse, split into its own module at the
 // 600-LOC cap (night-frontier-Z14, the btf_decode.rs precedent);
-// the re-export keeps every caller's path as it was.
+// the re-export keeps every caller's path as it was. The scoped
+// allow names the split: the fuzz harness compiles this file
+// through its own sibling #[path] module set, where a re-export
+// nothing reaches is called unused by -D warnings (the events.rs
+// re-export's own note).
+#[allow(unused_imports)]
 pub use super::btf_identity::{
     IDENT_SLOT_NET_NS, IDENT_SLOT_NS_COMMON_INUM, IDENT_SLOT_NSPROXY_NET, IDENT_SLOT_TASK_NSPROXY,
     IdentityOffsets, parse_identity_offsets,

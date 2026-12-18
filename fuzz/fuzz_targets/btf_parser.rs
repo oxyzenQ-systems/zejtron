@@ -41,6 +41,20 @@ mod btf;
 #[path = "../../src/ebpf/btf_decode.rs"]
 mod btf_decode;
 
+// The identity parse (night-frontier-Z14's 600-cap split of the same
+// tree): btf.rs re-exports it as `super::btf_identity`, which in
+// this harness view resolves HERE - the same sibling rule.
+#[path = "../../src/ebpf/btf_identity.rs"]
+mod btf_identity;
+
+// The open-funnel lane (night-frontier-Z14, the O_PATH close): the
+// newest BTF-parsing verifier joins the fuzz surface - a new hostile
+// input lane is a new fuzz surface (the night-frontier-3 doctrine,
+// the committed seeds driven through the real verifiers by unit
+// test). Its own `super::btf` hop resolves to the sibling above.
+#[path = "../../src/ebpf/btf_openpath.rs"]
+mod btf_openpath;
+
 #[path = "../../src/ebpf/btf_writev.rs"]
 mod btf_writev;
 
@@ -53,4 +67,5 @@ fuzz_target!(|data: &[u8]| {
     let _ = btf::parse_btf_offsets(data);
     let _ = btf_writev::verify_writev_symbol_in(data);
     let _ = btf_unlink::verify_unlink_lane_in(data);
+    let _ = btf_openpath::verify_openpath_lane_in(data);
 });
