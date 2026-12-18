@@ -204,6 +204,7 @@ fn all_kinds() -> Vec<EvidenceKind> {
         EvidenceKind::Unlinked,
         EvidenceKind::Renamed,
         EvidenceKind::SplicedOut,
+        EvidenceKind::Peeked,
         EvidenceKind::JournalMention,
     ]
 }
