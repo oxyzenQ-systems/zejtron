@@ -310,6 +310,7 @@ sm_assert_json() {
 sm_normalize() {
 	local in_file="$1" out_file="$2"
 	sed -E \
+		-e 's/custody: blake3 [0-9a-f]{64} over/custody: blake3 <DIGEST> over/g' \
 		-e 's/[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}:[0-9]{2}([.,][0-9]+)?( ?([+-][0-9]{2}:?[0-9]{2}|UTC|Z))?)?/<TIMESTAMP>/g' \
 		-e 's/[0-9]{2}:[0-9]{2}:[0-9]{2}/<TIMESTAMP>/g' \
 		-e 's/[0-9]{2}:[0-9]{2}/<TIMESTAMP>/g' \
@@ -439,6 +440,12 @@ sm_deterministic_structural() {
 #
 # sm_color_tritest <label-base> [timeout] -- <cmd...>
 #
+# The custody row (night-frontier-Z15) normalizes beside the fields
+# it digests: the digest is a fingerprint of the lines ABOVE it, and
+# the rules below blank exactly the volatile fields those lines
+# carry - so the hex itself is a volatile value, and the normalized
+# comparison carries the row's shape (the algorithm word, the row
+# count) while the digest rides <DIGEST>.
 # Gauge surfaces (doctor --symptom ram) have values that move between
 # ANY two invocations; set SM_TRITEST_NORMALIZE=1 before calling and
 # the NO_COLOR equality is asserted on the NORMALIZED bytes (the
