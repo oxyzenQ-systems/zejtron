@@ -44,7 +44,7 @@ zejtron's output complies with the [Evidence Ledger Specification v5](docs/EVIDE
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zejtron/main/assets/zejtron-demo-why.png"
-       alt="zejtron why evidence report for /etc/resolv.conf"
+       alt="zejtron why evidence report for BRAND_ORIGIN.md.sha256sum"
        width="800"
        style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
