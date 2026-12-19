@@ -18,9 +18,9 @@ use crate::ebpf::plant::{
 };
 use crate::ebpf::summary::detach_summary;
 use crate::ebpf::{
-    PIN_LINK, PIN_LINK_DIRTY, PIN_LINK_EXIT, PIN_LINK_IOURING, PIN_LINK_OPENPATH,
-    PIN_LINK_WRITEV, PIN_MAP_PROC_EVENTS, PIN_MAP_STATS, PIN_PROG, PIN_PROG_DIRTY,
-    PIN_PROG_EXIT, PIN_PROG_IOURING, PIN_PROG_OPENPATH, PIN_PROG_WRITEV,
+    PIN_LINK, PIN_LINK_DIRTY, PIN_LINK_EXIT, PIN_LINK_IOURING, PIN_LINK_OPENPATH, PIN_LINK_WRITEV,
+    PIN_MAP_PROC_EVENTS, PIN_MAP_STATS, PIN_PROG, PIN_PROG_DIRTY, PIN_PROG_EXIT, PIN_PROG_IOURING,
+    PIN_PROG_OPENPATH, PIN_PROG_WRITEV,
 };
 
 // The probe-object structural pin (ELF magic, AlignedElf contract)
@@ -83,8 +83,7 @@ fn estate_counts_classify_the_whole_pin_estate() {
     // and no host ever plants more than one of them (the record
     // door decides), so the loader hands the classifier the pins
     // that exist, never the raw array.
-    let (programs, links, maps) =
-        crate::ebpf::summary::estate_counts_of(&crate::ebpf::ALL_PINS);
+    let (programs, links, maps) = crate::ebpf::summary::estate_counts_of(&crate::ebpf::ALL_PINS);
     assert_eq!(
         programs, 14,
         "the array classifies fourteen probe programs (the writev lane's two arm pairs both live in the vocabulary - exactly one plants per host)"
@@ -310,8 +309,14 @@ fn attach_verbose_carries_the_probe_and_pin_details() {
     // night-depth-cleanup-Z-3 loop): hand the wall the whole array
     // and every base name appears - a pin that lands without a wall
     // slot fails here the moment it lands.
-    let full =
-        attach_success_summary(&Ok(0), "vfs_writev", false, 0b1111, &crate::ebpf::ALL_PINS, true);
+    let full = attach_success_summary(
+        &Ok(0),
+        "vfs_writev",
+        false,
+        0b1111,
+        &crate::ebpf::ALL_PINS,
+        true,
+    );
     let mut named = pin_wall_tokens(&full);
     let mut expected = base_names(&crate::ebpf::ALL_PINS);
     named.sort();
