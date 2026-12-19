@@ -268,7 +268,7 @@ Release archives use a flat layout:
 Example release asset flow:
 
 ```sh
-TAG=v80.9.0-rc.1
+TAG=v80.9.0
 cargo build --release --locked --target x86_64-unknown-linux-musl
 ```
 
@@ -311,7 +311,7 @@ for the owner's tag.
 ## Version Bump Flow
 
 ```sh
-./scripts/dev/version-to.sh v80.9.0-rc.1
+./scripts/dev/version-to.sh v80.9.0
 ./scripts/build.sh
 ```
 
@@ -365,13 +365,13 @@ and the signed loom verdict.
 ## Release Command Flow
 
 ```sh
-./scripts/dev/version-to.sh v80.9.0-rc.1
+./scripts/dev/version-to.sh v80.9.0
 ./scripts/build.sh
 git add .
-git commit -m "chore: prepare v80.9.0-rc.1 release"
+git commit -m "chore: prepare v80.9.0 release"
 git push origin main
-git tag -a v80.9.0-rc.1 -m "v80.9.0-rc.1"
-git push origin v80.9.0-rc.1
+git tag -a v80.9.0 -m "v80.9.0"
+git push origin v80.9.0
 ```
 
 ## Actions-Pin Health

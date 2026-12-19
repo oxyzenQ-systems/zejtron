@@ -19,15 +19,15 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-19T07:37:38Z"
+generated = "2026-12-19T10:08:38Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "1a70cff53d7ebfd178e21f56054862a034ca7c3c25cec0ef857db86a45b42a52"
+ebpf_tree_blake3 = "0949e50786b65740170d1800202d00917080a2c0616583798d4cb7d4d8c836fb"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zejtron-ebpf"
-blake3 = "30cb73cf4f617fe0242d666e8fe622983710ba5964592f7d730c8d611e490e89"
+blake3 = "d71b13ab0e95ee51a2e6c51e1f132980974e07f734744801f87514b3386e388b"
 size = 53904
 
 [contract]
@@ -36,4 +36,4 @@ size = 53904
 # consumer; a probe-set change rewrites this list in the same
 # commit that changes the ebpf/ tree.
 attach_targets = ["sched_process_exec", "inet_sock_set_state", "vfs_open", "raw_syscalls/sys_enter", "vfs_writev", "vfs_unlink", "vfs_rename", "sched_process_exit", "filemap_dirty_folio", "__set_page_dirty_nobuffers", "fault_dirty_shared_page", "wp_page_shared", "io_uring/io_uring_submit_sqe"]
-version = "80.9.0-rc.1"
+version = "80.9.0"
