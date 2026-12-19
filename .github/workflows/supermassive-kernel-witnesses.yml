@@ -399,7 +399,13 @@ jobs:
           # night-witness-z11: the detonation legs ride every
           # attach-capable witness (matrix.z11) - the same five legs
           # the floor payload runs, planted and caught on THAT
-          # kernel, their ~40s riding the same boot.
+          # kernel. Their paced ledger (night-masterclass-elegance-1,
+          # retiring this block's first-shape "~40s" estimate, stale
+          # by 4x since night-dragon-fly-6 moved leg c's seat 30s ->
+          # 2m): leg a ~8s, leg b ~15-20s, leg c ~125s (the 2m window
+          # seat, the mid-window record), leg d ~15-45s (two 30s
+          # doctor ceilings), leg e ~5s - about three minutes of
+          # paced seats riding the same boot.
           args=()
           if [ "${{ matrix.z11 }}" = "true" ]; then
             fx="$PWD/test-fixtures/pidhide"
@@ -407,13 +413,27 @@ jobs:
             ob="$fx/ebpf/target/bpfel-unknown-none/release/pidhide-ebpf"
             args+=(--z11 "$ld:$ob")
           fi
+          # The qemu wall is the wedge-catcher (a guest that stops
+          # producing output dies here), sized to the payload's
+          # ledger, never to a law of its own: boot (~20s) + the
+          # low-leg battery + the z11 paced seats above, which the
+          # green run measured at 221s of the old 240s wall
+          # (night-masterclass-elegance-1's own measurement - ~19s
+          # of headroom, variance-thin on a lane whose two previous
+          # red runs were deterministic wall-kills first misread as
+          # product bugs). The wall moves WITH the estate: 300s
+          # restores a ~36% margin over the measured burn, a wedged
+          # boot still dies at five minutes, and the job cap (15m)
+          # keeps every other catch. A future seat that outgrows
+          # this wall grows the wall first, never trims the seat to
+          # fit a stale number.
           bash scripts/sandbox/zejtron-sandbox.sh \
             --kernel "${{ matrix.suite }}" \
             --envelope "${{ matrix.envelope }}" \
             --binary "$PWD/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zejtron" \
             --cert-test /tmp/zejtron-cert-test \
             --battery \
-            --timeout 240 \
+            --timeout 300 \
             "${args[@]}"
 
       # night-frontier-Z3, the corpus echo: the lane re-digests the
