@@ -268,26 +268,41 @@ every human ships through, with the job token alone:
   branches" setting never fires for a merge the job token performs
   - the GITHUB_TOKEN is an app installation token, and the setting
   honors user and merge-queue merges only - so the branch goes by
-  the ship's own hand on the merge it observes, and by the lane
-  janitor's daily pass when the merge outlives the ship run (lane
-  pull request #8, 2026-12-10, proved the gap live: merged green,
-  branch left standing);
-- the watchdog (scripts/ci/ship-dependency-lane.sh) rides the lane
-  to the verdict: merged means done - and the branch goes with
-  it, deleted by the ship's own hand on both merge paths, because
-  GitHub's auto-delete setting never fires for a job-token merge -
-  a green check auto-merge somehow missed means a direct merge (the
-  ruleset evaluates it identically, and the direct merge deletes
-  the branch the same way), a red required check closes the pull
-  request, deletes the branch and fails the lane loudly (CALL OWNER
-  - the owner decides the sweep, never the bot);
+  the post-ship witness's own hand on the merge it observes
+  (scripts/ci/lane-watchdog.sh, night-master-infra-1's zylaxium
+  alignment port - the maintenance workflow's witness job with its
+  own 20-minute budget and 1050-second wall), and by the lane
+  janitor's daily pass when the merge outlives the witness window
+  (lane pull request #8, 2026-12-10, proved the first gap live:
+  merged green, branch left standing; lane pull request #18,
+  2026-12-19, proved the second: the required check outlived the
+  ship's embedded watchdog window, the merge landed with the run
+  already gone, and the branch lingered - the observation window
+  moved out of the ship job's budget into the witness job);
+- the post-ship witness (scripts/ci/lane-watchdog.sh, the
+  maintenance workflow's witness job) watches both endings of the
+  lane from the moment the ship ends: merged means done - and the
+  branch goes with it, deleted by the witness's own hand on both
+  merge paths, because GitHub's auto-delete setting never fires
+  for a job-token merge - a green check auto-merge somehow missed
+  means a direct merge after three green polls (the ruleset
+  evaluates it identically, and the witness deletes the branch the
+  same way), a red required check closes the pull request, deletes
+  the branch and fails the lane loudly (CALL OWNER - the owner
+  decides the sweep, never the bot), a closed pull request another
+  actor ended is confirmed and left, and a lane neither merged nor
+  armed inside the witness window fails visibly instead of parking
+  (the zero-parked-PR law). A merge under the github-actions[bot]
+  identity may fire no push lanes on main, so the witness also
+  dispatches the estate gate (ci.yml) onto the landed commit when
+  its check runs are empty;
 - the supersede pass keeps at most one lane pull request alive: a
   failed pass may leave one behind, the next pass closes and
   deletes every stale lane pull request and branch before shipping.
   The branch's third deletion seat covers the one gap the two
-  passes cannot reach - a merge that happens after the ship run is
-  gone (a required check that outlives the watchdog window, as lane
-  pull request #8's did on 2026-12-10): the lane janitor
+  passes cannot reach - a merge that happens after the witness run
+  is gone (a required check that outlives the witness window, as lane
+  pull request #18's did on 2026-12-19): the lane janitor
   (.github/workflows/lane-janitor.yml, scripts/ci/lane-janitor.sh,
   daily 03:00 UTC on the estate's one clock hour, plus a manual
   dispatch) deletes every lane branch no open pull request claims -
@@ -300,7 +315,7 @@ every human ships through, with the job token alone:
   which closes every open lane pull request older than the expiry
   TTL (86400 seconds, one day) with an explanatory comment - an
   approval-required lane nobody clicks alive, an arming that never
-  fired, a watchdog that died can no longer sit open until the next
+  fired, a witness that died can no longer sit open until the next
   Sunday supersede: an unresolved lane pull request lingers at most
   a day, not a week. Three guards keep the pass from biting a live
   lane: the lane-family guard (only the exact dated shape
@@ -329,7 +344,7 @@ AXP1-ZnQ verdict's Scenario B - CALL OWNER.
 The recovery rituals, one decision each:
 
 - a stuck lane pull request (checks pending, auto-merge armed, the
-  watchdog already gone): dispatch the lane again - the supersede
+  witness already gone): dispatch the lane again - the supersede
   pass closes it, and a fresh sweep ships a fresh one;
 - an aged lane pull request (open past its day, the expiry pass
   closed it and the branch sweep deleted the branch): nothing to
@@ -339,7 +354,7 @@ The recovery rituals, one decision each:
   already closed and the branch already deleted - read the red
   fast-lane run and the AXP1-ZnQ verdict in the validation run,
   fix the cause, dispatch the lane again;
-- a merged lane branch that outlived its ship run (the bot-merge
+- a merged lane branch that outlived its witness run (the bot-merge
   auto-delete gap): one dispatch of the lane janitor deletes it,
   or the daily 03:00 UTC pass does - nothing else is wrong and
   nothing waits on a human;

@@ -9,13 +9,16 @@ name: zejtron - Lane Janitor
 # merge the job token performs - the GITHUB_TOKEN is an app
 # installation token, and the setting honors user and merge-queue
 # merges only (lane pull request #8, 2026-12-10, proven live). The
-# ship deletes the branch with its own hand when its watchdog
-# observes the merge inside the ship run, but a lane whose required
-# check outlives the watchdog window merges hours later with no
-# workflow left alive - the branch sweep (scripts/ci/lane-janitor.sh)
-# owns every lane branch no open pull request claims. The whole
-# contract, with its two guards (the open-pull guard, the tip-age
-# guard), lives in the janitor script.
+# ship and the post-ship witness (night-master-infra-1, the
+# zylaxium alignment port - the maintenance workflow's witness
+# job riding scripts/ci/lane-watchdog.sh) delete the branch with
+# their own hands when they observe the merge inside their own
+# runs, but a lane whose required check outlives both windows
+# merges hours later with no workflow left alive - the branch
+# sweep (scripts/ci/lane-janitor.sh) owns every lane branch no
+# open pull request claims. The whole contract, with its two
+# guards (the open-pull guard, the tip-age guard), lives in the
+# janitor script.
 #
 # night-independent-8, the lane expiry: the same daily run now opens
 # with the expiry pass (scripts/ci/lane-expiry.sh), which owns what

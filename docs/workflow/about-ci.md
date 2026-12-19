@@ -142,9 +142,15 @@ The `zejtron - Lane Janitor` workflow is the merged-lane linger fix
 setting never fires for a merge the job token performs - the
 GITHUB_TOKEN is an app installation token, and the setting honors
 user and merge-queue merges only (lane pull request #8, 2026-12-10,
-proven live: merged green, the branch left standing). The ship
-deletes the branch with its own hand on the merge its watchdog
-observes; the janitor owns every merge that outlives the ship run -
+proven live: merged green, the branch left standing; lane pull
+request #18, 2026-12-19, proved the second edge: the required
+check outlived the ship's embedded watchdog window and the merge
+landed with no workflow left alive). The post-ship witness
+(scripts/ci/lane-watchdog.sh, night-master-infra-1's zylaxium
+alignment port - the maintenance workflow's witness job with its
+own 20-minute budget) deletes the branch with its own hand on the
+merge it observes; the janitor owns every merge that outlives the
+witness window -
 daily at 03:00 UTC (the estate's one clock hour) and on manual
 dispatch, it deletes every lane branch matching the exact dated
 shape `chore/deps-weekly-YYYY-MM-DD` (a full match against the
@@ -160,7 +166,7 @@ night-independent-8, the lane expiry: the same daily run opens
 with a second pass (`scripts/ci/lane-expiry.sh`) that owns what no
 other seat could reach - an open lane pull request whose required
 check never concludes (the approval-required state whose approval
-was refused, an auto-merge arming that never fired, a watchdog that
+was refused, an auto-merge arming that never fired, a witness that
 died) once lingered until the next Sunday supersede: up to a week.
 The pass closes every open lane pull request of the exact dated
 family shape `chore/deps-weekly-YYYY-MM-DD` (a full match against
