@@ -274,8 +274,8 @@ pub(super) fn readiness_json(
     out
 }
 
-/// The eBPF section's typed facts - the ten text rows held as
-/// data, the pin set's state named beside its names.
+/// The eBPF section's typed facts - the thirteen text rows held
+/// as data, the pin set's state named beside its names.
 fn write_ebpf_facts(out: &mut String, facts: &ebpf::EbpfFactsJson) {
     out.push_str("{\"feature\":");
     write_string(out, facts.feature);
@@ -313,6 +313,8 @@ fn write_ebpf_facts(out: &mut String, facts: &ebpf::EbpfFactsJson) {
     write_string(out, facts.modules_state);
     out.push_str(",\"modules_detail\":");
     write_string(out, &facts.modules_detail);
+    out.push_str(",\"introspect\":");
+    write_string(out, &facts.introspect);
     out.push('}');
 }
 

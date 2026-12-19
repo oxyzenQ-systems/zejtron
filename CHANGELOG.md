@@ -67,6 +67,24 @@ v11.0.0
 
 ### Added
 
+- **doctor: the introspection row - the audit surface's own
+  verification pointer (night-masterclass-elegance-1).** The
+  `[eBPF]` section closes with the standing transparency pointer:
+  `Introspect:  bpftool map dump pinned /sys/fs/bpf/zejtron/stats
+  (one invocation per map pin; every estate map answers verbatim)`
+  - the auditor's own path to read the counters straight from the
+  kernel without importing zejtron's view of them, naming the one
+  map the Lane row's own `N=` reads through so the cross-check is
+  exact. The pin path rides the `PIN_MAP_STATS` constant (a
+  pin-path drift fails the test, never the field); the hint is
+  host-independent like the Probes row (the binary's own contract,
+  standing even while the estate is absent - the Pins row above
+  names the absence). The JSON lane carries the same plain bytes
+  (the `introspect` field, the night-lts-p0 R-1 law). Thirteen
+  rows is the section's new contract. Pinned by the section shape
+  pin, the live row count, the constant-riding contract pin, and
+  the JSON plain-bytes pin.
+
 - **corpus: the fresh-PTE funnel archaeology - the 7.x silence
   answered (night-frontier-Z15, the pure research rung).** The Z9
   residual ("the 7.x line's non-present fault arm is inlined past

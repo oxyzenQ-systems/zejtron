@@ -239,7 +239,13 @@ the floor with every capability and carries no
 reason named (`no /sys/kernel/btf/vmlinux - the probes' struct
 offsets cannot be verified`) - the same refusal attach would give
 one step later, so the doctor's Lane row never promises a live
-lane the attach preflight would refuse.
+lane the attach preflight would refuse. The section closes with
+the `Introspect:` row (night-masterclass-elegance-1): the standing
+transparency pointer that names the auditor's own verification
+path - `bpftool map dump pinned /sys/fs/bpf/zejtron/stats`, one
+invocation per map pin - so the counters the rows above claim can
+be read straight from the kernel without importing zejtron's view
+of them.
 
 ## 4. Why this is not monitoring
 

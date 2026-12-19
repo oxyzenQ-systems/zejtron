@@ -226,6 +226,13 @@ fn the_readiness_json_pins_its_envelope() {
     assert!(line.contains("\"ebpf_lane\":"));
     assert!(line.contains("\"pins_state\":"));
     assert!(line.contains("\"probes\":["));
+    // night-masterclass-elegance-1: the Introspect row rides the
+    // JSON lane as plain bytes - the same hint the text row speaks,
+    // so a jq pipeline reads the verification path too.
+    assert!(line.contains("\"introspect\":"));
+    assert!(line.contains(
+        "\"introspect\":\"bpftool map dump pinned /sys/fs/bpf/zejtron/stats (one invocation per map pin; every estate map answers verbatim)\""
+    ));
 }
 
 #[test]

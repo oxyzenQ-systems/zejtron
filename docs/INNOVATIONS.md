@@ -1454,6 +1454,53 @@ pair, one corpus pin per dialect); this entry is the research
 deliverable - the answer the owner asked for, proven from bytes
 the repository already carries.
 
+**39. The introspection row - the audit surface's own verification
+pointer** (night-masterclass-elegance-1; the row
+`src/commands/doctor/ebpf.rs` (the `introspect_value` one-source
+function, the `[eBPF]` section's closing row), the JSON lane's
+`introspect` field `src/commands/doctor/json/mod.rs`). The
+elegance audit against the sibling's status-output lesson (the
+zylaxion `status --verbose` shape the owner held up as the
+masterclass bar) found the estate already speaking four of the
+five patterns DEEPER than the sibling does: the pin inventory is
+documented per pin in planting order (the Pins row names the
+whole set, attach prints it, detach removes exactly it), the
+accumulated telemetry carries its since-moment (`N=X events since
+<attach instant>`, the window context the sibling was asked to
+add), the kernel verdict refuses with a name instead of gating on
+an allowlist (the corpus is a CI instrument, not a runtime gate -
+labeling a working kernel "unverified" would be the guess class),
+and the defaults are the compile-time contract rows. The one
+pattern the estate did not SAY was the sibling's closing
+introspection hint: the pointer that hands the auditor the
+independent verification path instead of only the tool's own
+answer. The close is ONE additive row, the section's LAST line -
+`Introspect:  bpftool map dump pinned /sys/fs/bpf/zejtron/stats
+(one invocation per map pin; every estate map answers verbatim)`
+- host-independent like the Probes row (the hint is the binary's
+own contract: where IT pins, standing even while the estate is
+absent - the Pins row above names the absence), the pin path
+riding the `PIN_MAP_STATS` constant so a pin-path drift fails the
+test rather than pointing the auditor at a stale seat, and the
+named map chosen so the cross-check is EXACT: the stats counter
+is the one map the Lane row's own `N=` reads through - dump it,
+compare the array against the row, and the tool's honesty about
+its counter is proven or broken without running zejtron again.
+The estate plants eight maps (stats, sock_events, proc_events,
+tracked_inodes, file_events, offsets, drop_census, generation),
+every one under the one pin directory, every one answering the
+same walk - the parenthetical says the class, the path says the
+example. The JSON lane carries the same plain bytes (the
+night-lts-p0 R-1 law: no tier wrapper routes into the data lane a
+jq pipeline parses). The row is additive at the section's tail:
+thirteen rows is the new contract, the allow count honestly
+moved, the shape pins updated in the same commit. Pinned by
+`test/commands/doctor/ebpf_section_tests.rs` (the verbatim row in
+the section shape pin, the live section's row count 14 -> 15, the
+constant-riding contract pin with the escape-byte law) and
+`test/commands/doctor/json_tests.rs` (the JSON field's plain-bytes
+pin).
+
 ## How a newcomer reads this tree
 
 This page for the shape, [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md)

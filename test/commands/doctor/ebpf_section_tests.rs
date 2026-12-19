@@ -25,6 +25,7 @@ fn section_shape_pins_every_row() {
 probe, sock_probe, open_probe, write_probe, stats, sock_events, tracked_inodes, file_events, offsets)",
         "verified (10 pins, 34 public ids)",
         "verified (0 live modules, 108 built-in, 108 sysfs entries)",
+        "bpftool map dump pinned /sys/fs/bpf/zejtron/stats (one invocation per map pin; every estate map answers verbatim)",
     );
     assert_eq!(
         section,
@@ -42,22 +43,25 @@ probe, sock_probe, open_probe, write_probe, stats, sock_events, tracked_inodes, 
 write_probe_link, probe, sock_probe, open_probe, write_probe, stats, sock_events, tracked_inodes, \
 file_events, offsets)
   ID Plane:    verified (10 pins, 34 public ids)
-  Modules:     verified (0 live modules, 108 built-in, 108 sysfs entries)"
+  Modules:     verified (0 live modules, 108 built-in, 108 sysfs entries)
+  Introspect:  bpftool map dump pinned /sys/fs/bpf/zejtron/stats (one invocation per map pin; every estate map answers verbatim)"
     );
 }
 
 #[test]
 fn live_section_renders_the_separated_block() {
     // The live section (host-probing) still renders the contract
-    // shape: one blank line, the indented header, then exactly eleven
-    // rows, whatever the host says - a broken renderer cannot hide
-    // behind host variance.
+    // shape: one blank line, the indented header, then exactly
+    // thirteen rows, whatever the host says - a broken renderer
+    // cannot hide behind host variance. The Introspect row rides
+    // last (night-masterclass-elegance-1): the closing transparency
+    // pointer, host-independent like the Probes row.
     let section = section();
     let lines: Vec<&str> = section.lines().collect();
     assert_eq!(
         lines.len(),
-        14,
-        "the section is the blank line + header + 12 rows"
+        15,
+        "the section is the blank line + header + 13 rows"
     );
     assert_eq!(lines[0], "", "one blank line separates the section");
     assert_eq!(lines[1], "  [eBPF]", "the header rides the KV indent");
@@ -80,6 +84,45 @@ fn live_section_renders_the_separated_block() {
         lines[10],
         "  Probes:      sched_process_exec, inet_sock_set_state, vfs_open, raw_syscalls/sys_enter, vfs_writev, vfs_unlink, vfs_rename, sched_process_exit",
         "the probes row is the binary's contract, host-independent"
+    );
+    assert_eq!(
+        lines[14],
+        format!("  Introspect:  {}", introspect_value()),
+        "the introspect row closes the section, host-independent"
+    );
+}
+
+#[test]
+fn introspect_value_names_the_kernel_truth_path() {
+    // night-masterclass-elegance-1: the row names bpftool (the
+    // auditor's own tool), the one pin directory the loader plants,
+    // and a concrete map pin - the stats counter the Lane row's N=
+    // reads through - so the cross-check is exact: dump the map,
+    // compare the array against the row, without running zejtron
+    // again. The hint is the binary's own contract: host-independent
+    // (no probe rides it), plain bytes (no tier wrapper in the
+    // path), and the pin path rides the PIN_MAP_STATS constant - a
+    // pin-path drift fails here, not in the field.
+    let value = introspect_value();
+    assert!(
+        value.starts_with("bpftool map dump pinned "),
+        "the hint names the auditor's tool and the dump verb: {value}"
+    );
+    assert_eq!(
+        value,
+        format!(
+            "bpftool map dump pinned {} (one invocation per map pin; every estate map answers verbatim)",
+            crate::ebpf::PIN_MAP_STATS
+        ),
+        "the pin rides the constant, never a copied string"
+    );
+    assert!(
+        crate::ebpf::PIN_MAP_STATS.starts_with(crate::ebpf::PIN_DIR),
+        "the named map lives under the one pin directory"
+    );
+    assert!(
+        !value.contains('\x1b'),
+        "the hint never carries an escape byte: {value:?}"
     );
 }
 

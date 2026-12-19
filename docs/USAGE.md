@@ -97,7 +97,11 @@ zejtron is honest about both worlds, and neither one lies to you.
   `/sys/kernel/btf/vmlinux` reports `snapshot` in the doctor the
   same way attach would refuse it - the probes' struct offsets need
   the host's own BTF to vouch for them, so a BTF-less kernel never
-  promises a live lane it cannot carry.
+  promises a live lane it cannot carry. The section's closing
+  `Introspect:` row names the independent path: dump any pinned map
+  with `bpftool map dump pinned /sys/fs/bpf/zejtron/stats` (one
+  invocation per map pin) and read the counters straight from the
+  kernel - zejtron's view of them is never required.
 - The readiness checks include the `container` and `hygiene` rows:
   the container row recognizes the container init binaries
   (catatonit, tini, conmon and the family) and the container-runtime

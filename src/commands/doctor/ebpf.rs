@@ -28,6 +28,7 @@
 //!   Pins:        /sys/fs/bpf/zejtron (present: probe, probe_link, stats, sock_probe, sock_probe_link, sock_events)
 //!   ID Plane:    verified (10 pins, 34 public ids)
 //!   Modules:     verified (0 live modules, 108 built-in, 108 sysfs entries)
+//!   Introspect:  bpftool map dump pinned /sys/fs/bpf/zejtron/stats (one invocation per map pin; every estate map answers verbatim)
 //! ```
 //!
 //! One probe feeds every row (the same `probe_kernel` + `lane_verdict`
@@ -41,8 +42,8 @@ use std::path::Path;
 use crate::ebpf::{self, LaneVerdict};
 
 /// Render the live section: probe once, classify once, print the
-/// ten rows. Feature builds additionally read the counter and the
-/// attach moment when (and only when) the probe is attached.
+/// thirteen rows. Feature builds additionally read the counter and
+/// the attach moment when (and only when) the probe is attached.
 pub(super) fn section() -> String {
     let facts = ebpf::probe_kernel();
     let verdict = ebpf::lane_verdict(&facts);
@@ -59,6 +60,34 @@ pub(super) fn section() -> String {
         &pins_row(),
         &id_plane_row(),
         &modules_row(),
+        &introspect_value(),
+    )
+}
+
+/// The Introspect row (night-masterclass-elegance-1): the section's
+/// closing transparency pointer - the independent verification path
+/// the auditor already owns. Every row above is the tool speaking
+/// for itself; this row hands the auditor the walk that does not
+/// trust it: `bpftool` reads the pinned maps straight from the
+/// kernel, prints them verbatim, and never imports this binary's
+/// view (the pin-path constants' own doc law: the loader writes
+/// them, the doctor stats them, bpftool prints them verbatim). The
+/// named pin is the stats counter - the one map the Lane row's own
+/// `N=` reads through - so the cross-check is exact: dump the map,
+/// compare the array against the row, and the tool's honesty about
+/// its counter is proven or broken without running zejtron again.
+/// One invocation per map pin: the estate plants eight maps (stats,
+/// sock_events, proc_events, tracked_inodes, file_events, offsets,
+/// drop_census, generation), every one under the one directory,
+/// every one answering the same walk. Host-independent like the
+/// Probes row - the hint is the binary's own contract (where IT
+/// pins), standing even while the estate is absent (the Pins row
+/// above says absent; the hint says where it would answer).
+pub(crate) fn introspect_value() -> String {
+    format!(
+        "bpftool map dump pinned {} (one invocation per map pin; every estate \
+         map answers verbatim)",
+        crate::ebpf::PIN_MAP_STATS
     )
 }
 
@@ -108,6 +137,11 @@ pub(super) struct EbpfFactsJson {
     /// The Modules row's detail: the counts and the disagreeing
     /// names, or the named absence's reason.
     pub modules_detail: String,
+    /// The Introspect row's fact, PLAIN bytes (night-lts-p0, audit
+    /// R-1): the standing verification hint - host-independent, so
+    /// the same bytes both lanes speak (night-masterclass-
+    /// elegance-1).
+    pub introspect: String,
 }
 
 /// Probe once and classify once, as [`section`] does - the JSON
@@ -146,6 +180,7 @@ pub(super) fn facts_json() -> EbpfFactsJson {
         id_plane_detail: id_plane_state.1,
         modules_state: modules.0,
         modules_detail: modules.1,
+        introspect: introspect_value(),
     }
 }
 
@@ -420,9 +455,10 @@ fn modules_row() -> String {
 /// keys), the verdict tokens inside the values ride the bold tiers
 /// their rows paint, and the remaining facts stay unwrapped (white).
 /// In Mono every wrap is the identity - the plain bytes the shape
-/// shipped with. Twelve rows is the contract (the ID Plane row
+/// shipped with. Thirteen rows is the contract (the ID Plane row
 /// joined at night-frontier-Z11; the Modules row at night-frontier-
-/// Z13); the allow is the honest count, not an escape hatch.
+/// Z13; the Introspect row at night-masterclass-elegance-1); the
+/// allow is the honest count, not an escape hatch.
 #[allow(clippy::too_many_arguments)]
 fn format_section(
     feature: &str,
@@ -437,6 +473,7 @@ fn format_section(
     pins: &str,
     id_plane: &str,
     modules: &str,
+    introspect: &str,
 ) -> String {
     let mut out = String::new();
     // The separated sub-report (night-improve-42): one blank line
@@ -458,6 +495,7 @@ fn format_section(
         ("  Pins:        ", pins),
         ("  ID Plane:    ", id_plane),
         ("  Modules:     ", modules),
+        ("  Introspect:  ", introspect),
     ] {
         out.push_str(label);
         out.push_str(value);
