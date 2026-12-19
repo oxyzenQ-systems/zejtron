@@ -19,7 +19,8 @@ corpus, and the witness estate that re-prove it per push.
 
 ## The eBPF instruction cost (compile-time, pinned)
 
-Derived from `ebpf-prebuilt/zejtron-ebpf.o` (36 KB): every PROGBITS
+Derived from `ebpf-prebuilt/zejtron-ebpf.o` (54 KB at the Z15
+census): every PROGBITS
 section named `kprobe/*` or `tracepoint/*` is one program; one BPF
 instruction is 8 bytes. The derivation harness prints this table
 (`cargo test cost -- --nocapture`); the pins
@@ -140,8 +141,9 @@ same session - a program section the census cannot see is a program
 the cost contract silently drops, the exact class this table exists
 to prevent, caught before it shipped.
 
-For scale: a 4504-instruction camera is still a few microseconds of
-work per event. The tool that watches your files - INCLUDING the
+For scale: the camera's whole instruction total - the table's own
+total row, never a second copy to drift - is still a few microseconds
+of work per event. The tool that watches your files - INCLUDING the
 silent paths no other tool sees, now NAMING who acted and from
 which container - costs less bytecode than two screens of C.
 

@@ -483,7 +483,8 @@ jobs:
           # (night-T-4). The sizing rule rides the wall
           # (night-masterclass-elegance-1, the witnesses lane's
           # recalibration): a seat that outgrows this wall grows the
-          # wall first, never trims the seat to fit a stale number.
+          # wall first, never the seat cut down to fit a stale
+          # number.
           timeout 420 qemu-system-x86_64 \
             -machine q35,accel=kvm -cpu host \
             -global ICH9-LPC.disable_s3=0 \

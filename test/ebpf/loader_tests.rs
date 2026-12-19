@@ -164,6 +164,22 @@ fn attach_verbose_carries_the_probe_and_pin_details() {
     assert!(verbose.contains("off-path truth: mmap-dirty+splice+io_uring+memory-backed"));
     assert!(verbose.contains('\n'), "the verbose report is multi-line");
     assert!(verbose.chars().count() > concise.chars().count());
+    // The pin list is DERIVED from ALL_PINS (night-depth-cleanup-Z-3):
+    // the verbose wall must name every pin the estate owns. The
+    // hardcoded list this pin replaced went stale at 25 of 36 names
+    // while claiming "the whole pin list"; this loop outlaws a
+    // re-hardcode - a pin that fails to appear in the verbose wall
+    // fails here, loudly, the moment it lands.
+    for pin in crate::ebpf::ALL_PINS {
+        let base = std::path::Path::new(pin)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(pin);
+        assert!(
+            verbose.contains(base),
+            "the verbose pin list must name {base} (pin {pin})"
+        );
+    }
 }
 
 #[test]

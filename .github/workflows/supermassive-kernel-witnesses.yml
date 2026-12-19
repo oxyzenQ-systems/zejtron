@@ -425,8 +425,8 @@ jobs:
           # restores a ~36% margin over the measured burn, a wedged
           # boot still dies at five minutes, and the job cap (15m)
           # keeps every other catch. A future seat that outgrows
-          # this wall grows the wall first, never trims the seat to
-          # fit a stale number.
+          # this wall grows the wall first, never the seat cut
+          # down to fit a stale number.
           bash scripts/sandbox/zejtron-sandbox.sh \
             --kernel "${{ matrix.suite }}" \
             --envelope "${{ matrix.envelope }}" \

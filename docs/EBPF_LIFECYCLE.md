@@ -114,15 +114,16 @@ is not asleep, it is absent.
 The lane's whole life, boot to boot:
 
 1. **Attach, once per boot.** `sudo zejtron doctor --attach` loads
-   the embedded pure-Rust object (twelve programs: the eight core
+   the embedded pure-Rust object (thirteen programs: the eight core
    probes - the `sched_process_exec` counter, the
    `inet_sock_set_state` socket-event probe, the
    `vfs_open`/`vfs_writev` file probes, the `vfs_unlink`/`vfs_rename`
    forensic pair, the `sched_process_exit` post-mortem exit probe,
    and the `raw_syscalls/sys_enter` write probe (the splice probe
-   rides the same section) - plus the four capability-gated
-   off-path probes (the two mmap-dirty anchors, the fault-dirty
-   anchor, and the io_uring probe); the full census lives in
+   and the vmsplice and writev syscall-plane arms ride the same
+   section) - plus the five capability-gated off-path probes (the
+   two mmap-dirty anchors, the fault-dirty anchor, the io_uring
+   probe, and the O_PATH close probe); the full census lives in
    `CAMERA-COST.md`),
    verifies every struct offset, the vectorized-
    write symbol, and the unlink/rename anchors against the host's
@@ -134,7 +135,8 @@ The lane's whole life, boot to boot:
    attaches each program,
    and pins programs, links, and maps under `/sys/fs/bpf/zejtron`.
    The attach prints one quiet success line (`eBPF probes attached
-   successfully (12 programs, 12 links, 8 maps). Lazy Camera is now
+   successfully (14 programs, 14 links, 8 maps; off-path truth:
+   splice+memory-backed). Lazy Camera is now
    recording.`) and exits; `-v` swaps the line for the full report -
    every probe by name, the BTF verification claims, the whole pin
    list. Because bpffs is a
@@ -220,7 +222,7 @@ replayable.
    everything (links first, so an interrupted cleanup leaves a
    detached probe, never a half-attached one) and removes the pin
    directory. The detach answers with one quiet line
-   (`eBPF probes detached (32 pins removed).`); `-v` names the pin
+   (`eBPF probes detached (36 pins removed).`); `-v` names the pin
    directory it removed. The kernel footprint is exactly zero again - the
    same state a host that never attached has.
 

@@ -106,19 +106,32 @@ pub(crate) fn attach_success_summary(
     } else {
         " (the vectorized-write probe, verified from this host's BTF)".to_owned()
     };
+    // The pin list derives from ALL_PINS (night-depth-cleanup-Z-3): the
+    // hardcoded 25-name enumeration this line carried went stale the day
+    // the off-path estate grew past it - the dirty/splice/io_uring/
+    // membacked/openpath pairs and the generation map never made the
+    // list, so a wall claiming "the whole pin list" named 25 of the
+    // estate's 36 pins. The counts above already derive from the same
+    // array (the estate_counts law); the list rides that source now, so
+    // a future probe pair updates this line without touching it - one
+    // array, zero restated enumerations.
+    let pin_names: Vec<&str> = super::ALL_PINS
+        .iter()
+        .map(|pin| {
+            Path::new(pin)
+                .file_name()
+                .and_then(|name| name.to_str())
+                .unwrap_or(pin)
+        })
+        .collect();
     format!(
         "{writev_clause}{writev_symbol}{writev_tail} + \
          vfs_unlink + vfs_rename (the unlink/rename probes, verified from this \
          host's BTF), offsets verified from this host's BTF, off-path truth: \
          {offpath}, counter live; \
-         events since attach: {}\npins: {PIN_DIR} (probe, probe_link, stats, \
-         sock_probe, sock_probe_link, sock_events, exit_probe, exit_probe_link, \
-         proc_events, open_probe, open_probe_link, \
-         write_probe, write_probe_link, writev_probe, writev_probe_link, \
-         writev_sys_probe, writev_sys_probe_link, \
-         unlink_probe, unlink_probe_link, rename_probe, rename_probe_link, \
-         tracked_inodes, file_events, offsets, drop_census)",
-        count_label(count)
+         events since attach: {}\npins: {PIN_DIR} ({})",
+        count_label(count),
+        pin_names.join(", ")
     )
 }
 
