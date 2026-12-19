@@ -104,14 +104,20 @@ jobs:
     # inside the VM against the quarter-core/eighth-RAM slice.
     name: supermassive kernel floor (jammy GA 5.15.0, KVM micro-VM)
     runs-on: ubuntu-24.04
-    # The five-minute fail-fast law (night-T-4): a healthy floor run
-    # finishes in under three minutes (the latest green was 2.7m); the
-    # cap catches a wedged KVM boot, a stalled docker pull, or a flaky
-    # apt mirror - recalibrated at night-frontier-Z4 (the suite grew
-    # two proof-bearing surfaces and the mirror stalls burned honest
-    # legs at five minutes; the cap moves WITH the estate, generous
-    # at fifteen - the thirty a hung guest used to burn are the 180s
-    # inner timeout's catch, not the job cap's).
+    # The fail-fast law (night-T-4), facts current
+    # (night-masterclass-elegance-1): the VM alone no longer
+    # finishes in three minutes - the same boot carries the low leg
+    # (~100s), the z11 detonation legs (~3m paced, leg c's 2m window
+    # seat the dominant term since night-dragon-fly-6), and the z12
+    # suspend seat (~65s), so a healthy guest paces ~350s of the
+    # 420s wall and the whole job rides inside the 15m cap with the
+    # build steps. The cap catches a wedged KVM boot, a stalled
+    # docker pull, or a flaky apt mirror - recalibrated at
+    # night-frontier-Z4 (the suite grew two proof-bearing surfaces
+    # and the mirror stalls burned honest legs at five minutes; the
+    # cap moves WITH the estate, generous at fifteen), and a hung
+    # guest is the qemu wall's catch (420s, sized at the boot step
+    # below), not the job cap's.
     timeout-minutes: 15
     env:
       RUSTUP_TOOLCHAIN: "1.98.1"
@@ -465,12 +471,19 @@ jobs:
           set +e
           # 420s: the KVM boot + low-leg run finishes in ~100s on a
           # healthy runner; since night-frontier-Z11 phase c the same
-          # boot carries the detonation proof's five legs (~40s), and
-          # since night-frontier-Z12 it carries the suspend seat's
-          # three legs (~65s: the attach, a 40s window with a 15s
-          # real suspend inside it, the drain and the sweep) - 420s
-          # gives all three headroom and still dies fast on a wedged
-          # guest, inside the job's fifteen-minute cap (night-T-4).
+          # boot carries the detonation proof's five legs (~3m paced -
+          # leg c's window seat alone is 2m since night-dragon-fly-6;
+          # the "~40s" this comment carried before was the
+          # first-shape estimate), and since night-frontier-Z12 it
+          # carries the suspend seat's three legs (~65s: the attach,
+          # a 40s window with a 15s real suspend inside it, the
+          # drain and the sweep) - the paced sum is ~350s and 420s
+          # holds ~20% of margin over it, still dies fast on a
+          # wedged guest, inside the job's fifteen-minute cap
+          # (night-T-4). The sizing rule rides the wall
+          # (night-masterclass-elegance-1, the witnesses lane's
+          # recalibration): a seat that outgrows this wall grows the
+          # wall first, never trims the seat to fit a stale number.
           timeout 420 qemu-system-x86_64 \
             -machine q35,accel=kvm -cpu host \
             -global ICH9-LPC.disable_s3=0 \
