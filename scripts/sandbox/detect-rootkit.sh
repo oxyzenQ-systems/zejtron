@@ -391,43 +391,50 @@ fi
 echo "── z11 detonation: leg c (silent deletion, the lanes' disagreement) ──"
 printf 'x\n' >"${WORK}/leg-c-file"
 leg_c_inode=$(stat -c '%i' "${WORK}/leg-c-file")
-leg_c_now=$(date +%s)
 # The record rides the one seat the audit lane reads: the reader
 # opens /var/log/audit/audit.log and no other path (the lane's own
 # hard-coded probe), so the synthetic trail belongs there - the
 # detonation's earlier CWD-relative `audit.log` redirect wrote the
 # record where no reader ever looked, and the leg could only fail.
 mkdir -p /var/log/audit
+# The record rides MID-WINDOW (night-masterclass-elegance-1, the CI
+# seat's own finding): the silent-deletion compare is a WALL-DOMAIN
+# arithmetic - the record's stamp and the compare's `now` both ride
+# the guest's wall clock, while the collection's wait rides the
+# stamps' monotonic domain - and on the kvm-clock catch-up guests
+# (the cachyos best-envelope leg) the wall domain moves FASTER than
+# the monotonic domain across the collection itself. Two failing
+# runs name the magnitude: a 30s divergence across a 30s window
+# (the first failure - the watch-gap entry said "6s earlier", the
+# tool printed the step itself) moved the seat from 30s to 2m at
+# night-dragon-fly-6; a 121s divergence across the 120s window (the
+# second failure - the record was stamped 03:49:01 by the leg's own
+# `date` call and the `why` run read 03:51:02, exactly one second
+# past the cutoff, and the honest probe refused the story its host's
+# own clocks contradict) proved a PRE-WINDOW stamp can never survive
+# a catch-up rate of ~1:1 - the divergence scales with the window
+# the record waits across, and the qemu wall is 240s while the green
+# run measured 221s of it (a wider seat cannot fit). The fix keeps
+# the seat at 2m and moves the record INTO the window: `why`
+# collects in the background, the record is written with a stamp
+# taken 110s into the 120s span, and the compare at collection end
+# sees an age of ~5s plus whatever the catch-up moved across that
+# last stretch - inside the window for any divergence rate the guest
+# can produce (a forward step of up to ~10s of wall in the stamp's
+# final stretch is absorbed; a backward step can only push the age
+# negative, which is inside by construction). The assertion is
+# unchanged: the record must sit INSIDE the window with the ring
+# holding no unlink, and the disagreement must ride the Unaccounted
+# block.
+"${BIN}" why "${WORK}/leg-c-file" --since 2m --print-json >leg-c.json 2>leg-c.err &
+leg_c_why_pid=$!
+sleep 110
+leg_c_now=$(date +%s)
 {
 	echo "type=SYSCALL msg=audit(${leg_c_now}.000:1): arch=c000003e syscall=87 success=yes exit=0 a0=0 comm=\"fixture\" pid=1"
 	echo "type=PATH msg=audit(${leg_c_now}.000:1): name=\"${WORK}/leg-c-file\" inode=${leg_c_inode} dev=fd:03"
 } >/var/log/audit/audit.log
-# The window rides 5m, not 2m (night-masterclass-elegance-1, the CI
-# seat's own finding, the night-dragon-fly-6 pattern again): the
-# audit record carries a WALL-CLOCK stamp (the kernel's audit
-# contract) while the window arithmetic rides the same wall clock,
-# and the micro-VM's wall clock can STEP once the kvmclock catch-up
-# lands. Two failing cachyos runs name the magnitude this guest
-# actually produces: the first failure's evidence - the camera's
-# monotonic domain measured 24s from attach to the probe while the
-# wall domain measured 54s (the watch-gap entry said "6s earlier" -
-# the tool printed the step itself), so the record stamped pre-step
-# fell one second outside the pre-step window and the honest probe
-# refused the story it could not support - moved the seat from 30s
-# to 2m; the second failure's evidence (the leg-c.json in the
-# 2026-12-19 cachyos witness run) shows the catch-up landing DURING
-# the leg's own block: the record was stamped 03:49:01 by the leg's
-# own `date` call and the `why` run read 03:51:02 - the record was
-# 121 seconds old, exactly one second past the 2m cutoff (cutoff
-# 03:49:02), and the honest probe refused again, naming its
-# boundaries (the watch gap, and the clock-step entry with the
-# 23 ns kvm-clock quantum). The refusal is the tool's law working;
-# the seat was undersized for the guest's demonstrated catch-up.
-# The 5m seat gives the record headroom over the one-shot boot-step
-# this guest has now demonstrated twice; the assertion is unchanged
-# - the record must sit INSIDE the window with the ring holding no
-# unlink.
-if "${BIN}" why "${WORK}/leg-c-file" --since 5m --print-json >leg-c.json 2>leg-c.err; then
+if wait "${leg_c_why_pid}"; then
 	if has_unaccounted_category leg-c.json "silent deletions"; then
 		pass_leg c-silent-deletion
 	else
