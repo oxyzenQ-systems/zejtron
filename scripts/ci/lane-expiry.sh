@@ -5,10 +5,11 @@
 #
 # THE LANE EXPIRY (night-independent-8): the owner's ask, verbatim -
 # a lane pull request nobody approves must not sit open for weeks.
-# The ship resolves the healthy shapes (a green required check merges
-# by auto-merge, a red one closes by the watchdog), but a lane whose
+# The ship arms server-side auto-merge (GitHub merges the green lane
+# itself) and the post-ship witness (night-master-infra-1, the
+# zylaxium alignment port) closes a red lane, but a lane whose
 # required check never concludes - the approval-required state whose
-# approval was refused, an arming that never fired, a watchdog that
+# approval was refused, an arming that never fired, a witness that
 # died - had no seat owning it before the next Sunday supersede: an
 # unapproved lane lingered up to a week. This pass owns the day
 # scale: the never-linger law now holds day-by-day, not week-by-week.

@@ -14,9 +14,12 @@ name: zejtron - Dependency Maintenance
 # green (approvals are not required for attributed actors; the
 # ruleset allows merge and rebase; the branch never lingers:
 # GitHub's auto-delete setting never fires for a job-token merge,
-# so the ship deletes the branch on the merge it observes, and the
-# lane janitor - .github/workflows/lane-janitor.yml, daily 03:00
-# UTC - owns a merge that outlives the watchdog window). An
+# so the post-ship witness - the witness job riding
+# scripts/ci/lane-watchdog.sh, night-master-infra-1's zylaxium
+# alignment port - deletes the branch on the merge it observes
+# inside its own 20-minute budget, and the lane janitor -
+# .github/workflows/lane-janitor.yml, daily 03:00 UTC - owns a
+# merge that outlives the witness window). An
 # unresolved lane never lingers either: the same daily janitor run
 # opens with the expiry pass (night-independent-8,
 # scripts/ci/lane-expiry.sh), which closes every open lane pull
@@ -300,10 +303,12 @@ jobs:
   ship:
     name: Maintenance deps weekly ship
     runs-on: ubuntu-24.04
-    # The runtime budget law (docs/RULES.md): 15 is the hard ceiling
-    # and the generous class applies here on purpose - the ship job
-    # rides the dispatched fast lane (its own 10-minute budget) all
-    # the way to the merge verdict through the watchdog.
+    # The runtime budget law (docs/RULES.md): 15 stays the generous
+    # ceiling for the shipping steps (checkout, artifact restore,
+    # commit, push, pull request, dispatch, arming) - the both-endings
+    # watch no longer rides this job (night-master-infra-1, the
+    # zylaxium alignment): the post-ship witness below carries its
+    # own 20-minute budget and observes the lane to its verdict.
     timeout-minutes: 15
     needs: validate
     # night-supply-1: the scan-only dispatch ships nothing - and the
@@ -311,6 +316,9 @@ jobs:
     # job anyway; the explicit guard keeps the law stated, not
     # implied.
     if: needs.validate.outputs.changed == 'true' && inputs.scan_only != true
+    outputs:
+      pr_number: ${{ steps.ship.outputs.pr_number }}
+      pr_branch: ${{ steps.ship.outputs.pr_branch }}
     permissions:
       # The zero-secret law (night-independent-4): the ship rides the
       # Actions job token alone. contents:write pushes the lane
@@ -428,7 +436,7 @@ jobs:
             echo "- the sweep froze the serde family at its committed versions (night-independent-5)"
             echo "- green required check merges the lane automatically"
             echo "- red required check closes and deletes the lane automatically"
-            echo "- the merged branch is deleted by the ship itself or the daily lane janitor"
+            echo "- the merged branch is deleted by the post-ship witness or the daily lane janitor"
             echo "- an open lane unresolved after one day expires: closed and swept by the daily lane hygiene pass"
             if [ -s "$note_file" ]; then
               echo
@@ -442,10 +450,11 @@ jobs:
       # stale lane pull request, push the lane branch, open the pull
       # request, dispatch the fast lane on the branch (the pending
       # pull_request run stays unapproved on purpose), arm
-      # auto-merge, and ride the watchdog to the verdict. The whole
-      # contract, with its two GitHub facts, lives in
+      # auto-merge, and hand the lane to the post-ship witness. The
+      # whole contract, with its two GitHub facts, lives in
       # scripts/ci/ship-dependency-lane.sh.
-      - name: Ship the lane (supersede, branch, pull request, dispatch, auto-merge, watchdog)
+      - name: Ship the lane (supersede, branch, pull request, dispatch, auto-merge)
+        id: ship
         shell: bash
         run: |
           ./scripts/ci/ship-dependency-lane.sh \
@@ -453,6 +462,60 @@ jobs:
             --base "${DEFAULT_BRANCH}" \
             --title "chore(deps): maintenance deps weekly ($(date -u +%Y-%m-%d))" \
             --body-file "${RUNNER_TEMP}/lane-pr-body.md"
+
+  # night-master-infra-1 (the zylaxium alignment): the lane's own
+  # post-ship witness - the same both-endings law the zylaxium
+  # estate's witness jobs carry, riding the same shared engine
+  # (scripts/ci/lane-watchdog.sh, ported engine-for-engine from
+  # zylaxium): the armed server-side auto-merge owns the merge, the
+  # witness is the fallback and the red seat, the merged branch goes
+  # by the witness's own hand (GitHub's auto-delete setting never
+  # fires for a job-token merge - lane pull request #8, 2026-12-10,
+  # and the 2026-12-19 lane #18 both proved the gap live: the first
+  # a same-run merge the setting ignored, the second a required
+  # check that outlived the ship's own embedded watchdog window),
+  # and a lane neither armed nor ended fails visibly instead of
+  # parking a pull request. The witness carries its own 20-minute
+  # budget - the observation window no longer rides the ship job's
+  # 15-minute ceiling - and whatever outlives the witness wall falls
+  # to the lane janitor's daily pass.
+  post-ship-witness:
+    name: Post-ship witness (fallback merge, close on red)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: ship
+    # The both-endings law: the witness runs even when the ship job
+    # itself concluded red after opening the pull request (always()),
+    # and only when a pull request was actually opened (the handles
+    # the ship emits the moment the pull request exists).
+    if: always() && needs.ship.outputs.pr_number != ''
+    permissions:
+      # The zero-secret law: the witness rides the Actions job token
+      # alone. actions:write reads the check runs and dispatches the
+      # estate gate onto the landed commit; contents:write deletes
+      # the lane branch (the merged-lane linger fix's own seat);
+      # pull-requests:write merges, closes and reads the lane pull
+      # request.
+      actions: write
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Watch both endings (fallback merge, close on red)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.ship.outputs.pr_number }}
+          PR_BRANCH: ${{ needs.ship.outputs.pr_branch }}
+        run: ./scripts/ci/lane-watchdog.sh
 
   # night-independent-8, the weekly queue reset (the supersede law's
   # second seat, night-master-infra-1's janitor engine): the daily
