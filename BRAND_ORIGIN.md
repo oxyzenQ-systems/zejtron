@@ -75,14 +75,15 @@ session that wrote it:
   to check.
 - [BRAND_ORIGIN.md.ots](BRAND_ORIGIN.md.ots) — an OpenTimestamps
   receipt binding the record's SHA-256 to the Bitcoin blockchain
-  through three independent calendar servers. The committed receipt
-  carries the Bitcoin block attestations (night-master-infra-1
-  upgraded it 2026-12-18; the earliest attestation sits in block
-  980581, merkle-verified against the chain): the block timestamp
-  proves the document existed no later than the attested block
-  time. The receipt proves WHEN these bytes existed — it never
-  proves WHO wrote them; the authorship evidence is the git history
-  and the Signed-off-by trailer named above.
+  through three independent calendar servers. At submission it is
+  a pending attestation; once a calendar confirms it into a block,
+  `ots upgrade BRAND_ORIGIN.md.ots && ots verify BRAND_ORIGIN.md`
+  proves the document existed no later than the block's timestamp.
+  The receipt proves WHEN these bytes existed — it never proves
+  WHO wrote them; the authorship evidence is the git history and
+  the Signed-off-by trailer named above. The upgrade is an
+  owner-side act (it needs a network call against the Bitcoin
+  chain), listed in the session's honest residuals.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
