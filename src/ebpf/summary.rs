@@ -18,16 +18,22 @@ use super::PIN_DIR;
 /// The estate's shape, classified from the pin base names: every pin
 /// is a program, a link, or a map, and the naming contract carries
 /// the role - `*_link` is a link, `probe` / `*_probe` is a program,
-/// everything else is a map. The attach summary's (programs, links,
-/// maps) counts derive from this one walk, so a future probe pair
-/// updates the success line without touching it. The loader_tests
-/// pin the classification against ALL_PINS, so a naming drift is
+/// everything else is a map. The counts speak the pins PASSED IN:
+/// the loader hands the exist-filtered ALL_PINS walk at the success
+/// print, so the attach line counts the pins this host actually
+/// planted - one vectorized-write arm (the record door decides
+/// which of the lane's two arm pairs rides), one dirty anchor (the
+/// BTF shape decides folio or page), the capabilities that rode -
+/// never the array's whole vocabulary, because no host owns all
+/// thirty-six entries. A line that says "attached" must count what
+/// is attached. The loader_tests pin the classification against
+/// the full array and the planted subsets, so a naming drift is
 /// caught, not printed wrong.
-pub(crate) fn estate_counts() -> (usize, usize, usize) {
+pub(crate) fn estate_counts_of(pins: &[&str]) -> (usize, usize, usize) {
     let mut programs = 0;
     let mut links = 0;
     let mut maps = 0;
-    for pin in super::ALL_PINS {
+    for &pin in pins {
         let base = Path::new(pin)
             .file_name()
             .and_then(|n| n.to_str())
@@ -53,11 +59,18 @@ pub(crate) fn count_label(count: &Result<u64, String>) -> String {
 }
 
 /// The fresh-attach success summary. Default: ONE quiet line - the
-/// estate's shape and the camera's posture, no probe names, no pin
-/// list (the quiet-by-default law; the details are one `-v` away).
-/// Verbose: the full report the wall used to print by default -
-/// every probe by name and role, the BTF verification claims, the
-/// counter read, and the whole pin list, multi-line. The off-path
+/// planted estate's shape and the camera's posture, no probe names,
+/// no pin list (the quiet-by-default law; the details are one `-v`
+/// away). Verbose: the full report the wall used to print by
+/// default - every probe by name and role, the BTF verification
+/// claims, the counter read, and the whole pin list, multi-line.
+/// The counts and the pin list speak `present_pins` - the pins the
+/// loader found on this host at the success print - so the summary
+/// claims exactly what planted, never the array's vocabulary
+/// (night-depth-cleanup-Z-3: the two writev arm pairs never
+/// coexist, and a named-down capability leaves its pair absent;
+/// the detach's real removal count then agrees with this line's
+/// arithmetic on every host). The off-path
 /// truth label rides EVERY shape (night-frontier-Z14, the
 /// hunt-report law): the capability set is the attach's own honesty
 /// contract, not a quiet-shape detail - a verbose summary that
@@ -68,9 +81,10 @@ pub(crate) fn attach_success_summary(
     writev_symbol: &str,
     writev_sys_arm: bool,
     offpath_mask: u64,
+    present_pins: &[&str],
     verbose: bool,
 ) -> String {
-    let (programs, links, maps) = estate_counts();
+    let (programs, links, maps) = estate_counts_of(present_pins);
     let offpath = offpath_caps_label(offpath_mask);
     if !verbose {
         return format!(
@@ -106,16 +120,18 @@ pub(crate) fn attach_success_summary(
     } else {
         " (the vectorized-write probe, verified from this host's BTF)".to_owned()
     };
-    // The pin list derives from ALL_PINS (night-depth-cleanup-Z-3): the
-    // hardcoded 25-name enumeration this line carried went stale the day
-    // the off-path estate grew past it - the dirty/splice/io_uring/
-    // membacked/openpath pairs and the generation map never made the
-    // list, so a wall claiming "the whole pin list" named 25 of the
-    // estate's 36 pins. The counts above already derive from the same
-    // array (the estate_counts law); the list rides that source now, so
-    // a future probe pair updates this line without touching it - one
-    // array, zero restated enumerations.
-    let pin_names: Vec<&str> = super::ALL_PINS
+    // The pin list speaks the PRESENT set (night-depth-cleanup-Z-3):
+    // the hardcoded 25-name enumeration this line carried went stale
+    // the day the off-path estate grew past it, and the array-wide
+    // walk that first replaced it swung the other way - it named the
+    // whole 36-entry vocabulary while no host ever owns all of it
+    // (the two vectorized-write arm pairs never coexist, a named-down
+    // capability leaves its pair absent). The names ride the same
+    // present set the counts above derive from - one source - so a
+    // wall claiming "the whole pin list" names exactly the pins this
+    // host planted, no more, and a future probe pair updates this
+    // line without touching it.
+    let pin_names: Vec<&str> = present_pins
         .iter()
         .map(|pin| {
             Path::new(pin)
@@ -169,8 +185,10 @@ pub(crate) fn offpath_caps_label(mask: u64) -> String {
 }
 
 /// The idempotent already-attached summary. Default: one quiet line
-/// with the live counter; verbose: the same plus the pins-present
-/// claim and the detach pointer.
+/// with the live counter; verbose: the same plus the core-pins-
+/// present claim (the presence verdict's own law: the core camera's
+/// pins answered; the optional lanes are exempt by design) and the
+/// detach pointer.
 pub(crate) fn attach_already_summary(count: &Result<u64, String>, verbose: bool) -> String {
     if !verbose {
         return format!(
@@ -180,8 +198,8 @@ pub(crate) fn attach_already_summary(count: &Result<u64, String>, verbose: bool)
         );
     }
     format!(
-        "probe is already attached - nothing to do (all pins present; \
-         doctor --detach removes it); events since attach: {}",
+        "probe is already attached - nothing to do (the core pins are \
+         present; doctor --detach removes it); events since attach: {}",
         count_label(count)
     )
 }

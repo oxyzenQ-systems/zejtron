@@ -73,13 +73,15 @@ zejtron is honest about both worlds, and neither one lies to you.
 - **Root (or CAP_BPF/CAP_PERFMON):** `zejtron doctor --attach` is the
   one privileged step - a one-shot that plants the kernel probes and
   pins them under `/sys/fs/bpf/zejtron`, then exits. No daemon. The
-  verbs are quiet by default: the attach answers with one line
-  (`eBPF probes attached successfully (14 programs, 14 links, 8 maps;
-  off-path truth: splice+memory-backed). Lazy Camera is now
-  recording.`), the detach with
-  (`eBPF probes detached (36 pins removed).`), and `-v` swaps the
-  line for the full report - every probe by name, the BTF
-  verification claims, the whole pin list. While the pins exist,
+  verbs are quiet by default: the attach answers with one line whose
+  counts speak this host's planted pins - one vectorized-write arm,
+  the capabilities that rode (`eBPF probes attached successfully (10
+  programs, 10 links, 8 maps; off-path truth: splice+memory-backed).
+  Lazy Camera is now recording.` on the recorded example host), the
+  detach with the real unpin count (`eBPF probes detached (28 pins
+  removed).` on that same host), and `-v` swaps the line for the
+  full report - every probe by name, the BTF
+  verification claims, the whole planted pin list. While the pins exist,
   `why`, `holds`, and `touch` get `[observed]` rows: the kernel's
   own record of who opened or wrote what, with the pid attributed.
   `zejtron doctor --detach` unpins everything.

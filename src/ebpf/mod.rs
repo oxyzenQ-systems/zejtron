@@ -168,10 +168,11 @@ pub const PIN_MAP_DROP_CENSUS: &str = "/sys/fs/bpf/zejtron/drop_census";
 /// proven to be this boot's own camera, planted by this build.
 pub const PIN_MAP_GENERATION: &str = "/sys/fs/bpf/zejtron/generation";
 
-/// Every pin the attach lane plants, in removal order (every link
+/// Every pin the attach lane can name, in removal order (every link
 /// precedes its own program - unlinking a link detaches it; the
-/// core links lead). Thirty-four pins: one link/program pair per
-/// probe (the exec tracepoint, the sock tracepoint, the five file
+/// core links lead). Thirty-six entries - the estate's full pin
+/// VOCABULARY: one link/program pair per probe (the exec tracepoint,
+/// the sock tracepoint, the five file
 /// probes - the open
 /// probe, the write probe, the writev probe, and since
 /// night-frontier-2 the unlink and rename probes - and the
@@ -182,7 +183,15 @@ pub const PIN_MAP_GENERATION: &str = "/sys/fs/bpf/zejtron/generation";
 /// and eight maps
 /// (stats, sock_events, proc_events, tracked_inodes, file_events,
 /// offsets, the drop census, and since night-frontier-Z2 the
-/// generation stamp). The exec probe reuses its
+/// generation stamp), plus since night-frontier-Z15 the
+/// vectorized-write lane's syscall-plane arm pair beside the
+/// interior kprobe pair. The vocabulary is NOT the planted estate:
+/// the two writev arm pairs never coexist on a host (the record
+/// door decides which arm rides) and a named-down capability leaves
+/// its pair absent, so at most thirty-four pins plant anywhere
+/// (thirteen pairs at full ride) - the attach summary counts the
+/// pins that exist, never this array's length. The exec probe
+/// reuses its
 /// existing pins (the phase-1 program carries the counter, not a new
 /// section). Thirteen through night-improve-3, eighteen from
 /// night-improve-4, thirteen again since night-improve-34, fifteen
@@ -197,9 +206,12 @@ pub const PIN_MAP_GENERATION: &str = "/sys/fs/bpf/zejtron/generation";
 /// boot's own camera, thirty from night-frontier-Z7 (the
 /// off-path trio), thirty-two from night-frontier-Z9 (the
 /// memory-backed fault probe, the tmpfs residual's closer),
-/// thirty-five from night-frontier-Z15 (the vectorized-write lane's
-/// syscall-plane arm, planted only where the interior anchor is
-/// silent - one arm rides per host).
+/// thirty-four from night-frontier-Z14 (the open-funnel kretprobe's
+/// pair), thirty-six from night-frontier-Z15 (the vectorized-write
+/// lane's syscall-plane arm pair joined the VOCABULARY - it plants
+/// only where the record door proves the interior anchor silent,
+/// one arm per host, so the per-host planted ceiling stays
+/// thirty-four).
 pub const ALL_PINS: [&str; 36] = [
     PIN_LINK,
     PIN_LINK_SOCK,

@@ -1123,7 +1123,7 @@ name), `test/ebpf/btf_corpus_tests.rs` (the lane per REAL dialect,
 all five vouching, the three f_flags packings frozen as the
 migration history), `test/ebpf/verify_openpath_tests.rs` (the door's
 predicate), `test/ebpf/estate_tests.rs` and the pin-order battery
-(the thirty-four-pin estate, the mask bit, the presence law's
+(the mask bit, the presence law's
 core split), `test/ebpf/cost_tests.rs` (the conscious re-pin);
 detonated live by the C77 root leg's open-funnel window (a real
 O_PATH peek inside a real why window, the row demanded by name,

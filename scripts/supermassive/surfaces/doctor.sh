@@ -93,12 +93,13 @@ surface_doctor() {
 	# claim, and the pin list; the default re-attach is the honest
 	# idempotent nothing-to-do in ONE quiet line (no pin dump, no
 	# probe wall); and the detach that follows is the REAL unpin
-	# (18 pins removed) in its own quiet line. A success on a host
+	# (the removal count rides its own quiet line, always the
+	# attach line's own arithmetic). A success on a host
 	# the harness reads as incapable is a loud failure: the binary
 	# attached where its own preflight must refuse. The 20s
 	# per-call budget is the leg's documented slow class (the same
-	# vocabulary --check-update rides): the one-shot loads six BPF
-	# programs and pins eighteen objects.
+	# vocabulary --check-update rides): the one-shot loads the
+	# camera's whole program set and pins its estate.
 	sm_run "$SM_SCRATCH/att.out" "$SM_SCRATCH/att.err" rc 20 -- "$SM_DEFAULT_BIN" doctor --attach -v
 	sm_flag_used "doctor --attach"
 	if [[ "$rc" -eq 0 ]]; then

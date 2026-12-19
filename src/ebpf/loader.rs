@@ -471,11 +471,27 @@ pub fn attach() -> Result<String, String> {
             //    default, the full probe/BTF/pin report under -v
             //    (the quiet-by-default law).
             let count = super::readback::read_events_counter();
+            // The planted estate, read back from the pin directory
+            // (night-depth-cleanup-Z-3): the door has already settled
+            // which vectorized-write arm rides and the capability
+            // doors have named their downs, so the exist-filtered
+            // walk IS the planted truth - the summary's counts and
+            // pin list speak these pins, never the array's whole
+            // vocabulary (no host owns all thirty-six entries). A
+            // line that says "attached" must count what is attached;
+            // the detach's real removal count then agrees with this
+            // line's arithmetic on every host.
+            let present: Vec<&str> = super::ALL_PINS
+                .iter()
+                .copied()
+                .filter(|pin| std::path::Path::new(pin).exists())
+                .collect();
             Ok(attach_success_summary(
                 &count,
                 writev_symbol,
                 writev_sys_arm,
                 offpath_mask,
+                &present,
                 crate::output::verbose::enabled(),
             ))
         }

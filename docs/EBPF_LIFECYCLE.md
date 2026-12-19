@@ -114,17 +114,22 @@ is not asleep, it is absent.
 The lane's whole life, boot to boot:
 
 1. **Attach, once per boot.** `sudo zejtron doctor --attach` loads
-   the embedded pure-Rust object (thirteen programs: the eight core
-   probes - the `sched_process_exec` counter, the
+   the embedded pure-Rust object (the census - thirteen program
+   sections carrying fifteen probe programs - is owned once by
+   `CAMERA-COST.md`'s table; at most thirteen programs plant on any
+   one host): the core probes - the
+   `sched_process_exec` counter, the
    `inet_sock_set_state` socket-event probe, the
    `vfs_open`/`vfs_writev` file probes, the `vfs_unlink`/`vfs_rename`
    forensic pair, the `sched_process_exit` post-mortem exit probe,
    and the `raw_syscalls/sys_enter` write probe (the splice probe
-   and the vmsplice and writev syscall-plane arms ride the same
-   section) - plus the five capability-gated off-path probes (the
-   two mmap-dirty anchors, the fault-dirty anchor, the io_uring
-   probe, and the O_PATH close probe); the full census lives in
-   `CAMERA-COST.md`),
+   and the vmsplice arm ride the same tracepoint; the writev lane's
+   syscall-plane arm is the lane's second program, planted only
+   where the record door proves the interior anchor silent - one
+   arm rides per host) - plus the five capability-gated off-path
+   pairs (the mmap-dirty capability's two candidate anchors ride
+   one pair, the fault-dirty anchor, the io_uring probe, and the
+   O_PATH close probe); the loader
    verifies every struct offset, the vectorized-
    write symbol, and the unlink/rename anchors against the host's
    own BTF - the member lookups descend the anonymous unions
@@ -134,12 +139,19 @@ The lane's whole life, boot to boot:
    still refuses by name when a shape cannot be verified -
    attaches each program,
    and pins programs, links, and maps under `/sys/fs/bpf/zejtron`.
-   The attach prints one quiet success line (`eBPF probes attached
-   successfully (14 programs, 14 links, 8 maps; off-path truth:
+   The attach prints one quiet success line whose counts speak the
+   pins THIS host planted - one vectorized-write arm, the
+   capabilities that rode - never the object's whole vocabulary (a
+   full-ride host answers `eBPF probes attached successfully (13
+   programs, 13 links, 8 maps; ...)`, the counts always the
+   attach's own arithmetic: programs plus links plus maps planted).
+   The recorded example host - splice and memory-backed riding, the
+   rest named down - answered `eBPF probes attached
+   successfully (10 programs, 10 links, 8 maps; off-path truth:
    splice+memory-backed). Lazy Camera is now
-   recording.`) and exits; `-v` swaps the line for the full report -
-   every probe by name, the BTF verification claims, the whole pin
-   list. Because bpffs is a
+   recording.` and exits; `-v` swaps the line for the full report -
+   every probe by name, the BTF verification claims, the whole
+   planted pin list. Because bpffs is a
    virtual filesystem, the pins do not survive a reboot - the lane
    is per-boot by physics, not by policy.
 
@@ -221,9 +233,12 @@ replayable.
 4. **Optional detach.** `sudo zejtron doctor --detach` unpins
    everything (links first, so an interrupted cleanup leaves a
    detached probe, never a half-attached one) and removes the pin
-   directory. The detach answers with one quiet line
-   (`eBPF probes detached (36 pins removed).`); `-v` names the pin
-   directory it removed. The kernel footprint is exactly zero again - the
+   directory. The detach answers with one quiet line carrying the
+   real unpin count (`eBPF probes detached (28 pins removed).` on
+   the example host above - the count is always the attach line's
+   own arithmetic, programs plus links plus maps planted); `-v`
+   names the pin directory it removed. The kernel footprint is
+   exactly zero again - the
    same state a host that never attached has.
 
 The doctor's `[eBPF]` section reports the lane's state in every

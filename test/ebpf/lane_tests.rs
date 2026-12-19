@@ -298,7 +298,7 @@ fn pin_constants_carry_the_removal_order() {
     assert_eq!(
         ALL_PINS.len(),
         36,
-        "thirty-six pins: 14 links, 14 programs, 8 maps"
+        "thirty-six vocabulary entries: 14 links, 14 programs, 8 maps (the two writev arm pairs never coexist on a host - one rides)"
     );
     for pin in ALL_PINS {
         assert!(
