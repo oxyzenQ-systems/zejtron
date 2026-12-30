@@ -3,6 +3,7 @@
 
 pub(crate) mod examples;
 pub(crate) mod pro_mode;
+pub(crate) mod reference;
 pub mod styles;
 pub(crate) mod ux;
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
@@ -70,29 +71,16 @@ fn branded_command() -> clap::Command {
     cmd = cmd
         .mut_arg("verbose", |arg| arg.display_order(1))
         .mut_arg("check_update", |arg| arg.display_order(2));
-    // The banner opens the reference (night-T-2, the sibling's
-    // frame): the family's one title-line shape, bold brand purple,
-    // before the about prose - the same `━━━ <title> ━━━` frame every
-    // report surface carries.
-    cmd = cmd.before_help(brand_banner());
-    // The Pro mode section paints at render time (night-improve-38):
-    // grey grammar on a color stdout, the exact plain bytes on a
-    // pipe - never a frozen string on either lane. The Quick
-    // examples section (night-improve-35) closes the render.
-    cmd.after_help(format!(
-        "{}{}",
-        pro_mode::painted(),
-        examples::quick_section()
-    ))
-}
-
-/// The help banner: the reference's opening title line, the same
-/// `━━━ <title> ━━━` bold-purple frame every report surface carries
-/// ([`crate::output::banner`], night-T-2). The stdout-lane gate is
-/// the one shared predicate with the Pro mode section, so a piped
-/// render and a NO_COLOR environment keep the exact plain bytes.
-fn brand_banner() -> String {
-    crate::output::banner("zejtron — read-only evidence ledger for the Linux host")
+    // night-cybermaster-8 (the zyntralium help.rs shape): the root
+    // -h/--help and the bare invocation print the hand-rendered
+    // end-to-end reference (cli/reference.rs) - banner, about,
+    // Usage:, Examples:, grouped Commands: sections with per-verb
+    // synopsis and annotated example pairs, Global options:, then
+    // the Pro mode estate and the Quick examples tail, the same two
+    // tail builders byte for byte. The root's clap render therefore
+    // carries no before_help/after_help of its own anymore; every
+    // per-verb -h page stays clap's render of that verb's lane.
+    cmd
 }
 
 /// The version report as a program-lifetime str. clap's version arg

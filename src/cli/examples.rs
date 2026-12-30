@@ -66,7 +66,7 @@ const QUICK_EXAMPLES: &[(&str, VerbExample)] = &[
 
 /// One example invocation, unpainted: the exact plain bytes the Mono
 /// lane (and every pipe) renders - the shape the tests pin.
-fn plain_invocation(verb: &str, args: &str) -> String {
+pub(crate) fn plain_invocation(verb: &str, args: &str) -> String {
     if args.is_empty() {
         format!("zejtron {verb}")
     } else {
@@ -78,7 +78,7 @@ fn plain_invocation(verb: &str, args: &str) -> String {
 /// the "Example: zejtron" row prefix) with the verb token in the
 /// status-green tier and the argument spelling back on grey - the
 /// two-color intent rendered through the output ladder's tiers.
-fn painted_invocation(lead: &str, verb: &str, args: &str) -> String {
+pub(crate) fn painted_invocation(lead: &str, verb: &str, args: &str) -> String {
     let mut line = grey_out(lead);
     line.push_str(&ok_out(verb));
     if !args.is_empty() {

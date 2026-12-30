@@ -12,7 +12,7 @@ use super::*;
 /// The Pro mode section is on the help surface (night-improve-25).
 #[test]
 fn help_carries_pro_mode_section() {
-    let help = help_command().render_help().to_string();
+    let help = reference::reference_text();
     assert!(help.contains("Pro mode:"));
 }
 
@@ -22,7 +22,7 @@ fn help_carries_pro_mode_section() {
 /// never reappear.
 #[test]
 fn pro_mode_holds_the_alias_free_surface() {
-    let help = help_command().render_help().to_string();
+    let help = reference::reference_text();
     // The flag's own spelling still rides, with its real description.
     assert!(
         help.contains("--check-update"),
@@ -45,7 +45,7 @@ fn pro_mode_holds_the_alias_free_surface() {
 /// and the advanced knobs are spelled on the surface.
 #[test]
 fn pro_mode_covers_every_flag_owning_verb() {
-    let help = help_command().render_help().to_string();
+    let help = reference::reference_text();
     for group in [
         "path:", "recent:", "port:", "proc:", "holds:", "touch:", "why:", "doctor:", "net:",
         "sig:", "global:",
@@ -312,11 +312,11 @@ fn parses_verbose_global_position() {
     assert!(!off.verbose, "the diagnostic lane must default to off");
 }
 
-/// The help surfaces disclose the diagnostic flag: clap's Options
-/// block (via the global -h render) and the Pro mode global group.
+/// The help surfaces disclose the diagnostic flag: the reference's
+/// Global options block and the Pro mode global group.
 #[test]
 fn help_discloses_verbose() {
-    let help = help_command().render_help().to_string();
+    let help = reference::reference_text();
     assert!(help.contains("--verbose"), "help must disclose --verbose");
     assert!(
         help.contains("-v, --verbose"),

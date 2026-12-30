@@ -174,12 +174,11 @@ fn main() {
         Some(cli::Commands::Net { print_json }) => commands::net::run(print_json),
         Some(cli::Commands::Sig { print_json }) => commands::sig::run(print_json),
         None => {
-            // The branded builder, not the raw derive command: the
-            // bare help render obeys the same capability rule as -h.
-            cli::help_command()
-                .print_help()
-                .map(|_| println!())
-                .map_err(Into::into)
+            // The root reference (night-cybermaster-8, the zyntralium
+            // help.rs shape): the bare invocation prints the same
+            // hand-rendered end-to-end reference -h/--help print,
+            // through the same capability ladder, and exits 0.
+            cli::reference::print_reference()
         }
     };
 

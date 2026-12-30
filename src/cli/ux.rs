@@ -419,7 +419,28 @@ pub(crate) fn exit_clap_error(e: Error) -> ! {
         std::process::exit(0);
     }
     if matches!(e.kind(), ErrorKind::DisplayHelp) {
-        e.exit(); // stdout + exit 0, clap's own path
+        // night-cybermaster-8 (the zyntralium help.rs shape): the
+        // ROOT's help request prints the hand-rendered reference
+        // (cli/reference.rs); a verb's own -h page stays clap's
+        // render of that verb's lane. The walk mirrors clap's own
+        // short-circuit order: whichever comes first in argv - a
+        // subcommand name or the help flag - owns the ask (a help
+        // flag at the root position fires before a later verb token
+        // is even parsed, so `-h doctor` answers the root reference
+        // and `doctor -h` answers the verb page).
+        let argv: Vec<String> = argv_lossy(std::env::args_os().skip(1));
+        let help_at = argv.iter().position(|t| t == "-h" || t == "--help");
+        let sub_at = argv
+            .iter()
+            .position(|t| help_command().find_subcommand(t.as_str()).is_some());
+        let root_ask = match (help_at, sub_at) {
+            (Some(h), Some(s)) => h < s,
+            _ => true,
+        };
+        if root_ask {
+            crate::cli::reference::print_reference();
+        }
+        e.exit(); // stdout + exit 0, clap's own path (the verb page)
     }
     let mut e = e;
     let mut cmd = help_command();

@@ -104,16 +104,16 @@ jobs:
       # freshness gate (gate-keepers section 17) can track upstream
       # and the pin heals on the next upstream release.
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5, SHA pin
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.5, SHA pin
         with:
           languages: rust
           config-file: .github/codeql/codeql-config.yml
 
       - name: Build (autobuild)
-        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5, SHA pin
+        uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.5, SHA pin
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5, SHA pin
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.5, SHA pin
         with:
           category: /rust
           upload: true

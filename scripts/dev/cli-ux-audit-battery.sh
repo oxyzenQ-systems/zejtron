@@ -120,10 +120,10 @@ section "A. Root surface: bare, -h/--help, -V/--version, globals"
 # ---------------------------------------------------------------------------
 
 probe "A1 bare invocation" \
-	"exit 0, stdout; byte-identical to A2 (the branded builder, cli/mod.rs help_command)" \
+	"exit 0, stdout; byte-identical to A2 (the hand-rendered reference, cli/reference.rs reference_text)" \
 	"\"$ZEJTRON_BIN\""
 probe "A2 root -h" \
-	"exit 0, stdout: banner, about, usage line, 10 verbs each with an Example row, Options (-v/--verbose, --check-update, -h/--help, -V/--version), Pro mode section, Quick examples section" \
+	"exit 0, stdout: banner, about, Usage: block, Examples: block, Commands: sections per verb (grey synopsis + about + annotated # pairs, grouped: read surfaces, evidence ledger, readiness, verification), Global options: block, Pro mode section, Quick examples section" \
 	"\"$ZEJTRON_BIN\" -h"
 probe "A3 root --help" \
 	"exit 0, stdout; byte-identical to A2" \
