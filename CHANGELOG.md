@@ -531,6 +531,8 @@ v11.0.0
 
 ### Changed
 
+- **ux: the doctor banner joins the estate's dotted shape (night-cybermaster-7).** The diagnostics report's frame reads "zejtron diagnostics report · doctor" - the zyntralium convention, the tool name and the verb joined on the middle dot. The sibling comparisons ran on the same host the same night: the sig and Update Check banners already match the estate shapes byte for byte, -V renders line-for-line the estate template (brand header, Build, Build-time, Signature, Depth-matrix, Copyright, License, Source), and --check-update's failure lane answers with the sibling's exact error bytes. The banner pin pair (doctor's stable_output_shape, the output module's banner composition) moved with the bytes; the full test suite reads 899 passed, 0 failed.
+
 - **docs: the README's philosophy creed - "Natural growth, No
   marketing, No hype" (night-cybermaster-6).** The owner's
   principle line lands as the Philosophy section's first sentence,
