@@ -1,0 +1,146 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+-->
+# night-cybermaster — the rebrand and estate-alignment record (2026-12-31)
+
+The owner's asks, as the night received them: the commit-toolchain
+probe (test the sandbox's hooks with a real commit; a tool vendor's
+`Co-Authored-By` line must never ride one - disable and re-test if
+it does); the rebrand laws (every CI Guard name reads oQs Guard;
+every bot name reads oQs-BW1, oxyzenQ-systems Bot Work 1; the
+architecture and its eBPF supercharger engine carry one name,
+oQs-ZADC, Zenlysium Adaptive Dynamic Curiosity); the Rust pin moves
+to 1.101.0 as minimum and default; the help surface's style matches
+the mature reference zyntralium end to end; the gitignore hardens
+against the junk classes of the future; the README's philosophy
+carries "Natural growth, No marketing, No hype"; the release page
+stays GitHub's own default; the ebpf-prebuilt directory and the
+rules/laws estate match the reference; the docs stay same-pass
+synced; the CI is watched to all green. Every claim below names
+what it was checked against.
+
+## 0. The commit-toolchain probe
+
+The sandbox's hook inventory read clean (no templates, no
+prepare-commit-msg, no GIT_* machinery), and the empirical probes
+ran on throwaway commits never pushed: a message carrying the
+vendor trailer was REFUSED by the new commit-msg gate with the
+offending line named and HEAD unchanged; a clean message landed
+byte-for-byte with zero sandbox-injected trailers. The gate itself
+landed as night-cybermaster-1 (the zenictra night-cybermaster-2
+shape ported whole): git's own trailer parser, an anchored vendor
+denylist, a ten-fixture self-test matrix (10 passed, 0 failed)
+riding gate-keepers section 0, and the `.githooks/commit-msg` shim
+under the shell quad. The vendor-line guard over unpushed commits
+read clean on every push of the night.
+
+## 1. The rebrand laws
+
+- **oQs Guard**: zejtron's lane names never carried a Guard shape
+  (they are project-named - "zejtron - Miri" - the zyntralium
+  convention); the three live Dragon Guard sites (the Miri job
+  name and title comment, the CodeQL analyze job) and the triage
+  lane's ad-hoc "Triage Guard" now read oQs Guard. The frozen dated
+  records keep history (the d7ed309 precedent).
+- **oQs-BW1**: the sentinel's protocol rebranded whole - the three
+  python modules rename with their import
+  (scripts/ci/oqsbw1_{probe,resolve,refresh}.py), the sentinel
+  banners and the all-caps escalation form sign the new name, the
+  front door renames (docs/oQs-BW1.md) with the one lineage note
+  naming the former AXP1-ZnQ (Architect's eXecution Protocol 1),
+  and the five consumer workflows, SECURITY.md, the maintenance
+  record, the rules, the CI estate doc, the docs index and the
+  gitignore comment ride the first-mention expansion law. The
+  zero-residual sweep reads one old-name mention in the live tree:
+  the lineage note itself.
+- **oQs-ZADC**: the one-name statement lands at the two heads that
+  own the naming (the README's Architecture section and the
+  EBPF_LIFECYCLE head, its docs index line riding along). The old
+  ecosystem engine name the law replaces (oxyzenQ-77ADC, Adaptive
+  Dynamic Curiosity) appears nowhere in this tree - the statement
+  is the law's zejtron seat. The recording doctrine's own name
+  (the Lazy Camera) and the v80.0.0-frozen CLI rows that speak it
+  keep their bytes by the LTS contract.
+
+## 2. The toolchain and the estate
+
+The Rust pin moved to 1.101.0 in every site the sync gate polices
+(rust-toolchain.toml, Cargo.toml's MSRV, every workflow pin shape,
+the docs lines); the new clippy fired twice on real code
+(unnecessary_lazy_evaluations on the doctor's busy_pct and
+iowait_pct - the then_some suggestion would have answered a
+zero-tick window with Some(NaN/inf) instead of absence, so both
+sites became the explicit if/else) and once on the help port
+itself (redundant_static_lifetimes). The check-all ladder ran
+green on the host before every push of the night. The gitignore
+hardened with the owner's credential law and the future junk
+classes (verified with a planted probe set read through
+`git status --ignored`). The rules/laws estate was compared
+law-by-law against the reference: the same discipline family
+(LOC caps, warning = failure, tell-once, language, name casing,
+disclaimers, release honesty, anti-tautology), each enforced by
+its own gates - zejtron's RULES.md is the one home of its laws,
+not a copy of the sibling's organization.
+
+## 3. The UX surfaces, compared against the reference on the host
+
+- `-V/--version`: byte-for-byte the estate template (verified
+  side-by-side against a built zyntralium: brand header, Build,
+  Build-time, Signature, Depth-matrix, Copyright, License,
+  Source).
+- `--check-update`: the failure lane answers with the sibling's
+  exact error bytes (the sandbox's API quota refused both
+  identically).
+- The doctor banner joins the estate's dotted shape
+  ("zejtron diagnostics report · doctor"); the sig and Update
+  Check banners were already byte-identical.
+- `-h/--help`: the root surface became the hand-rendered
+  reference (night-cybermaster-8, the zyntralium help.rs shape
+  ported) - Usage:, Examples:, grouped Commands: sections with
+  grey synopses and annotated example pairs, Global options:,
+  then the Pro mode estate and the Quick examples tail. Bare ==
+  -h byte-identical; every verb's own -h page stays clap's render
+  of its lane; the pipe stays plain bytes; 902 tests green.
+
+## 4. Findings reported, not silently fixed
+
+- The release page was verified ALREADY GitHub-default via the
+  API: `generate_release_notes: true`, no custom body pipeline,
+  the three latest releases' bodies are the natural What's-Changed
+  render. Nothing was changed.
+- The ebpf-prebuilt directory EXISTS and verifies (manifest.toml
+  plus the one embedded object, the parity gate green on every
+  commit of the night); zejtron ships one object by design where
+  the sibling ships two - the manifest's [contract] block carries
+  the thirteen attach targets.
+- The commit gate's actions-pin automatic seat healed four stale
+  SHA pins (codeql-action's init/autobuild/analyze, and
+  action-gh-release) riding night-cybermaster-8's commit - the
+  gate's designed behavior, named here so the pin movement reads
+  in its own commit's diff.
+- A pre-existing yamllint warning rides maintenance.yml's line
+  549 (one space before a trailing comment where two are
+  preferred) - warning-level, CI passes with it, reported for the
+  estate's own hygiene pass.
+- The CLI battery's A10 expectation prose describes a
+  CLICOLOR_FORCE lane the capability ladder never honored -
+  pre-existing prose, captured as it renders.
+
+<!-- ZEJTRON-DISCLAIMER -->
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.rs`) is the single source of
+  truth. Always cross-check against the actual source files before
+  relying on any specific number (target count, LOC, rate bound),
+  file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->
