@@ -12,7 +12,8 @@
 # Checks performed by gate-keepers.sh (23 sections: the pre-commit
 # self-install seat, the shell quad, plus 21 numbered and lettered
 # gates):
-#    0. Pre-commit hook self-install
+#    0. Pre-commit hook self-install + the commit-msg trailer
+#       gate's fixture matrix (check-commit-trailers.sh --self-test)
 #    1. Shell quad (bash -n, shellcheck, shfmt, source resolution)
 #    2. yamllint       3. actionlint      4. TOML syntax
 #    5. codespell      6. SPDX headers   7. permissions (644/755)

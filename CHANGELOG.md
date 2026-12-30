@@ -69,6 +69,31 @@ v11.0.0
 
 ### Added
 
+- **gates: the commit-msg trailer gate - a tool vendor's
+  attribution line never rides a commit (night-cybermaster-1, the
+  zenictra night-cybermaster-2 shape ported whole).** The commit-msg
+  arm of the estate's gates: git's own trailer parser
+  (`git interpret-trailers --parse`) reads the message's trailer
+  block, every trailer line - any key, not only Co-Authored-By - is
+  matched against the vendor identity table (anchored: a whole
+  display name, a whole domain), and one match is one refusal with
+  the offending line named, the commit never forming. The wiring is
+  the pre-commit shim's own shape: `.githooks/commit-msg` executes
+  the gate script, self-carried by the same
+  `core.hooksPath=.githooks` (one hooks path, two gates), and the
+  fixture matrix rides gate-keepers section 0 so a matrix that goes
+  red fails the wholesale gate before any commit rides it. Proven,
+  not claimed: the ten-fixture matrix reads 10 passed, 0 failed
+  (the owner's shape, the vendor trailer in both key spellings, the
+  vendor address under a foreign display name and under a vendor
+  subdomain, the vendor identity under another trailer key, the
+  vendor named in prose, a human co-author, a trailerless message,
+  a look-alike identity), and the end-to-end control is git's own -
+  a commit whose message carries the vendor trailer is refused by
+  the hook with HEAD unchanged. The table is a denylist by design:
+  a vendor identity lands on it the day it is seen; history is
+  never rewritten, only the future is policed.
+
 - **doctor: the introspection row - the audit surface's own
   verification pointer (night-masterclass-elegance-1).** The
   `[eBPF]` section closes with the standing transparency pointer:

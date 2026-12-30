@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# OS: Linux only — zejtron is a Linux introspection tool.
+#
+# Git commit-msg hook shim (night-cybermaster-1, the pre-commit
+# shim's own shape - the zenictra night-cybermaster-2 lineage).
+#
+# Deliberately a shim: the verdict lives in
+# scripts/gates/check-commit-trailers.sh, so the gate stays runnable
+# outside git (the fixture matrix, --self-test) and the hook stays
+# trivial — git requires this file at .githooks/commit-msg with no
+# extension. The same core.hooksPath wiring the pre-commit shim rides
+# (gate-keepers.sh section 0) carries it: one hooks path, two gates.
+# The message file git hands over is judged as written; a refusal
+# names the offending trailer line and the commit never forms.
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+exec bash "${REPO_ROOT}/scripts/gates/check-commit-trailers.sh" "$1"

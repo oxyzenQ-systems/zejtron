@@ -14,7 +14,9 @@
 # Checks performed (exclude Rust core code - use `cargo clippy` via
 # ./scripts/build.sh check-all for that):
 #    0.  Pre-commit hook self-install (core.hooksPath=.githooks,
-#        repo-local - the sibling's NIGHT-dinner-1 lineage)
+#        repo-local - the sibling's NIGHT-dinner-1 lineage) + the
+#        commit-msg trailer gate's fixture matrix
+#        (scripts/gates/check-commit-trailers.sh --self-test)
 #    1.  Shell scripts (strict quad):
 #         1a. bash -n   - syntax check (fast fail-fast pre-filter)
 #         1b. shellcheck - static analysis (default rule set)
@@ -215,6 +217,16 @@ else
 	pass "pre-commit hook already wired (core.hooksPath=.githooks)"
 fi
 
+# The commit-msg trailer gate rides the same hooks path (one hooks
+# path, two gates): its fixture matrix runs here so a matrix that
+# goes red fails the wholesale gate before any commit rides it -
+# the same seat the zenictra section 0 carries.
+if bash scripts/gates/check-commit-trailers.sh --self-test; then
+	pass "commit-msg trailer gate - the fixture matrix is green"
+else
+	fail "commit-msg trailer gate - the fixture matrix is red"
+fi
+
 # ── 1. Shell quad ───────────────────────────────────────────────────────────
 header "1. Shell scripts (strict quad)"
 SHELL_FILES=$(find scripts .githooks -type f \( -name '*.sh' -o -name 'zejtron-qc.sh' \) 2>/dev/null | sort)
@@ -242,6 +254,11 @@ if ! bash -n .githooks/pre-commit 2>"${SCRATCH}/zj-bashn.err"; then
 	cat "${SCRATCH}/zj-bashn.err"
 	QUAD_FAIL=1
 fi
+if ! bash -n .githooks/commit-msg 2>"${SCRATCH}/zj-bashn.err"; then
+	echo "  bash -n: .githooks/commit-msg"
+	cat "${SCRATCH}/zj-bashn.err"
+	QUAD_FAIL=1
+fi
 [ "${QUAD_FAIL}" -eq 0 ] && pass "1a. bash -n syntax"
 
 # 1b. shellcheck
@@ -256,6 +273,11 @@ if command -v shellcheck >/dev/null 2>&1; then
 	done <<<"${SHELL_FILES}"
 	if ! shellcheck .githooks/pre-commit >"${SCRATCH}/zj-sc.out" 2>&1; then
 		echo "  shellcheck: .githooks/pre-commit"
+		head -20 "${SCRATCH}/zj-sc.out"
+		QUAD_FAIL=1
+	fi
+	if ! shellcheck .githooks/commit-msg >"${SCRATCH}/zj-sc.out" 2>&1; then
+		echo "  shellcheck: .githooks/commit-msg"
 		head -20 "${SCRATCH}/zj-sc.out"
 		QUAD_FAIL=1
 	fi
@@ -275,10 +297,10 @@ if command -v shfmt >/dev/null 2>&1; then
 	# quoting it would hand shfmt one newline-blob filename instead.
 	if [ "${FIX_ALL}" = true ]; then
 		# shellcheck disable=SC2086
-		shfmt -w ${SHELL_FILES} .githooks/pre-commit
+		shfmt -w ${SHELL_FILES} .githooks/pre-commit .githooks/commit-msg
 	fi
 	# shellcheck disable=SC2086
-	if shfmt -d ${SHELL_FILES} .githooks/pre-commit >"${SCRATCH}/zj-shfmt.out" 2>&1; then
+	if shfmt -d ${SHELL_FILES} .githooks/pre-commit .githooks/commit-msg >"${SCRATCH}/zj-shfmt.out" 2>&1; then
 		pass "1c. shfmt canonical formatting"
 	else
 		echo "  shfmt diff (run ./scripts/gate-keepers.sh --fix-all to auto-fix):"
@@ -298,7 +320,7 @@ fi
 QUAD_FAIL=0
 SRC_RE='^[[:space:]]*(source|\.)[[:space:]]+"\$\(cd[[:space:]]+"\$\(dirname[[:space:]]+"\$\{BASH_SOURCE\[0\]\}"\)((/\.\.)+)?"[[:space:]]+&&[[:space:]]+pwd\)/([^"]+)"$'
 SRC_PLAIN='^[[:space:]]*(source|\.)[[:space:]]+([^"$][^[:space:]]*)[[:space:]]*$'
-for f in ${SHELL_FILES} .githooks/pre-commit; do
+for f in ${SHELL_FILES} .githooks/pre-commit .githooks/commit-msg; do
 	fdir="$(dirname "$f")"
 	while IFS= read -r line; do
 		if [[ $line =~ $SRC_RE ]]; then

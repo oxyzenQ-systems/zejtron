@@ -162,7 +162,12 @@ The first wholesale run self-installs the local pre-commit hook
 (`git config core.hooksPath=.githooks`, repo-local), so every future
 commit on the clone executes `scripts/gates/check-commit-gate.sh`
 (the commit-time arm of the actions-pin health contract) even when
-the wholesale gates are forgotten.
+the wholesale gates are forgotten. The same hooks path carries the
+commit-msg trailer gate (`scripts/gates/check-commit-trailers.sh`):
+a commit whose trailers carry a tool vendor's attribution identity
+(a vendor `Co-Authored-By` line, an address at a vendor domain) is
+refused before the commit forms - the trailers stay the author's own
+(`Signed-off-by` plus the author's chosen co-author identity).
 
 ## Branch Strategy
 
