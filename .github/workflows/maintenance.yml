@@ -105,7 +105,7 @@ jobs:
           # Pinned explicitly so the musl target below lands on the
           # toolchain the gate resolves (rust-toolchain.toml), not on
           # whatever the action's own default is.
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
           components: rustfmt, clippy
           # The gate builds the musl shape only (the night-badass-1
           # GNU purge completion): the deps-validate lane runs the

@@ -23,7 +23,7 @@ do not open public issues for security problems.
 
 ## Prerequisites
 
-- Rust 1.98.1 (pinned to a concrete version in `rust-toolchain.toml`;
+- Rust 1.101.0 (pinned to a concrete version in `rust-toolchain.toml`;
   the pinned channel is the dormant-mode contract — never a floating
   alias)
 - A Linux host with `/proc` mounted — zejtron reads procfs, sysfs, and

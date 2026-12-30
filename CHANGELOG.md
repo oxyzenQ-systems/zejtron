@@ -531,6 +531,30 @@ v11.0.0
 
 ### Changed
 
+- **toolchain: the pinned Rust moves to 1.101.0 - minimum and
+  default together (night-cybermaster-5).** The dormant-mode bump
+  lands in every site the sync gate polices: rust-toolchain.toml's
+  channel and its comment, Cargo.toml's rust-version MSRV, every
+  workflow pin (the toolchain literals, the RUST_VERSION and
+  RUSTUP_TOOLCHAIN env pins, the rustup target command, the step
+  names and the MSRV table row), CONTRIBUTING's requirement line,
+  the README's source-build requirement, and the CI estate doc's
+  matrix line - check-rust-version-sync reads every site green,
+  and the dated audit records plus the two verified-on-1.98.1
+  comments keep their history by law. The new toolchain's clippy
+  fired twice on real code (unnecessary_lazy_evaluations on the
+  doctor's busy_pct and iowait_pct): the lazy then-closures kept a
+  zero-tick window's answer absent (None), and clippy's then_some
+  suggestion would have evaluated the division eagerly - a
+  Some(NaN/inf) answer - so both sites became the explicit
+  if/else, the semantic byte-stable and the lint silent. Proven on
+  the host before the push: ./scripts/build.sh check-all -q green
+  end to end on 1.101.0 (fmt, both clippy lanes under
+  -D warnings, the test suite, the release build, the CLI
+  battery) after the eBPF prerequisites (nightly-2026-09-18,
+  bpf-linker 0.11.1, the musl rust-std) were installed per the
+  bootstrap script.
+
 - **bots: oQs-BW1 is the one bot name - the sentinel and its
   protocol rebrand whole (night-cybermaster-4).** The owner's
   rebrand law - every bot name (AXP1, ZnQ) reads oQs-BW1

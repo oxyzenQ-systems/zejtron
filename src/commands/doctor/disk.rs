@@ -148,7 +148,15 @@ pub(crate) fn from_pair(
 ) -> DiskSample {
     let total_delta = stat_b.total().saturating_sub(stat_a.total());
     let iowait_delta = stat_b.iowait.saturating_sub(stat_a.iowait);
-    let iowait_pct = (total_delta != 0).then(|| (iowait_delta as f64) * 100.0 / total_delta as f64);
+    // A zero-tick window answers absent (None), never NaN/inf - the
+    // explicit if keeps that semantic and satisfies the 1.101.0
+    // clippy unnecessary_lazy_evaluations firing (its `then_some`
+    // suggestion would evaluate the division eagerly).
+    let iowait_pct = if total_delta != 0 {
+        Some((iowait_delta as f64) * 100.0 / total_delta as f64)
+    } else {
+        None
+    };
     let (mut rows, started, vanished) = delta_rows(&pid_a.io, &pid_b.io, &pid_b.stat);
     rows.truncate(TOP_N);
 

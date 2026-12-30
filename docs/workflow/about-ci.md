@@ -437,7 +437,7 @@ or bare - pins the API contract date with the
 ## Supermassive (the heavy lane)
 
 `zejtron - Supermassive` is the wide cross the fast lane deliberately
-does not run: `{MSRV 1.98.1, stable} x {host, musl}` - four legs, each
+does not run: `{MSRV 1.101.0, stable} x {host, musl}` - four legs, each
 verifying its shape end to end. The host legs run the full gate
 (`./scripts/build.sh check-all -q`) on their own toolchain, so the
 pinned MSRV floor is proven on itself instead of assumed from a

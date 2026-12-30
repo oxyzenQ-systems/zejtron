@@ -160,7 +160,7 @@ jobs:
             envelope: best
             z11: true
     env:
-      RUSTUP_TOOLCHAIN: "1.98.1"
+      RUSTUP_TOOLCHAIN: "1.101.0"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, SHA pin
@@ -207,7 +207,7 @@ jobs:
       - name: Install Rust (MSRV + musl target)
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # @stable, SHA pin
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
           targets: x86_64-unknown-linux-musl
 
       # The kernel can change; /dev/kvm is a GitHub runner guarantee
@@ -600,7 +600,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # @stable, SHA pin
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
           targets: x86_64-unknown-linux-musl
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2, SHA pin

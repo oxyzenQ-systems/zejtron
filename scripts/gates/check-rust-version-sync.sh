@@ -61,7 +61,7 @@ FAILED=0
 
 # ── 2. Cargo.toml ──
 # The sibling manifest pins MSRV as major.minor ("1.98"); zejtron
-# pins the full triple ("1.98.1") so the manifest and the toolchain
+# pins the full triple ("1.101.0") so the manifest and the toolchain
 # channel cannot drift even on a patch release. Both shapes are
 # accepted; a real drift (any other value) still fails.
 CARGO_MSRV=$(grep '^rust-version = ' Cargo.toml | sed 's/rust-version = "\(.*\)".*/\1/')

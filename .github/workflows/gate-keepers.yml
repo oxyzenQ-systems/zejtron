@@ -127,7 +127,7 @@ jobs:
       - name: Install Rust toolchain (pinned)
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # @stable, SHA pin
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
 
       # The wholesale run: all 23 sections in one shot - exit code 0
       # or the push is blocked.
@@ -172,7 +172,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # @stable, SHA pin
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
 
       # The ebpf feature is the default: cargo test builds the binary,
       # and build.rs source-builds the probe object (the ci.yml check

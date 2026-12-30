@@ -124,7 +124,7 @@ Five tools, five dialects, one investigation. zejtron answers the same questions
 ### Requirements
 
 - Linux with procfs at `/proc` (x86-64-v3/v4 are the shipped shapes).
-- rust 1.98.1 (pinned in `rust-toolchain.toml`) for source builds.
+- rust 1.101.0 (pinned in `rust-toolchain.toml`) for source builds.
 - Optional: `journalctl` (log fallback); Arch pacman database at `/var/lib/pacman`; `dpkg`/`rpm`/`apk` for package ownership on those distros.
 
 ### Architecture Support

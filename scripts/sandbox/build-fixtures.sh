@@ -70,7 +70,7 @@ LOADER="${FIXTURE}/target/x86_64-unknown-linux-musl/release/pidhide-loader"
 OBJECT="${FIXTURE}/ebpf/target/bpfel-unknown-none/release/pidhide-ebpf"
 
 command -v cargo >/dev/null 2>&1 ||
-	die "no cargo on PATH (install the toolchain: rustup toolchain install 1.98.1)"
+	die "no cargo on PATH (install the toolchain: rustup toolchain install 1.101.0)"
 rustup toolchain list 2>/dev/null | grep -q "nightly-2026-09-18" ||
 	die "the bpfel build needs the dated nightly it is pinned to (install: rustup toolchain install nightly-2026-09-18 --profile minimal -t nightly-2026-09-18-rust-src)"
 

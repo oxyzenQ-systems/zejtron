@@ -210,7 +210,15 @@ pub(crate) fn from_pair(pair: CpuPair<'_>) -> CpuSample {
     } = pair;
     let total_delta = ticks_b.total().saturating_sub(ticks_a.total());
     let busy_delta = ticks_b.busy().saturating_sub(ticks_a.busy());
-    let busy_pct = (total_delta != 0).then(|| (busy_delta as f64) * 100.0 / total_delta as f64);
+    // A zero-tick window answers absent (None), never NaN/inf - the
+    // explicit if keeps that semantic and satisfies the 1.101.0
+    // clippy unnecessary_lazy_evaluations firing (its `then_some`
+    // suggestion would evaluate the division eagerly).
+    let busy_pct = if total_delta != 0 {
+        Some((busy_delta as f64) * 100.0 / total_delta as f64)
+    } else {
+        None
+    };
     let (mut rows, started, vanished) = delta_rows(&pid_a.stat, &pid_b.stat, total_delta);
     rows.truncate(TOP_N);
 

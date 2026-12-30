@@ -28,7 +28,7 @@ keywords = ["linux", "cli", "introspection", "processes", "diagnostics"]
 categories = ["command-line-utilities", "os::linux-apis"]
 # MSRV, pinned to the same version as rust-toolchain.toml's channel so
 # the manifest contract and the default local toolchain cannot drift.
-rust-version = "1.98.1"
+rust-version = "1.101.0"
 # The docs.rs link is verified live before the field ships (the
 # sibling manifest's rule): the crate published 2026-10-19 and
 # https://docs.rs/zejtron answered HTTP 200 on 2026-12-15

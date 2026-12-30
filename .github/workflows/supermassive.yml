@@ -18,7 +18,7 @@
 # Here the battery runs per leg with ZEJTRON_BIN_PATH pointed at the
 # leg's own binary, so "it compiles" is never the whole claim.
 #
-# Toolchain span: the MSRV legs pin 1.98.1 - the same version
+# Toolchain span: the MSRV legs pin 1.101.0 - the same version
 # rust-toolchain.toml and Cargo.toml's rust-version pin, verified on
 # its own instead of assumed from a stable-lane pass. The stable
 # legs ride the moving frontier so a future stable that breaks the
@@ -28,9 +28,9 @@
 # the shipped shape.
 #
 # RUSTUP_TOOLCHAIN is the span's enforcement: without it, rustup's
-# directory override (rust-toolchain.toml pins 1.98.1) silently
+# directory override (rust-toolchain.toml pins 1.101.0) silently
 # reroutes EVERY in-repo cargo call to the MSRV channel - the
-# "best specs" legs were testing 1.98.1 under a stable name, and
+# "best specs" legs were testing 1.101.0 under a stable name, and
 # the best-specs musl leg died in E0463 because that auto-installed
 # MSRV channel carries no musl rust-std. Pinning the env var beats
 # the override by rustup's own precedence, so a leg's declared
@@ -89,13 +89,13 @@ jobs:
         # envelope IS the span. Each leg reports its own verdict.
         include:
           - title: supermassive test - low specs (host)
-            toolchain: "1.98.1"
+            toolchain: "1.101.0"
             targets: ""
           - title: supermassive test - best specs (host)
             toolchain: stable
             targets: ""
           - title: supermassive test - low specs (musl)
-            toolchain: "1.98.1"
+            toolchain: "1.101.0"
             targets: x86_64-unknown-linux-musl
           - title: supermassive test - best specs (musl)
             toolchain: stable
