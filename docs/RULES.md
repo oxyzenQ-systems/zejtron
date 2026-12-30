@@ -135,9 +135,9 @@ the weekly maintenance workflow, which runs `cargo update` in every workspace
 runs `cargo update` in each parent directory, then freezes the serde family at
 its committed versions: the banned family's carve-out passengers never move in
 a weekly diff, night-independent-5),
-re-probes the `repos-for-ci/` address catalog through the AXP1-ZnQ
-(Architect's eXecution Protocol 1) refresher (the tested address pool -
-[AXP1-ZnQ.md](AXP1-ZnQ.md), night-learning-into-darkness-1: no CI lane
+re-probes the `repos-for-ci/` address catalog through the oQs-BW1
+(oxyzenQ-systems Bot Work 1) refresher (the tested address pool -
+[oQs-BW1.md](oQs-BW1.md), night-learning-into-darkness-1: no CI lane
 marries a hardcoded server),
 proves the prebuilt lane through the ONE WRITER (the parity rider: the
 read-only verdict first, a rebuild only when the manifest pin lags the swept

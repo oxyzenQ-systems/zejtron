@@ -531,6 +531,33 @@ v11.0.0
 
 ### Changed
 
+- **bots: oQs-BW1 is the one bot name - the sentinel and its
+  protocol rebrand whole (night-cybermaster-4).** The owner's
+  rebrand law - every bot name (AXP1, ZnQ) reads oQs-BW1
+  (oxyzenQ-systems Bot Work 1) - sweeps the live tree: the three
+  protocol scripts rename with their module (scripts/ci/
+  axp1znq_probe.py, axp1znq_resolve.py, axp1znq_refresh.py become
+  oqsbw1_*.py, the import line and the probe's User-Agent riding
+  along), the supply-chain sentinel's every banner and verdict
+  voice signs oQs-BW1 (the all-caps escalation form "OQS-BW1
+  HOLDS THE LANE" included), the protocol's front door renames
+  with its identity section rewritten (docs/oQs-BW1.md - the one
+  home of the rename's lineage note, naming the former name
+  AXP1-ZnQ, Architect's eXecution Protocol 1, and the d7ed309
+  precedent: history is not renamed), the five consumer
+  workflows, the address catalog's comment header, SECURITY.md's
+  supply-chain row, the maintenance record, the rules, the CI
+  estate doc, the docs index, and the gitignore's address-pool
+  comment - the first-mention expansion law riding every file that
+  carries the name. The sweep reads exactly one old-name mention
+  left in the live tree: the lineage note itself. The dated
+  records and the binary evidence keep history as written;
+  github-actions[bot] stays - the platform's own lane identity,
+  not an owner bot name. Verified: the resolver still imports
+  its probe core and answers --help, the shell quad and the YAML
+  pair pass on every touched file, and the language, name-case,
+  header, permission and LOC gates read zero findings.
+
 - **ci: the guard name is oQs Guard - the last Dragon/X Guard
   names leave the CI estate (night-cybermaster-3).** The owner's
   rebrand law - every CI name carrying a Guard name reads oQs

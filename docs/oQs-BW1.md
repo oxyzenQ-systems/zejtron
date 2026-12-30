@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-# AXP1-ZnQ (Architect's eXecution Protocol 1)
+# oQs-BW1 (oxyzenQ-systems Bot Work 1)
 
 The maintenance bot's one protocol: no CI lane marries a hardcoded
 server again. The owner named the bottleneck from the field record -
@@ -10,14 +10,18 @@ and every repair was a human editing a workflow under outage pressure.
 The answer is a tested address pool the bot curates, not a hardcoded
 default the tree prays for.
 
-Identity: **AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**
+Identity: **oQs-BW1** stands for **oxyzenQ-systems Bot Work 1**
 - the expansion rides the first mention of the name in every file that
-carries it, by the owner's standing law (the name was adopted by
-night-solid-defense-1 as the Sunday supply-chain sentinel's signature;
+carries it, by the owner's standing law (the protocol was adopted by
+night-solid-defense-1 as the Sunday supply-chain sentinel's signature
+under its former name AXP1-ZnQ, Architect's eXecution Protocol 1;
 night-learning-into-darkness-1 adds the protocol's second half, the
-address catalog and its failover). The sentinel voice stays: the
-scanner banners, the verdict step and the maintenance lane still sign
-as AXP1-ZnQ. This document is the protocol's front door.
+address catalog and its failover; the 2026-12-31 rebrand law made
+oQs-BW1 the one bot name - the former name survives only in the
+frozen dated records, never rewritten, the d7ed309 precedent). The
+sentinel voice stays: the scanner banners, the verdict step and
+the maintenance lane still sign as oQs-BW1. This document is the
+protocol's front door.
 
 ## The catalog (repos-for-ci/*.txt)
 
@@ -51,14 +55,14 @@ as AXP1-ZnQ. This document is the protocol's front door.
 Both live in `scripts/ci/`, stdlib-only Python (urllib, socket,
 concurrent.futures - no third-party dependency joins the maintenance
 surface, the LTS law), and share one probe core
-(`scripts/ci/axp1znq_probe.py`) so a mirror the resolver picks and a
+(`scripts/ci/oqsbw1_probe.py`) so a mirror the resolver picks and a
 mirror the refresher keeps are measured the same way.
 
-**The resolver - `axp1znq_resolve.py`** - is the failover half, the
+**The resolver - `oqsbw1_resolve.py`** - is the failover half, the
 consumer CI lanes call:
 
 ```
-python3 scripts/ci/axp1znq_resolve.py \
+python3 scripts/ci/oqsbw1_resolve.py \
   --file repos-for-ci/apt-mirrors.txt \
   --probe-path dists/noble/InRelease \
   --first
@@ -76,14 +80,14 @@ the pick - a minutes-old index still serves the lane; curation is the
 refresher's job. Report mode (no `--first`) prints the whole table or
 `--json` for machines.
 
-**The refresher - `axp1znq_refresh.py`** - is the catalog half, the
+**The refresher - `oqsbw1_refresh.py`** - is the catalog half, the
 Sunday pass the maintenance lane runs:
 
 ```
-python3 scripts/ci/axp1znq_refresh.py \
+python3 scripts/ci/oqsbw1_refresh.py \
   --root repos-for-ci \
   --probe-path dists/noble/InRelease \
-  --note-file "${RUNNER_TEMP}/axp1-address-note.txt"
+  --note-file "${RUNNER_TEMP}/oqs-bw1-address-note.txt"
 ```
 
 It probes every catalog concurrently, keeps an address only when it
@@ -124,8 +128,8 @@ refresher's commit note. The commit job restores both (rsync
 and appends the note to the one weekly commit body - deps AND
 addresses in one commit, the note naming which catalog lines moved
 and why. The refresher never blocks the ship lane: it exits 0 with
-warnings recorded; the red stays the verdict step's (AXP1-ZnQ -
-Architect's eXecution Protocol 1 - and its own exit-1 law).
+warnings recorded; the red stays the verdict step's (oQs-BW1 -
+oxyzenQ-systems Bot Work 1 - and its own exit-1 law).
 
 The wired consumers today (every lane that apt-installs rides the
 bot, the all-lanes contract):

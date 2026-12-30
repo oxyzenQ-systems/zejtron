@@ -173,14 +173,14 @@ one fallback chain are one bad hour away from zero: when both sink,
 the lane has nowhere to go and the repair is a human editing a
 workflow under outage pressure.
 
-The shipped fix removes the hardcoding, not the outage: AXP1-ZnQ
-(Architect's eXecution Protocol 1, [AXP1-ZnQ.md](AXP1-ZnQ.md)) keeps
+The shipped fix removes the hardcoding, not the outage: oQs-BW1
+(Architect's eXecution Protocol 1, [oQs-BW1.md](oQs-BW1.md)) keeps
 a tested address pool at `repos-for-ci/*.txt` - 12 apt mirrors at
 arming time, each probe-verified before it shipped - and the failover
-resolver (`scripts/ci/axp1znq_resolve.py`) hands any lane the first
+resolver (`scripts/ci/oqsbw1_resolve.py`) hands any lane the first
 address that actually answers. The Sunday maintenance pass re-probes
 the whole catalog after the dependency update and writes the
-survivors back (`scripts/ci/axp1znq_refresh.py`), the dead left as
+survivors back (`scripts/ci/oqsbw1_refresh.py`), the dead left as
 dated tombstones in place, so the pool stays a tested pool and the
 next week's failover starts from reality.
 
@@ -202,7 +202,7 @@ The recovery ritual, one command: a human-readable verdict of the
 whole pool is
 
 ```
-python3 scripts/ci/axp1znq_resolve.py \
+python3 scripts/ci/oqsbw1_resolve.py \
   --file repos-for-ci/apt-mirrors.txt \
   --probe-path dists/noble/InRelease
 ```
@@ -339,7 +339,7 @@ aya-build -> cargo_metadata, proofs/ via upstream proptest) can
 never move in a weekly diff again. Moving a frozen crate is a
 deliberate, reviewable pull request (the exact-pin law the root
 Cargo.toml already carries); an advisory on a frozen version is the
-AXP1-ZnQ verdict's Scenario B - CALL OWNER.
+oQs-BW1 verdict's Scenario B - CALL OWNER.
 
 The recovery rituals, one decision each:
 
@@ -352,7 +352,7 @@ The recovery rituals, one decision each:
   the maintenance workflow any day to ship one now;
 - a red Sunday (the required check failed): the pull request is
   already closed and the branch already deleted - read the red
-  fast-lane run and the AXP1-ZnQ verdict in the validation run,
+  fast-lane run and the oQs-BW1 verdict in the validation run,
   fix the cause, dispatch the lane again;
 - a merged lane branch that outlived its witness run (the bot-merge
   auto-delete gap): one dispatch of the lane janitor deletes it,

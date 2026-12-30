@@ -140,12 +140,12 @@ jobs:
       - name: Cache Rust
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2, SHA pin
 
-      # night-supply-1: the AXP1-ZnQ (Architect's eXecution Protocol 1)
+      # night-supply-1: the oQs-BW1 (oxyzenQ-systems Bot Work 1)
       # verdict's scanner, pinned exactly like the
       # audit lane's (0.22.2, --locked) so the rust-cache carries the
       # same binary after the first Sunday run - red means a new
       # advisory, never a new scanner release.
-      - name: Install the AXP1-ZnQ scanner (cargo-audit)
+      - name: Install the oQs-BW1 scanner (cargo-audit)
         run: cargo install cargo-audit --version 0.22.2 --locked
 
       - name: Install codespell
@@ -172,14 +172,14 @@ jobs:
       # this snapshot to tell the owner's two scenarios apart: a
       # finding the sweep cleared (fixable) and a finding the sweep
       # left behind (unfixable).
-      - name: AXP1-ZnQ pre-pass (scan the committed lane)
+      - name: oQs-BW1 pre-pass (scan the committed lane)
         run: ./scripts/ci/supplychain-verdict.sh --pre
 
       - name: Refresh Cargo dependencies (with the serde-family freeze)
         shell: bash
         run: ./scripts/ci/refresh-cargo-deps.sh
 
-      # AXP1-ZnQ (Architect's eXecution Protocol 1) address refresh
+      # oQs-BW1 (oxyzenQ-systems Bot Work 1) address refresh
       # (night-learning-into-darkness-1): the whole repos-for-ci
       # catalog is re-probed AFTER the dependency update finishes - the
       # owner's sequencing law - and only addresses that answer AND
@@ -192,14 +192,14 @@ jobs:
       # is reserved for a bot that cannot run. The note file is touched
       # unconditionally so the upload below never races a bot that
       # found nothing to rewrite.
-      - name: AXP1-ZnQ address refresh (repos-for-ci)
+      - name: oQs-BW1 address refresh (repos-for-ci)
         if: inputs.scan_only != true
         run: |
-          python3 scripts/ci/axp1znq_refresh.py \
+          python3 scripts/ci/oqsbw1_refresh.py \
             --root repos-for-ci \
             --probe-path dists/noble/InRelease \
-            --note-file "${RUNNER_TEMP}/axp1-address-note.txt"
-          touch "${RUNNER_TEMP}/axp1-address-note.txt"
+            --note-file "${RUNNER_TEMP}/oqs-bw1-address-note.txt"
+          touch "${RUNNER_TEMP}/oqs-bw1-address-note.txt"
 
       # night-supply-1, the verdict: it speaks on the swept lane.
       # Scenario A (fixable) - a loud notice, the job stays green and
@@ -210,9 +210,9 @@ jobs:
       # checks so a red Sunday lands fast, inside the same budget.
       # night-solid-defense-1: the verdict speaks under the owner's
       # sentinel name - every banner, annotation, and summary signs
-      # as AXP1-ZnQ (Architect's eXecution Protocol 1), so the Sunday
+      # as oQs-BW1 (oxyzenQ-systems Bot Work 1), so the Sunday
       # morning report names its watcher.
-      - name: The AXP1-ZnQ verdict (the swept lane)
+      - name: The oQs-BW1 verdict (the swept lane)
         run: ./scripts/ci/supplychain-verdict.sh --post
 
       # night-zen-2: the parity rider (the zelynic sweep fix, ported).
@@ -240,8 +240,8 @@ jobs:
       # night-zen-2, widened by night-learning-into-darkness-1: the
       # allow-list is exactly the paths the sweep owns - every
       # workspace lockfile, the prebuilt lane the parity rider just
-      # proved, and the repos-for-ci address catalog the AXP1-ZnQ
-      # (Architect's eXecution Protocol 1) refresher just re-tested -
+      # proved, and the repos-for-ci address catalog the oQs-BW1
+      # (oxyzenQ-systems Bot Work 1) refresher just re-tested -
       # so the staging wall keeps its shape.
       - name: Enforce the validated diff
         if: inputs.scan_only != true
@@ -270,7 +270,7 @@ jobs:
       # night-zen-2, widened by night-learning-into-darkness-1: the
       # artifact is the validated lane - every workspace lockfile, the
       # prebuilt lane the rider just proved, and the repos-for-ci
-      # catalog the AXP1-ZnQ refresher just re-tested (the ! target
+      # catalog the oQs-BW1 refresher just re-tested (the ! target
       # negation keeps cache-restored build output out; the globs pick
       # up future workspaces and future catalogs without touching this
       # file). The ship job has no toolchain and must never rebuild.
@@ -286,18 +286,18 @@ jobs:
             !**/target/**
           if-no-files-found: error
 
-      # The AXP1-ZnQ (Architect's eXecution Protocol 1) refresher's
+      # The oQs-BW1 (oxyzenQ-systems Bot Work 1) refresher's
       # commit note, possibly empty: the ship job appends it to the
       # weekly commit body so the one commit names which catalog lines
       # moved and why. Always present when the ship lane runs - the
       # refresh step touches it - so the download below can never
       # 404.
-      - name: Upload the AXP1-ZnQ address note
+      - name: Upload the oQs-BW1 address note
         if: steps.changes.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, SHA pin
         with:
-          name: axp1-address-note
-          path: ${{ runner.temp }}/axp1-address-note.txt
+          name: oqs-bw1-address-note
+          path: ${{ runner.temp }}/oqs-bw1-address-note.txt
           if-no-files-found: error
 
   ship:
@@ -356,8 +356,8 @@ jobs:
       # commit 9708883 incident, recorded in docs/MAINTENANCE.md). The
       # lane artifact carries the whole validated lane: every workspace
       # lockfile, the prebuilt lane and the repos-for-ci catalog; the
-      # second artifact carries the AXP1-ZnQ (Architect's eXecution
-      # Protocol 1) refresher's commit note.
+      # second artifact carries the oQs-BW1 (oxyzenQ-systems Bot
+      # Work 1) refresher's commit note.
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
       - name: Download validated dependency lane
@@ -365,11 +365,11 @@ jobs:
         with:
           name: validated-dependency-lane
           path: ${{ runner.temp }}/validated-dependency-lane
-      - name: Download the AXP1-ZnQ address note
+      - name: Download the oQs-BW1 address note
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, SHA pin
         with:
-          name: axp1-address-note
-          path: ${{ runner.temp }}/axp1-address-note
+          name: oqs-bw1-address-note
+          path: ${{ runner.temp }}/oqs-bw1-address-note
 
       - name: Restore the validated lane and commit it
         shell: bash
@@ -420,15 +420,15 @@ jobs:
           git add -- ebpf-prebuilt
           git add -- repos-for-ci
           message="chore(deps): maintenance deps weekly"
-          if [ -s "${RUNNER_TEMP}/axp1-address-note/axp1-address-note.txt" ]; then
-            message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/axp1-address-note/axp1-address-note.txt")"
+          if [ -s "${RUNNER_TEMP}/oqs-bw1-address-note/oqs-bw1-address-note.txt" ]; then
+            message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/oqs-bw1-address-note/oqs-bw1-address-note.txt")"
           fi
           git commit -m "${message}"
 
       - name: Write the lane pull request body
         shell: bash
         run: |
-          note_file="${RUNNER_TEMP}/axp1-address-note/axp1-address-note.txt"
+          note_file="${RUNNER_TEMP}/oqs-bw1-address-note/oqs-bw1-address-note.txt"
           {
             echo "Weekly dependency sweep - the validated lane (auto-merge armed)."
             echo

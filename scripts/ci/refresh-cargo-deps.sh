@@ -31,7 +31,7 @@
 # can never move serde again. Moving a frozen crate is a deliberate,
 # reviewable manifest/lockfile edit in its own pull request (the
 # exact-pin law the root Cargo.toml already carries); if a future
-# cargo-audit advisory lands on a frozen version, the AXP1-ZnQ
+# cargo-audit advisory lands on a frozen version, the oQs-BW1
 # verdict's Scenario B fires (CALL OWNER) and the owner decides.
 # When upstream ever drops the passenger chain (aya-build losing
 # cargo_metadata, proptest losing serde), the family simply leaves

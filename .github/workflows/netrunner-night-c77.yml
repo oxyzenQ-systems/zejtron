@@ -235,12 +235,12 @@ jobs:
           echo "OK: /dev/kvm present and usable"
 
       - name: Install qemu
-        # The AXP1-ZnQ (Architect's eXecution Protocol 1) fallback
+        # The oQs-BW1 (oxyzenQ-systems Bot Work 1) fallback
         # (night-learning-into-darkness-1): attempt 1 rides the default
         # mirror with tight bounds (update 45s, install 70s - bail
         # fast); any failure re-points at the first LIVE address of the
         # repos-for-ci catalog - the resolver
-        # (scripts/ci/axp1znq_resolve.py) walks apt-mirrors.txt top to
+        # (scripts/ci/oqsbw1_resolve.py) walks apt-mirrors.txt top to
         # bottom and hands back the first address that actually answers
         # on the noble InRelease path, and the Sunday refresher keeps
         # that catalog a tested pool. No live address is exit 1 - a
@@ -254,11 +254,11 @@ jobs:
             --no-install-recommends qemu-system-x86 cpio; then
             exit 0
           fi
-          echo "default mirror degraded (hung or erroring) - re-pointing at the first live AXP1-ZnQ catalog address"
+          echo "default mirror degraded (hung or erroring) - re-pointing at the first live oQs-BW1 catalog address"
           sudo dpkg --configure -a > /dev/null 2>&1 || true
           SRC=/etc/apt/sources.list.d/ubuntu.sources
           [ -f "$SRC" ] || SRC=/etc/apt/sources.list
-          MIRROR="$(python3 scripts/ci/axp1znq_resolve.py \
+          MIRROR="$(python3 scripts/ci/oqsbw1_resolve.py \
             --file repos-for-ci/apt-mirrors.txt \
             --probe-path dists/noble/InRelease \
             --first)"

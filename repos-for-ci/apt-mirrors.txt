@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
-# AXP1-ZnQ (Architect's eXecution Protocol 1) - the repos-for-ci apt
+# oQs-BW1 (oxyzenQ-systems Bot Work 1) - the repos-for-ci apt
 # mirror catalog (night-learning-into-darkness-1). One candidate
 # address per line, full https base (no trailing slash); '#'-comments
 # occupy their own line (a trailing comment on an address line would
 # corrupt the address). The CI failover resolver walks this list top
 # to bottom and uses the first address that answers
-# (scripts/ci/axp1znq_resolve.py, --probe-path dists/noble/InRelease);
+# (scripts/ci/oqsbw1_resolve.py, --probe-path dists/noble/InRelease);
 # the Sunday 10:00 WIB maintenance pass re-probes the whole list and
-# writes back the survivors (scripts/ci/axp1znq_refresh.py), so the
+# writes back the survivors (scripts/ci/oqsbw1_refresh.py), so the
 # pool stays a tested pool, never a hardcoded default.
 #
 # Authored order is the owner's trust ranking: the canonical archive
