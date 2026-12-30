@@ -531,6 +531,27 @@ v11.0.0
 
 ### Changed
 
+- **ci: the guard name is oQs Guard - the last Dragon/X Guard
+  names leave the CI estate (night-cybermaster-3).** The owner's
+  rebrand law - every CI name carrying a Guard name reads oQs
+  Guard - sweeps zejtron's five sites: the Miri lane's job name
+  and its title comment ("Dragon Guard - Miri UB verification (5
+  pure-Rust families)" becomes "oQs Guard - ..."), the CodeQL
+  analyze job ("Dragon Guard - CodeQL Analyze" becomes "oQs Guard
+  - CodeQL Analyze"), the triage lane's ad-hoc "Triage Guard" job
+  (an X-Guard shape - now "oQs Guard - close the standing false
+  positive"), and the build.sh comment citing the Miri leg's
+  codespell red. The lane names themselves carry no Guard shape
+  (zejtron's workflows are project-named - "zejtron - Miri",
+  "zejtron - CodeQL" - the zyntralium convention, unchanged), and
+  the proof comment quoting the "Miri UB verification (...)"
+  check name stays truthful (the quoted fragment carries no
+  prefix). The history law holds: the dated audit records that
+  name Dragon Guard (LTS_FORTRESS_AUDIT.md's frozen record) and
+  every night-dragon-* lineage name stay as written - history is
+  not renamed (the d7ed309 precedent). The verification sweep
+  reads zero Dragon Guard outside the frozen records.
+
 - **hygiene: the .gitignore hardens against the junk classes of the
   future, not just the ones already seen (night-cybermaster-2).**
   The owner's credential law lands as its own block - .secret,

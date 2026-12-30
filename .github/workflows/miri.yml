@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# Dragon Guard - Miri - undefined-behavior verification of the pure-Rust core
+# oQs Guard - Miri - undefined-behavior verification of the pure-Rust core
 # =============================================================================
 #
 # The sibling's mature shape ported whole: the runner logic lives in
@@ -85,7 +85,7 @@ env:
 
 jobs:
   miri:
-    name: Dragon Guard - Miri UB verification (5 pure-Rust families)
+    name: oQs Guard - Miri UB verification (5 pure-Rust families)
     runs-on: ubuntu-24.04
     # Sized to the measured record, not inherited (the sibling
     # zylaxion's night-dinner-6 formula): the interpreted step's

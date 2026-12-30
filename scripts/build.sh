@@ -142,7 +142,7 @@ elif [[ "$MODE" == "miri" ]]; then
 	# component, which the caller or --install provides) - it never
 	# runs the rustfmt/clippy/codespell lint estate, so demanding it
 	# here only wedged the CI lane that installs just the miri
-	# toolchain (the Dragon Guard leg's codespell red).
+	# toolchain (the oQs Guard leg's codespell red).
 	check_command cargo
 	check_command rustc
 	check_command git
