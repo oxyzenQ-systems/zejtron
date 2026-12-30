@@ -531,6 +531,28 @@ v11.0.0
 
 ### Changed
 
+- **hygiene: the .gitignore hardens against the junk classes of the
+  future, not just the ones already seen (night-cybermaster-2).**
+  The owner's credential law lands as its own block - .secret,
+  *.secret, secrets/, *.pem, *.key, id_rsa*, id_ed25519* - verified
+  against git ls-files so no tracked file matches any pattern
+  before the lines went in. The future classes ride beside it: the
+  python tooling caches (.ruff_cache/, .pytest_cache/,
+  .mypy_cache/ - the __pycache__ class's linter twins), the editor
+  swap state (*.swp, *.swo, the escaped #*# - a crashed session's
+  residue), the crash-in-tree core-dump class (core, core.*), the
+  AI workdir shapes (.claude/, .cursor/ - the codex/agent/ block's
+  own class), the workspace artifact directories (skills/, upload/,
+  tool-results/, download/ - the zyntralium block, verbatim), and
+  the stray compiler object (*.o) with the load-bearing negation
+  (!ebpf-prebuilt/*.o - the registry lane's tracked object stays
+  trackable while every other .o shape is ignored). Proven, not
+  claimed: a planted probe set (an .env.local, a pytest cache, a
+  bare core and a core.1234, an id_ed25519_host key, a
+  __pycache__/, a scripts/stray.o, a test/probe.secret) reads
+  ignored in `git status --ignored` while the tracked prebuilt
+  object stays trackable - and nothing dirty was staged.
+
 - **docs: the roadmap's status line names the era, never a version it
   would have to chase (night-depth-cleanup-Z-2).**
   docs/ROADMAP-current.md opened with "the v80 LTS era (v80.6.3)" -

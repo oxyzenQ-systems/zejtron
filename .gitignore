@@ -87,3 +87,69 @@ owner-verify-*.tar.gz
 scripts/labs-exp/zejtron-fixed-*
 !scripts/labs-exp/zejtron-fixed-*.gz
 !scripts/labs-exp/zejtron-fixed-*.b3sum
+
+# Security material (the owner's gitignore law, the credential
+# classes): no key, no secret, no environment material ever rides a
+# commit. The .env family above carries the environment class; this
+# block carries the credential classes - a bare .secret file, any
+# *.secret suffix shape, a secrets/ directory at any depth, PEM
+# private keys, generic *.key material, and the two SSH keypair
+# name families. Nothing tracked matches any of these patterns
+# today (verified over git ls-files); the lines exist so the first
+# accidental write lands in untracked space, never in a commit.
+.secret
+*.secret
+secrets/
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Python tooling caches (the __pycache__ class's linter twins): ruff
+# writes .ruff_cache/ beside the sources it lints, pytest writes
+# .pytest_cache/, mypy writes .mypy_cache/ - the same class again
+# (a tool writing state beside tracked files with the invoking
+# user's ownership), so a lane that adopts the tool does not need
+# to adopt a new ignore line with it.
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# Editor swap state (the *.tmp class's live-editing twin): vim
+# writes .swp/.swo while a buffer is open, emacs writes #name#
+# autosaves - a crashed editor session leaves them in the tree, a
+# commit must not carry them. The escaped leading # keeps the
+# pattern out of gitignore's own comment class.
+*.swp
+*.swo
+\#*#
+
+# Core dumps (the crash-in-tree class): a segfaulting test or CLI
+# battery run can leave a core dump in the working directory; the
+# dump is a product of the crash, never a tracked artifact.
+core
+core.*
+
+# AI workdirs (the codex/agent/other-ai block above, the
+# tool-named shapes of the same class).
+.claude/
+.cursor/
+
+# Workspace artifacts - must never be tracked in this repo (the
+# zyntralium block, verbatim): session tooling stages its inputs
+# and outputs in these directories; a repo-local run must leave
+# them untracked.
+skills/
+upload/
+tool-results/
+download/
+
+# Compiler objects (the stray-*.o class): a scratch build or a
+# test-lane compiler run can drop object files in the tree. The
+# load-bearing negation: ebpf-prebuilt/ ships TRACKED .o bytes (the
+# registry lane's embedded object, zejtron-ebpf.o today), so the
+# family is ignored at every shape except that directory - a future
+# object joins by being an ebpf-prebuilt/*.o, never by touching
+# this block again (the same law as the .txt negations above).
+*.o
+!ebpf-prebuilt/*.o
