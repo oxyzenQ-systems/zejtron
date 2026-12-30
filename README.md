@@ -263,6 +263,8 @@ the built-in class named as the expected divergence. Without them, the surfaces 
 
 ## Architecture
 
+The architecture and its eBPF supercharger engine carry **one name: oQs-ZADC (Zenlysium Adaptive Dynamic Curiosity)** - the estate's unified naming law, adopted 2026-12-31. The recording doctrine inside it stays the Lazy Camera, and the v80.0.0-frozen CLI rows that speak the doctrine's name (the doctor's Mode row, the attach summary's closing sentence) keep their bytes by the LTS contract.
+
 One crate, one binary, one discipline:
 
 ```
@@ -285,6 +287,8 @@ Every `.rs` file rides at or under the 600-line cap, every test file lives under
 `holds`, `touch`, and `why` answer with the same format: a subject, a mode line, an Evidence block, an Unaccounted block, and a two-line verdict. Every row carries exactly one provenance tag: `[observed]` (eBPF kernel event), `[measured]` (snapshot read), `[inferred]` (log replay), or `[unaccounted]` (what the report cannot see). Four tiers, no fifth. The tag is the truth about the source. The ladder is exclusive and every run names its lane: live, journal fallback, or no event lane available.
 
 ## Philosophy
+
+Natural growth, No marketing, No hype.
 
 **The boring and serious.**
 

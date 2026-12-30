@@ -531,6 +531,30 @@ v11.0.0
 
 ### Changed
 
+- **docs: the README's philosophy creed - "Natural growth, No
+  marketing, No hype" (night-cybermaster-6).** The owner's
+  principle line lands as the Philosophy section's first sentence,
+  right after the heading and before the "What zejtron IS" walls:
+  the sentence is the project's principle, not a slogan parked in
+  a setup or feature section.
+
+- **branding: the architecture and its eBPF supercharger engine
+  carry one name - oQs-ZADC (night-cybermaster-6).** The estate's
+  unified naming law, adopted 2026-12-31: **oQs-ZADC (Zenlysium
+  Adaptive Dynamic Curiosity)** is the one name for the
+  architecture and its eBPF supercharger engine, stated at the
+  two heads that own the naming (the README's Architecture section
+  and the EBPF_LIFECYCLE head, its docs index line riding along).
+  The recording doctrine inside it stays the Lazy Camera - its
+  prose is the mechanism's own descriptive name, and the
+  v80.0.0-frozen CLI rows that speak the doctrine's name (the
+  doctor's Mode row, the attach summary's closing sentence) keep
+  their bytes by the LTS contract; the frozen test pins stay
+  aligned with the outputs they lock. The old ecosystem engine
+  name this law replaces (oxyzenQ-77ADC, Adaptive Dynamic
+  Curiosity) appears nowhere in this tree - the statement is the
+  law's zejtron seat, not a rename of a name that never rode one.
+
 - **toolchain: the pinned Rust moves to 1.101.0 - minimum and
   default together (night-cybermaster-5).** The dormant-mode bump
   lands in every site the sync gate polices: rust-toolchain.toml's

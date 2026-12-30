@@ -7,6 +7,13 @@
 
 **The Lazy Camera Doctrine**
 
+The engine this document describes carries one name: **oQs-ZADC
+(Zenlysium Adaptive Dynamic Curiosity)** - the estate's unified
+naming law for the architecture and its eBPF supercharger engine,
+adopted 2026-12-31. The Lazy Camera is the doctrine's own name for
+how that engine lives on a host, and the frozen CLI rows that speak
+the doctrine's name keep their bytes by the v80.0.0 contract.
+
 This document is the citable definition of how zejtron's eBPF lane
 lives on a host: when it starts, where it records, who drains it,
 and why none of that makes zejtron a monitoring daemon. The
