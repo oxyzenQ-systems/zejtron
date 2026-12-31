@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "zejtron"
-version = "80.9.0"
+version = "80.10.0"
 dependencies = [
  "aya",
  "clap",
