@@ -605,6 +605,29 @@ v11.0.0
 
 ### Changed
 
+- **identity: the official logo is replaced with the owner's
+  upgraded pick (night-oQs-7, the owner's pre-LTS logo upgrade).**
+  The owner's refined artwork (1254x1254, 847,243 bytes) lands as the
+  recipe input in `IP-EVIDENCE/00-original-master/z.png`, and the
+  same deterministic round-corner recipe the repo documents
+  (`assets/tools.md`, 1254x1254 canvas, 68-pixel radius,
+  `CopyOpacity`) produces the new master - same name, no rename - at
+  `assets/zejtron-original-logo-2026.png` (936,669 bytes) and its
+  byte-identical mirror in `02-selected-master/`. The conversion ran
+  through an equivalent implementation of the recipe (no ImageMagick
+  on the build machine), proven faithful on the previous pair first:
+  every RGB pixel identical, the mask geometry crossing at the same
+  position, only the corner ring's sub-pixel anti-alias profile
+  differing. The superseded 1,253,201-byte master is archived under
+  `01-design-iterations/` per the governance standard's archive
+  policy; the three evidence hash lanes regenerate over the nine
+  files; the signature registry's logo line and size move with the
+  bytes (this message is the registration law's own "the commit
+  message must say so"); the logo's detached `.asc` is withdrawn
+  with the change and is re-cut at the owner's local console per the
+  registry's documented command. Timeline, decision log, human
+  record, and conversion record carry the 2026-12-31 rows.
+
 - **hygiene: the ledgers' three stale clock readers and three more
   exact twins land one home each (night-oQs-5, the depth audit's
   hygiene sweep).** The normalized-body scan's remaining groups,

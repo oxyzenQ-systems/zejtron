@@ -40,8 +40,14 @@ same change - the replacement is a decision, named where the bytes
 are pinned. They were replaced again on 2026-12-19 with the owner's
 refreshed captures (same names, same surfaces, 1100x839 each); their
 digest lines and sizes moved in the same change - the replacement is
-a decision, named where the bytes are pinned. The machine-readable
-sidecar is
+a decision, named where the bytes are pinned. The official logo was
+replaced on 2026-12-31 with the owner's upgraded pick, converted by
+the same deterministic round-corner recipe (same name, same
+1254x1254 canvas, same 68-pixel radius - the conversion record in
+`IP-EVIDENCE/05-source-files/CONVERSION.md` carries the change and
+the evidence vault archives the superseded master); its digest line
+and size moved in the same change - the replacement is a decision,
+named where the bytes are pinned. The machine-readable sidecar is
 [signature.b3sum](signature.b3sum),
 kept in `b3sum -c` format so the check below is the whole protocol.
 
@@ -53,7 +59,7 @@ kept in `b3sum -c` format so the check below is the whole protocol.
 | `assets/gpg/pinned-maintainer-fpr.txt` | the pinned primary fingerprint - build and runtime read the same bytes | 40 |
 | `assets/zejtron-demo-doctor.png` | the doctor surface demo capture | 170,947 |
 | `assets/zejtron-demo-why.png` | the why surface demo capture | 125,442 |
-| `assets/zejtron-original-logo-2026.png` | the official logo | 1,253,201 |
+| `assets/zejtron-original-logo-2026.png` | the official logo | 936,669 |
 
 The canonical digests, in `b3sum -c` checksum format (paths relative to
 the repository root, byte-for-byte the sidecar):
@@ -63,7 +69,7 @@ f299880f9ddfdc01c72593ded89051b81b0f3c0e3328ff340dc0451a7e61893c  assets/gpg/mai
 82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f  assets/gpg/pinned-maintainer-fpr.txt
 98ed6ba91b661e8b38e10b957aff37d6f25d9bbb61d31804264e33b7e4f309f4  assets/zejtron-demo-doctor.png
 002147054525dfcde6844b20f8d59daa1b04a29bd440dc1f07d7e801177bd5a0  assets/zejtron-demo-why.png
-aeba8ddcc80c053c6e6ea9fa589896ac3a7fa6a647013dd054a6fa376b766230  assets/zejtron-original-logo-2026.png
+847f10d3251033d3f508432f79cb661688043d1867f95c558d06a8c5cd3612d4  assets/zejtron-original-logo-2026.png
 ```
 
 ## Verify
@@ -147,6 +153,16 @@ not OpenPGP armor. The signature was cut at the owner's console on
 --armor --detach-sign`; re-signing is the same command, and a
 re-encoded logo needs a fresh signature in the same commit or the
 old `.asc` fails verification exactly as it should.
+
+The upgraded master of 2026-12-31 exercised exactly that law: the
+old `.asc` was withdrawn in the same change that replaced the PNG
+(a signature over the superseded bytes would fail against the new
+ones, which is the check working). The fresh signature is cut at
+the owner's local console with the same command after pulling this
+change, and lands in the repository as its own commit - until then
+this lane reads honestly absent, and
+[BRAND_ORIGIN.md](../BRAND_ORIGIN.md)'s pointer to the `.asc` reads
+true again the day it lands.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

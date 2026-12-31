@@ -16,6 +16,12 @@ tooling executing the mechanical steps those choices specified.
   refinement (radius 68 on the 1254x1254 canvas, the recipe preserved
   in `05-source-files/CONVERSION.md`) and approved the converted
   output as the official master at commit `f5fd6db`.
+- The upgrade pick (2026-12-31): the owner produced and selected the
+  refined artwork from their own design work and ordered the master
+  replaced with it - the same overwrite, no rename, the same
+  round-corner recipe on the same canvas and radius. The superseded
+  master stays archived in this vault; the new master is the one and
+  only official identity from this change forward.
 - The freeze decision: the owner declared the approved master
   permanent for the project's lifetime and set the governance
   standard this evidence system implements

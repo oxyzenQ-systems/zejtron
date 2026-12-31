@@ -25,6 +25,14 @@ expression of each decision.
    (this directory), the triple-hash manifests, and the enforcement
    gate are installed; the freeze becomes a rule the build enforces,
    not a sentence in a document.
+5. **Upgrade the identity** (2026-12-31, this change): the owner
+   picked a refined artwork and ordered the master replaced with the
+   same overwrite, no rename - the pick enters as the recipe input in
+   `00-original-master/`, the same deterministic round-corner recipe
+   produces the new master, the superseded master is archived under
+   `01-design-iterations/`, and the three hash lanes regenerate. The
+   freeze stays the rule: this row is the documented, owner-approved
+   identity change the governance standard's healing recipe names.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

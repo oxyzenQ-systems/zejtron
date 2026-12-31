@@ -25,14 +25,31 @@ magick z.png \
   output.png
 ```
 
-- Input: the raw pick (1,219,543 bytes), recorded in
+- Input: the raw pick (847,243 bytes), recorded in
   `00-original-master/`.
 - Parameters: a 1254x1254 canvas, a white rounded rectangle spanning
   the full canvas with a 68-pixel corner radius, composed as the
   alpha mask (`CopyOpacity`) - the corners become transparent, every
   interior pixel keeps its original color.
-- Output: the selected master (1,253,201 bytes), recorded in
+- Output: the selected master (936,669 bytes), recorded in
   `02-selected-master/` and active at `assets/zejtron-original-logo-2026.png`.
+
+The 2026-12-31 upgrade: the owner picked a refined artwork and
+ordered the master replaced (the same overwrite, no rename). The raw
+pick above is the upgrade's input; the superseded 1,253,201-byte
+master is archived unchanged under `01-design-iterations/` with its
+timeline row, and the three hash lanes were regenerated over the
+nine evidence files. The conversion ran on a machine without
+ImageMagick through an equivalent implementation of this exact
+recipe - same canvas, same radius, same `CopyOpacity` semantics -
+proven faithful on the previous pair first: applied to the prior
+raw pick it reproduced the prior master with every RGB pixel
+identical and the mask geometry crossing at the same position,
+differing only in the sub-pixel anti-alias profile of the 384-pixel
+corner ring. Byte-identity across rasterizers carries the same
+disclaimer the recipe already states for ImageMagick builds; the
+master's integrity is pinned by the three hash lanes, not by a
+re-rendering.
 
 The master is a converted rendering of the original, produced under
 the owner's approval - one master, one recipe, no reinterpretations.
