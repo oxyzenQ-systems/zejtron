@@ -594,6 +594,20 @@ v11.0.0
 
 ### Changed
 
+- **gates: the test-tree discipline - every .rs test file under the
+  single test/ tree, and a gate owns it (night-cybermaster-24, the
+  reference's NIGHT-hunt-17 rule over zejtron's tree).** gate-keepers
+  section 32 holds three rules: no Cargo `tests/` autodiscovery
+  directory (`autotests = false` keeps the old path inert), no
+  `*_tests.rs` / `*_test.rs` module files under `src/`, and every
+  `[[test]]` target declared in `Cargo.toml` pointing under `test/`.
+  The tree already satisfies all three; the seat keeps it so. The
+  reference's fourth rule (`#[path]` wirings resolving under `test/`)
+  is deliberately not ported - zejtron's `#[path]` wirings under
+  `src/` are module layout (the event arms, the shared blake3 reader),
+  not test files. Proven on the host: the section reads PASS, and a
+  planted `tests/` directory turns it red with the rule named.
+
 - **readme: the price one-home law lands - every tier figure lives
   in COMMERCIAL_LICENSE.md and nowhere else (night-cybermaster-23,
   the zyntralium reference's night-master-hardening-1 gate

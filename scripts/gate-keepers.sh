@@ -188,6 +188,13 @@
 #        COMMERCIAL_LICENSE.md and nowhere else; a tier figure,
 #        current or retired, re-echoed into README.md reds the push -
 #        the reference's night-master-hardening-1 gate ported)
+#   32.  Test-tree discipline (the owner rule the reference holds as
+#        NIGHT-hunt-17, zejtron's tree): every .rs test file lives
+#        under the single top-level test/ tree - no Cargo tests/
+#        autodiscovery directory (autotests = false keeps the old path
+#        inert), no *_tests.rs or *_test.rs module files under src/,
+#        every [[test]] target declared in Cargo.toml points under
+#        test/; pure find/sed, the section never skips)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -927,6 +934,33 @@ if bash scripts/gates/check-readme-prices.sh 2>&1; then
 	pass "31. README price echo"
 else
 	fail "31. README price echo" "a tier price is echoed into README.md - move the figure's story to the pointer, keep the number in COMMERCIAL_LICENSE.md"
+fi
+
+# ── 32. Test-tree discipline ───────────────────────────────────────────────
+header "Test-Tree Discipline (all .rs tests under test/)"
+# night-cybermaster-24: every .rs test file lives under the single
+# top-level test/ tree - test code gets the same one-tree discipline
+# as production code. zejtron's #[path] wirings under src/ are module
+# layout (events/ops.rs, the shared blake3 reader), not test files, so
+# the reference's #[path] rule is not ported; the three rules below
+# are the contract.
+DISC_OK=true
+if [ -d tests ]; then
+	fail "32. test-tree discipline: a tests/ directory exists - its contents belong under test/ (autotests = false keeps the old path inert)"
+	DISC_OK=false
+fi
+STRAY_TEST_FILES=$(find src -type f \( -name '*_tests.rs' -o -name '*_test.rs' \) 2>/dev/null || true)
+if [ -n "$STRAY_TEST_FILES" ]; then
+	fail "32. test-tree discipline: test module files under src/ (they belong under test/)" "$STRAY_TEST_FILES"
+	DISC_OK=false
+fi
+BAD_TEST_PATHS=$(sed -n '/^\[\[test\]\]/,/^\[/{s/^path[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p;}' Cargo.toml 2>/dev/null | grep -v '^test/' || true)
+if [ -n "$BAD_TEST_PATHS" ]; then
+	fail "32. test-tree discipline: [[test]] target path(s) outside test/" "$BAD_TEST_PATHS"
+	DISC_OK=false
+fi
+if $DISC_OK; then
+	pass "32. test-tree discipline (no tests/, no src/*_tests.rs, every [[test]] target under test/)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

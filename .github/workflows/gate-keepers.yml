@@ -9,8 +9,8 @@
 # docs-only or workflow-only change never skips the gates that
 # police it.
 #
-# Checks performed by gate-keepers.sh (31 sections: the pre-commit
-# self-install seat, the shell quad, plus 29 numbered and lettered
+# Checks performed by gate-keepers.sh (32 sections: the pre-commit
+# self-install seat, the shell quad, plus 30 numbered and lettered
 # gates):
 #    0. Pre-commit hook self-install + the commit-msg trailer
 #       gate's fixture matrix (check-commit-trailers.sh --self-test)
@@ -60,6 +60,8 @@
 #   31. README price echo (every tier price lives in
 #       COMMERCIAL_LICENSE.md, never echoed into README.md -
 #       night-cybermaster-23)
+#   32. test-tree discipline (every .rs test file under the single
+#       test/ tree - night-cybermaster-24)
 #
 # Every tool below is installed and pinned - a check that silently
 # skips because its tool is missing is a check that does not exist.

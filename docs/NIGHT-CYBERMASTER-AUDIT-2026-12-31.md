@@ -220,6 +220,11 @@ one commit each, each proven with planted probes:
   matrix in four seats and the retired Individual price beside it;
   the figures were cut, the pointer kept, and
   `check-readme-prices.sh` holds the cut.
+- The test-tree discipline (night-cybermaster-24, the reference's
+  NIGHT-hunt-17 rule): every .rs test file under the single test/
+  tree, no tests/ directory, every [[test]] target under test/ - the
+  tree already held the law; the seat keeps it. The reference's
+  #[path] rule is not ported (zejtron's wirings are module layout).
 
 ## 4. Findings reported, not silently fixed
 
