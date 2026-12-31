@@ -137,8 +137,19 @@ the base release mis-keyed as a point release on its first run) and
 the live resolver - `file` reads the staged image as
 "bzImage, version 7.4.0-070400-generic", the sidecar cache path and
 a planted stale sidecar re-resolution both answer as designed. The
-boot itself is CI's proof (no KVM on the box): the witnesses lane
-boots the image under KVM on every push.
+boot itself is CI's proof (no KVM on the box), and CI gave it: the
+kernel-witness run on 65ac1e8 (run 52915724535) booted
+`Linux version 7.4.0-070400-generic (kernel@balboa)` under KVM and
+read PASS on every row - the kernel direction (at/above the 5.15
+floor), BTF readable, the tracepoint id, `-V` on the kernel, the bpf
+syscall, the full supermassive low leg, the cross-dialect render
+(rc=0), and the Z11 legs a and b - with the cross-dialect certificate
+counting seven dialects green. One CI red was this pass's own doing
+and closed the same hour (night-cybermaster-20): the eBPF rustfmt
+seat's first run reported a formatting drift that did not exist,
+because the Gate-keepers job did not install the crate's dated
+nightly - the workflow installs it now and the seat hears a missing
+toolchain as a named skip.
 
 ## 3c. The reference's missing walls, read law by law
 

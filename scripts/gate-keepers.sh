@@ -854,18 +854,25 @@ header "rustfmt (ebpf/ crate, CI parity)"
 # CI command found five files drifted. An ebpf/ reformat moves the
 # prebuilt manifest's tree pin (the commit gate's prebuilt verdict
 # enforces the regeneration).
-if [ -d ebpf ]; then
-	if ! command -v cargo >/dev/null 2>&1; then
-		warn_skip "28. rustfmt (ebpf/): cargo not on PATH - the tree cannot be checked from here"
-	elif (cd ebpf && cargo fmt --all -- --check) >/dev/null 2>&1; then
-		pass "28. rustfmt (ebpf/ crate, the exact CI command)"
-	elif $FIX_ALL && (cd ebpf && cargo fmt --all); then
-		pass "28. rustfmt (ebpf/ crate, reformatted - regenerate the prebuilt manifest)"
-	else
-		fail "28. rustfmt (ebpf/)" "the ebpf/ crate needs formatting (run: cd ebpf && cargo fmt --all, then ./scripts/dev/regenerate-ebpf-prebuilt.sh)"
-	fi
-else
+# The toolchain must EXIST before the verdict is rendered (the
+# reference's NIGHT-blade-18 lesson, re-learned on this seat's first CI
+# run, night-cybermaster-20): the crate resolves its OWN dated nightly
+# from ebpf/rust-toolchain.toml, and a host without it must hear a named
+# skip - never a false "needs formatting". CI installs the pin
+# (gate-keepers.yml), so the seat never sleeps there.
+EBPF_PIN="$(awk -F'"' '/^channel/{print $2; exit}' ebpf/rust-toolchain.toml 2>/dev/null || true)"
+if [ ! -d ebpf ]; then
 	warn_skip "28. rustfmt (ebpf/): no ebpf/ directory"
+elif ! command -v cargo >/dev/null 2>&1; then
+	warn_skip "28. rustfmt (ebpf/): cargo not on PATH - the tree cannot be checked from here"
+elif [ -z "$EBPF_PIN" ] || ! rustup toolchain list 2>/dev/null | grep -q "^${EBPF_PIN}-"; then
+	warn_skip "28. rustfmt (ebpf/): the crate's dated nightly '${EBPF_PIN:-unreadable}' is not installed (./scripts/dev/bootstrap-ebpf.sh installs it)"
+elif (cd ebpf && cargo fmt --all -- --check) >/dev/null 2>&1; then
+	pass "28. rustfmt (ebpf/ crate, the exact CI command)"
+elif $FIX_ALL && (cd ebpf && cargo fmt --all); then
+	pass "28. rustfmt (ebpf/ crate, reformatted - regenerate the prebuilt manifest)"
+else
+	fail "28. rustfmt (ebpf/)" "the ebpf/ crate needs formatting (run: cd ebpf && cargo fmt --all, then ./scripts/dev/regenerate-ebpf-prebuilt.sh)"
 fi
 
 # ── 29. Secret-name consistency ────────────────────────────────────────────

@@ -130,6 +130,17 @@ jobs:
           ruff --version
           actionlint --version
 
+      # Section 28 (ebpf rustfmt) resolves the ebpf crate's OWN dated
+      # nightly pin (ebpf/rust-toolchain.toml) - the same pin the
+      # bootstrap installs for every build lane; without it the seat
+      # would sleep on every push (night-cybermaster-20: the first CI
+      # run of the section failed on exactly this missing toolchain).
+      - name: Install eBPF nightly toolchain (dated pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # @stable, SHA pin
+        with:
+          toolchain: nightly-2026-09-18
+          components: rust-src, rustfmt
+
       # night-cybermaster-17: markdownlint-cli2 for the docs-tidying
       # gate - a node-based markdown linter that reads .markdownlint.json
       # (the runner image ships node; the reference's pinned version).

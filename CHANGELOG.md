@@ -1021,6 +1021,26 @@ v11.0.0
 
 ### Fixed
 
+- **ci: the eBPF rustfmt seat hears a missing toolchain as a named
+  skip, never as a false "needs formatting" (night-cybermaster-20).**
+  Section 28's first CI run failed on the ebpf crate's dated nightly
+  - the Gate-keepers job installs only the stable pin, so `cargo fmt`
+  refused on the missing toolchain and the section reported a
+  formatting drift that did not exist (the reference's NIGHT-blade-18
+  lesson, re-learned on this seat). The workflow now installs the
+  dated nightly with rust-src and rustfmt before the gate runs, and
+  the section reads `rustup toolchain list` for the crate's own pin
+  first: a host without it hears a named skip naming the bootstrap
+  command. Proven both ways: the wholesale gate reads 35 passed on
+  the host, and a stub rustup that hides the nightly turns the section
+  into exactly that skip. The 7.4 frontier witness also carries its
+  CI proof now - the lane's run on 65ac1e8 booted
+  `Linux version 7.4.0-070400-generic` under KVM and read PASS on
+  every row (the kernel direction, BTF, the tracepoint, `-V`, the
+  bpf syscall, the full supermassive low leg, the cross-dialect
+  render, and the Z11 legs); the night's record carries the sentinel
+  lines.
+
 - **ci: the warning-denial law closes its last three seats - every
   Rust compile in CI now fails on a warning (night-cybermaster-12, the
   re-issued estate audit against docs/RULES.md's "every seat").**
