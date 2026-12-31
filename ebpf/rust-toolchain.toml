@@ -11,10 +11,10 @@
 # accepts, and a dated pin makes that drift impossible. Any cargo
 # invocation with cwd inside ebpf/ resolves this file automatically,
 # including the nested build the root build.rs drives — the root
-# manifest's rust-toolchain.toml (1.98.1 stable) keeps governing
-# every build outside this directory, so the default pipeline stays
-# stable-only and the rust-version-sync gate (which reads the ROOT
-# file only) is untouched.
+# manifest's rust-toolchain.toml (the pinned stable channel) keeps
+# governing every build outside this directory, so the default
+# pipeline stays stable-only and the rust-version-sync gate (which
+# reads the stable pins only, never this nightly) is untouched.
 #
 # rust-src is required by build-std. rustfmt is NOT pulled in here:
 # the ebpf tree rides the root crate's formatting gate through the

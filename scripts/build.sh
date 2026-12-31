@@ -289,8 +289,9 @@ if [[ "$MODE" == "check-all" ]]; then
 	run cargo fmt --all -- --check
 	# The musl pin is structural, not cosmetic: with --target held off
 	# the host, every proc-macro and build script compiles as a
-	# flag-free host unit (verified on the pinned 1.98.1 toolchain: an
-	# ambient RUSTFLAGS=-C target-feature=+crt-static kills the host
+	# flag-free host unit (verified live on the pinned toolchain of
+	# the day: an ambient RUSTFLAGS=-C target-feature=+crt-static
+	# kills the host
 	# lane with clap_derive's proc-macro refusal and passes the cross
 	# lane), so no ambient env can ever re-arm the rc.4 failure here,
 	# and a gnu binary can no longer exist in target/release. The

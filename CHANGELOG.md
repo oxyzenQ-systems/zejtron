@@ -820,6 +820,26 @@ v11.0.0
 
 ### Fixed
 
+- **toolchain: the pidhide fixture's stable pin follows the root to
+  1.101.0 and the version-sync gate now reads it (night-cybermaster-11,
+  the re-issued estate audit's finding).** The Z11 detonation
+  fixture's `rust-toolchain.toml` exists to pin the SAME channel as the
+  root with the musl target listed - its own comment says so - but the
+  1.101.0 move left the seat at the former 1.98.1 while the gate read
+  the ROOT file only, so a self-serve local build resolved a toolchain
+  below the estate's floor. The fixture now pins 1.101.0, and the
+  gate's new section 5 holds the fixture's channel equal to the
+  authoritative one (negative control run: the planted former channel
+  fails the gate with the site named). Three comments that still
+  named the former channel as "the pinned" one now speak of the
+  pinned stable channel without a literal (the two eBPF toolchain
+  files and build.sh's verification note) - the version is told once,
+  in `rust-toolchain.toml`. The comment-only ebpf/ edit moves the
+  manifest's tree pin: regenerated, the staged object's digest and
+  bytes unchanged. Proven on the host: the loader builds on its own
+  file pin under `-D warnings`, the fixture's bpfel object builds
+  clean, and the prebuilt parity verdict reads in sync.
+
 - **ci: the estate's last yamllint warning retires - the weekly
   maintenance lane's queue-reset checkout comment rides the two-space
   shape every other SHA pin carries (night-cybermaster-10).** The

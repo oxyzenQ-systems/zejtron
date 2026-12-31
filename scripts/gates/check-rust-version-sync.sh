@@ -9,6 +9,8 @@
 #   1. rust-toolchain.toml  (channel = "X.Y.Z" — authoritative source)
 #   2. Cargo.toml           (rust-version = "X.Y" — MSRV)
 #   3. .github/workflows/*.yml (RUST_VERSION: "X.Y.Z" — CI install pin)
+#   4. test-fixtures/pidhide/rust-toolchain.toml (channel = the root's
+#      channel — the fixture pins the SAME channel, musl target listed)
 #
 # Fails if any source disagrees with the others. The write counterpart
 # is `scripts/dev/version-to.sh` (the owner-facing release bumper) and
@@ -154,6 +156,28 @@ check_pin() {
 }
 check_pin "BPF_LINKER_VERSION" build/ebpf.rs scripts/dev/bootstrap-ebpf.sh scripts/dev/regenerate-ebpf-prebuilt.sh
 check_pin "B3SUM_VERSION" scripts/dev/bootstrap-ebpf.sh scripts/dev/regenerate-ebpf-prebuilt.sh .github/workflows/gate-keepers.yml
+
+# ── 5. The pidhide fixture's stable pin ──
+# test-fixtures/pidhide/rust-toolchain.toml exists to pin the SAME
+# channel as the root with the musl target listed - the fixture's own
+# comment is that contract, and the 1.101.0 move left the seat at the
+# former channel while this gate read the ROOT file only
+# (night-cybermaster-11). The pin is read here so the drift cannot
+# recur: a channel bump that edits the root file and misses the
+# fixture fails this gate, never a fresh host mid-build.
+FIXTURE_TOOLCHAIN_FILE="test-fixtures/pidhide/rust-toolchain.toml"
+if [ -f "$FIXTURE_TOOLCHAIN_FILE" ]; then
+	FIXTURE_CHANNEL=$(grep '^channel = ' "$FIXTURE_TOOLCHAIN_FILE" | sed 's/channel = "\(.*\)".*/\1/')
+	if [ "$FIXTURE_CHANNEL" != "$FULL_VERSION" ]; then
+		echo "FAIL: $FIXTURE_TOOLCHAIN_FILE channel = \"$FIXTURE_CHANNEL\" — expected \"$FULL_VERSION\" (the fixture pins the SAME channel as the root)"
+		FAILED=$((FAILED + 1))
+	else
+		echo "OK: $FIXTURE_TOOLCHAIN_FILE channel = \"$FIXTURE_CHANNEL\" (the root's channel, musl target listed)"
+	fi
+else
+	echo "FAIL: $FIXTURE_TOOLCHAIN_FILE not found - the fixture's loader build needs its same-channel pin"
+	FAILED=$((FAILED + 1))
+fi
 
 echo ""
 if [ "$FAILED" -gt 0 ]; then

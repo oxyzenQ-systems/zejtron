@@ -65,9 +65,15 @@ read clean on every push of the night.
 
 ## 2. The toolchain and the estate
 
-The Rust pin moved to 1.101.0 in every site the sync gate polices
+The Rust pin moved to 1.101.0 in every site the sync gate policed
 (rust-toolchain.toml, Cargo.toml's MSRV, every workflow pin shape,
-the docs lines); the new clippy fired twice on real code
+the docs lines); the re-issued pass caught the one seat the gate did
+not police and closed both (night-cybermaster-11): the Z11 pidhide
+fixture's own `rust-toolchain.toml` had stayed at the former 1.98.1
+although its comment promises the root's channel - the fixture now
+pins 1.101.0 and the gate's new section 5 holds it equal to the root,
+the planted former channel failing with the site named. The new
+clippy fired twice on real code
 (unnecessary_lazy_evaluations on the doctor's busy_pct and
 iowait_pct - the then_some suggestion would have answered a
 zero-tick window with Some(NaN/inf) instead of absence, so both

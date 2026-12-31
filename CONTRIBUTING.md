@@ -103,8 +103,9 @@ docs/            — the docs tree (BRANDING, RULES, VERIFY_RELEASE, ...)
 4. **License**: AGPL-3.0-only OR Commercial
 5. **Rust toolchain**: pinned to a concrete X.Y.Z in
    `rust-toolchain.toml` (never `stable` — dormant-mode policy). Sync
-   across rust-toolchain.toml / Cargo.toml MSRV / CI pins is enforced
-   by `scripts/gates/check-rust-version-sync.sh`.
+   across rust-toolchain.toml / Cargo.toml MSRV / CI pins / the pidhide
+   fixture's same-channel pin is enforced by
+   `scripts/gates/check-rust-version-sync.sh`.
 6. **Read-only discipline**: zejtron never modifies system state — no
    kill, no close, no service control, no file writes at all (the
    claim is literal since the v80 surface reduction removed the env
