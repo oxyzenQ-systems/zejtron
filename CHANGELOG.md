@@ -594,6 +594,22 @@ v11.0.0
 
 ### Changed
 
+- **docs: the docs index covers the directory it maps, and a gate
+  owns it (night-cybermaster-21, the zyntralium reference's
+  check-audits-index recipe).** `scripts/gates/check-docs-index.sh`
+  (gate-keepers section 30): every tracked `.md` under `docs/` - the
+  index itself excepted - must carry a canonical `docs/README.md`
+  link row; a doc that ships without a row fails the push, so the
+  institutional-memory map can never drift behind the records. A
+  stale-reference sweep checks that the map's links resolve - the
+  coverage half had no eyes. The gate's first run found the map's one
+  blind spot: the `archive/` row linked the directory while its two
+  frozen records (the v10-era changelog and the superseded v5.0.0
+  design specification) had no rows of their own - the directory row
+  became the two file rows. Proven on the host: the gate names the
+  two uncovered records before the rows land and reads OK after; a
+  planted unindexed doc fails it by path.
+
 - **gates: the secret-name consistency gate - one secret, one name,
   everywhere (night-cybermaster-19, the zyntralium reference's
   night-dragon-maintenance-4 gate ported).** `scripts/gates/

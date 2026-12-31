@@ -86,7 +86,8 @@ carries the disclaimer and yields to it.
 |---|---|
 | [workflow/about-ci.md](workflow/about-ci.md) | How the CI estate is shaped and why. |
 | [../CHANGELOG.md](../CHANGELOG.md) | The changelog: `[Unreleased]` is the live surface; the History section is the frozen record (the audit reads it for precedent, never corrections). |
-| [archive/](archive/) | Frozen history - the retired changelog eras and the superseded v5.0.0 design specification - never rewritten, the header gate exempts them for exactly that reason. |
+| [archive/CHANGELOG-V10.0.0-ERA.md](archive/CHANGELOG-V10.0.0-ERA.md) | Frozen history - the retired v10-era changelog (the v5-line entries through the v11.0.0 release), frozen verbatim; the header gate exempts it for exactly that reason. |
+| [archive/v5.md](archive/v5.md) | Frozen history - the superseded v5.0.0 design specification; never rewritten. |
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--

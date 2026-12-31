@@ -175,6 +175,11 @@
 #        every managed secret is live in a workflow and documented in
 #        docs/MAINTENANCE.md's inventory table - a rogue spelling is a
 #        silent no-op, the reference's own gate ported)
+#   30.  Docs index completeness (scripts/gates/check-docs-index.sh:
+#        every tracked .md under docs/ - the index itself excepted -
+#        carries a docs/README.md link row; coverage is this gate's
+#        half of the truth, dead links stay the stale-reference
+#        sweep's - the reference's check-audits-index recipe)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -887,6 +892,19 @@ if bash scripts/gates/check-secret-names.sh 2>&1; then
 	pass "29. secret-name consistency"
 else
 	fail "29. secret-name consistency" "secret-name drift (a secrets.<name> reference outside the canonical inventory, a stale alias, a dead secret, or the inventory table out of sync)"
+fi
+
+# ── 30. Docs index completeness ────────────────────────────────────────────
+header "Docs Index Completeness (check-docs-index.sh)"
+# night-cybermaster-21: the map must cover the directory it maps. A
+# stale-reference sweep checks that docs/README.md's links RESOLVE;
+# this seat checks that every tracked doc has a row at all - the
+# instrument that sees the other half of the lie. Pure git + python3,
+# the section never skips.
+if bash scripts/gates/check-docs-index.sh 2>&1; then
+	pass "30. docs index completeness"
+else
+	fail "30. docs index completeness" "tracked doc(s) without a docs/README.md row (add the rows - the institutional memory must stay mappable)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

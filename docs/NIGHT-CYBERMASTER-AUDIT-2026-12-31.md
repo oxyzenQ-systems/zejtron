@@ -205,6 +205,11 @@ one commit each, each proven with planted probes:
   in a workflow and documented in the maintenance record's new
   inventory table; the pre-rotation signing names stay legal only
   inside the frozen fortress audit, as a named exemption.
+- The docs index coverage gate (night-cybermaster-21, the reference's
+  check-audits-index recipe): every tracked doc under docs/ must
+  carry a docs/README.md row - the first run found the archive
+  directory linked without rows for its two frozen records; both
+  rows landed.
 
 ## 4. Findings reported, not silently fixed
 
