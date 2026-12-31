@@ -300,10 +300,12 @@ if [[ "$MODE" == "check-all" ]]; then
 	# lanes deny warnings through the environment - the check/test/
 	# build lanes carry no alias config, so the env reaches every unit;
 	# the nested ebpf build strips the host-poison -C tokens and keeps
-	# -D warnings by its own documented contract (build/ebpf.rs). The
-	# pro-native dev aliases deliberately stay lint-free (the
-	# config's own note): a scratch build is not the warning-gated
-	# shape.
+	# -D warnings by its own documented contract (build/ebpf.rs), and
+	# the ebpf crate's own cargo config carries the same token for the
+	# lanes that ride no env. The x86 pro-native-musl dev alias
+	# deliberately stays lint-free (the config's own note): a scratch
+	# build is not the warning-gated shape (its arm64 twin is a CI
+	# build shape and carries the denial).
 	export RUSTFLAGS="-D warnings${RUSTFLAGS:+ ${RUSTFLAGS}}"
 	run_strict gate_check cargo check --all-targets --all-features --locked --target "$GATE_TARGET"
 	run_strict gate_clippy cargo clippy --all-targets --all-features --locked --target "$GATE_TARGET" -- -D warnings

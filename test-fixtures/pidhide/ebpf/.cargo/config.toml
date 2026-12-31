@@ -63,7 +63,14 @@ target = "bpfel-unknown-none.json"
 # drives this build with an inherited RUSTFLAGS env (CI's "-D
 # warnings"), env shadows config — that path force-merges the same
 # flag in build.rs, so both routes agree.
-rustflags = ["-C", "target-cpu=v3"]
+# -D warnings rides the crate's own config (night-cybermaster-12, the
+# warning-denial law's last nested seat): every route into this build
+# denies warnings - a lane that carries no RUSTFLAGS env (the
+# release-shaped aliases, the Z11 fixture lanes) reads it from here,
+# and a lane that carries the env shadows this config with its own
+# token. Lint-level only: the flag has no codegen effect, so the
+# staged object's digest does not move.
+rustflags = ["-D", "warnings", "-C", "target-cpu=v3"]
 
 [unstable]
 build-std = ["core"]

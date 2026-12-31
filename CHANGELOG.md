@@ -820,6 +820,29 @@ v11.0.0
 
 ### Fixed
 
+- **ci: the warning-denial law closes its last three seats - every
+  Rust compile in CI now fails on a warning (night-cybermaster-12, the
+  re-issued estate audit against docs/RULES.md's "every seat").**
+  Three seats compiled outside the law: the kernel-witness lane's two
+  certificate test builds (a plain `cargo test --profile` ride - the
+  alias's `-D warnings` never reached them), the arm64 E2E leg's
+  `pro-native-arm64-musl` build (a native twin that is a CI build
+  shape, not a scratch alias), and the nested eBPF builds under lanes
+  that ride no RUSTFLAGS env (the Z11 fixture's bpfel object had no
+  warning gate in any lane). The certificate builds now carry
+  `RUSTFLAGS="-D warnings"` on the command (the loader build's own
+  pattern), the arm64 alias carries the denial as its leading
+  rustflag, and both eBPF cargo configs lead their rustflags with the
+  same token - told once in the crate's own config, valid on every
+  route. Proven on the host: the forced rebuild of the main object
+  under the new flags lands byte-identical to the staged prebuilt
+  (digest d71b13ab..., 53904 bytes - the token is lint-level only),
+  the fixture's bpfel object builds clean, and the prebuilt parity
+  verdict reads in sync (the manifest's tree pin regenerated through
+  the lane's one writer). RULES.md, the CI estate doc, the alias
+  notes and build.sh's law comment carry the three seats and the
+  one remaining scratch-alias exception by name.
+
 - **toolchain: the pidhide fixture's stable pin follows the root to
   1.101.0 and the version-sync gate now reads it (night-cybermaster-11,
   the re-issued estate audit's finding).** The Z11 detonation

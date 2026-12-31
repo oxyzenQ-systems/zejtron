@@ -72,7 +72,14 @@ not police and closed both (night-cybermaster-11): the Z11 pidhide
 fixture's own `rust-toolchain.toml` had stayed at the former 1.98.1
 although its comment promises the root's channel - the fixture now
 pins 1.101.0 and the gate's new section 5 holds it equal to the root,
-the planted former channel failing with the site named. The new
+the planted former channel failing with the site named. The same
+pass read the warning-denial law against docs/RULES.md's "every
+seat" and closed three seats the law had missed
+(night-cybermaster-12): the kernel-witness lane's two certificate
+test builds, the arm64 E2E leg's native-twin build, and the nested
+eBPF builds under lanes that ride no RUSTFLAGS env - the forced
+object rebuild under the new token lands byte-identical to the
+staged prebuilt. The new
 clippy fired twice on real code
 (unnecessary_lazy_evaluations on the doctor's busy_pct and
 iowait_pct - the then_some suggestion would have answered a

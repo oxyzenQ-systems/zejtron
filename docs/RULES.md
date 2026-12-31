@@ -179,15 +179,24 @@ estate builds through:
   remaining `warning:` line (night-cafe-3, `scripts/build.sh`'s
   `run_strict`); a lane that prints a warning fails with the offending
   lines and the remedy named;
-- the CI workflows that compile outside the aliases (the Z11 pidhide
-  detonation fixture's loader builds) carry the same env on the
-  loader command.
+- the CI workflows that compile outside the aliases carry the same env
+  on the command: the Z11 pidhide detonation fixture's loader builds
+  and the kernel-witness lane's two certificate test builds (the
+  determinism-certificate lane carries the env at job level);
+- the nested eBPF builds deny by the ebpf crate's own cargo config
+  (`-D warnings` leads `rustflags` in `ebpf/.cargo/config.toml` and
+  the fixture's twin), so a lane that rides no env still denies - the
+  token is lint-level only, the staged object's bytes do not move
+  (night-cybermaster-12);
+- the arm64 E2E lane builds through `pro-native-arm64-musl`, the
+  native twin that is a CI build shape, and that alias carries
+  `-D warnings` as its leading rustflag.
 
-Deliberate exceptions, documented where they live: the `pro-native-*`
-dev aliases stay lint-free (a local scratch build is not the
-warning-gated shape), and the miri lane runs without the denial env
-(miri.yml's own comment; ci.yml owns the warning contract). The
-runtime battery lanes are out of scope by design - zejtron's own UX
+Deliberate exceptions, documented where they live: the x86
+`pro-native-musl` dev alias stays lint-free (a local scratch build is
+not the warning-gated shape), and the miri lane runs without the
+denial env (miri.yml's own comment; ci.yml owns the warning contract).
+The runtime battery lanes are out of scope by design - zejtron's own UX
 prints `warning:` lines as REPORTED DATA (the clamped `--since`
 window, for one), and reported data is not build noise.
 

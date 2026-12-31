@@ -30,9 +30,10 @@ remaining `warning:` line - the shapes rustc's flag cannot express
 (cargo-level notices, build-script emissions) fail the lane too, with
 the offending lines and the remedy named. The law lives in
 `scripts/build.sh` itself, so a local `check-all` enforces exactly
-what CI enforces; the deliberate exceptions (the lint-free
-`pro-native-*` dev aliases, the miri lane, the runtime battery's own
-reported `warning:` data lines) are documented in
+what CI enforces; the deliberate exceptions (the lint-free x86
+`pro-native-musl` dev alias - its arm64 twin is a CI build shape and
+carries the denial (night-cybermaster-12), the miri lane, the runtime
+battery's own reported `warning:` data lines) are documented in
 [docs/RULES.md](../RULES.md) and at each seat.
 
 ## Gate-keepers (the wholesale gate)

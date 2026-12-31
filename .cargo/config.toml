@@ -79,6 +79,11 @@ pro-native-musl = [
 # (ubuntu-24.04-arm in CI); a cross-compile from x86_64 would
 # mis-apply target-cpu=native, so the alias is a native lane, not
 # a cross lane - the same law the sibling's arm64 twin carries.
+# Unlike the x86 pro-native-musl scratch alias, this twin is a CI
+# build shape (supermassive-e2e.yml's arm64 leg builds through it), so
+# it carries "-D","warnings" as its leading rustflag (the
+# warning-denial law, docs/RULES.md; night-cybermaster-12 closed the
+# seat): a warning on the arm64 host is a failed lane.
 pro-native-arm64-musl = [
   "build",
   "--profile",
@@ -86,7 +91,7 @@ pro-native-arm64-musl = [
   "--config",
   "env.ZEJTRON_BUILD=\"local-pro-native-arm64-musl\"",
   "--config",
-  "target.aarch64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=native\",\"-C\",\"target-feature=+crt-static\"]",
+  "target.aarch64-unknown-linux-musl.rustflags=[\"-D\",\"warnings\",\"-C\",\"target-cpu=native\",\"-C\",\"target-feature=+crt-static\"]",
   "--config",
   "target.aarch64-unknown-linux-musl.linker=\"rust-lld\"",
   "--target",

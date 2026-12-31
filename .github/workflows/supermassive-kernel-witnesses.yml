@@ -372,9 +372,14 @@ jobs:
       # it proves: every leg builds the SAME shape, so the digests
       # compare equal across kernels; nobody may assert the v3 label
       # on this binary - the release lane's tripwire owns that claim.
+      # The warning-denial law rides the env token (RUSTFLAGS is set on
+      # THIS command only): the alias's own -D warnings does not ride
+      # this plain cargo test either, and a warning in a lane that
+      # compiles is a failed lane (night-cybermaster-12, the
+      # determinism-certificate lane's own shape).
       - name: Build the certificate test binary (the cross-dialect seat)
         run: |
-          cargo test --locked --profile pro-linux-amd64-v3-musl \
+          RUSTFLAGS="-D warnings" cargo test --locked --profile pro-linux-amd64-v3-musl \
             --target x86_64-unknown-linux-musl --no-run \
             --message-format=json > cert-build.json
           CERT_BIN="$(jq -r 'select(.executable != null and
@@ -617,9 +622,11 @@ jobs:
           ./scripts/dev/bootstrap-ebpf.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      # The warning-denial law rides the env token here too (the
+      # witness leg's own comment above).
       - name: Build the certificate test binary (the host seat)
         run: |
-          cargo test --locked --profile pro-linux-amd64-v3-musl \
+          RUSTFLAGS="-D warnings" cargo test --locked --profile pro-linux-amd64-v3-musl \
             --target x86_64-unknown-linux-musl --no-run \
             --message-format=json > cert-build.json
           CERT_BIN="$(jq -r 'select(.executable != null and
