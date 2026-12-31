@@ -119,10 +119,10 @@ not a copy of the sibling's organization.
   action-gh-release) riding night-cybermaster-8's commit - the
   gate's designed behavior, named here so the pin movement reads
   in its own commit's diff.
-- A pre-existing yamllint warning rides maintenance.yml's line
-  549 (one space before a trailing comment where two are
-  preferred) - warning-level, CI passes with it, reported for the
-  estate's own hygiene pass.
+- The one yamllint warning the first pass reported (maintenance.yml's
+  checkout comment, one space short of the config's `comments`
+  rule) was fixed on the re-issued pass (night-cybermaster-10): the
+  full-tree yamllint sweep reads zero findings.
 - The CLI battery's A10 expectation prose describes a
   CLICOLOR_FORCE lane the capability ladder never honored -
   pre-existing prose, captured as it renders.

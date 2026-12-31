@@ -820,6 +820,16 @@ v11.0.0
 
 ### Fixed
 
+- **ci: the estate's last yamllint warning retires - the weekly
+  maintenance lane's queue-reset checkout comment rides the two-space
+  shape every other SHA pin carries (night-cybermaster-10).** The
+  re-issued estate audit found exactly one yamllint finding left in
+  the whole tree (maintenance.yml, the checkout pin's trailing
+  comment one space short of the config's `comments` rule) and
+  fixed it in place; the full-tree yamllint sweep now reads zero
+  warnings and zero errors, so the YAML lane is warning-clean the
+  way the Rust lanes are (a warning is a finding, never furniture).
+
 - **license: the -V report's License line returns to the one
   canonical SPDX form - the release probe's bytes were missing from
   the artifact (night-cyber-blade-11, the license-form audit's
