@@ -605,6 +605,15 @@ v11.0.0
 
 ### Changed
 
+- **registry: the logo's detached signature names its landing
+  (night-oQs-8).** The owner re-cut the `.asc` locally with the
+  documented command and pushed it as `08a2736` the same day; the
+  registry's status paragraph moves from the honest-absent window to
+  the live lane, with the verification shape spelled out (repo-pinned
+  key, throwaway keyring, `Good signature` on the pinned primary
+  through the SIGN-LOCAL subkey) and BRAND_ORIGIN.md's pointer reading
+  true again.
+
 - **identity: the official logo is replaced with the owner's
   upgraded pick (night-oQs-7, the owner's pre-LTS logo upgrade).**
   The owner's refined artwork (1254x1254, 847,243 bytes) lands as the

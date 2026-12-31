@@ -157,12 +157,17 @@ old `.asc` fails verification exactly as it should.
 The upgraded master of 2026-12-31 exercised exactly that law: the
 old `.asc` was withdrawn in the same change that replaced the PNG
 (a signature over the superseded bytes would fail against the new
-ones, which is the check working). The fresh signature is cut at
-the owner's local console with the same command after pulling this
-change, and lands in the repository as its own commit - until then
-this lane reads honestly absent, and
-[BRAND_ORIGIN.md](../BRAND_ORIGIN.md)'s pointer to the `.asc` reads
-true again the day it lands.
+ones, which is the check working). The fresh signature was cut at
+the owner's local console with the same command the same day and
+landed in commit `08a2736` - the lane is live again. It verifies
+against the repo-pinned bytes alone: import
+`assets/gpg/maintainer-9877FF11433117A3.asc` into a throwaway
+keyring, run the two commands above, and the answer is a `Good
+signature from "rezky_nightky (oxyzenQ)"` on the pinned primary
+`42A3798A67CAA831A6B3A9269877FF11433117A3` through the SIGN-LOCAL
+subkey `825D1B98FC8233A21FDF33266CB3A1E31A796990` - no keyserver
+trip. [BRAND_ORIGIN.md](../BRAND_ORIGIN.md)'s pointer to the `.asc`
+reads true.
 
 <!-- ZEJTRON-DISCLAIMER -->
 <!--
