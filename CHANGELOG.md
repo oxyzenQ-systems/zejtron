@@ -594,6 +594,28 @@ v11.0.0
 
 ### Changed
 
+- **doctor: the render lanes' duplicated helpers land one home each
+  (night-oQs-2, the depth audit's hygiene sweep).** A
+  normalized-body scan over the non-test tree found six groups of
+  exactly duplicated functions; the two that live in the doctor's
+  render lanes are retired here. The JSON lane carried private copies
+  of `write_array` and `write_opt_u64` beside the two evidence
+  serializer primitives whose own doc names them "the one array shape
+  every JSON lane shares" - the lane now imports them from
+  `evidence/json.rs`, and its submodules reach them through `super::`
+  the way they already reached `write_string`. And the five symptom
+  sections (cpu, disk, gpu, network, slow) each carried the same
+  five-line `render_verdict` - one shared renderer in `commands/doctor.rs`
+  now takes the verdict lines and owns the shape; the memory ledger
+  keeps its own renderer, whose absence verdict rides grey.
+  Behavior-identical by A/B on the host: every doctor document
+  (each symptom's text, JSON and raw lanes plus the readiness report)
+  renders the same key structure and the same verdict block before
+  and after; the only differences are the values the host decides
+  between two runs (load averages, tick deltas, socket counts) - the
+  same binary renders both sides of every one of them under idle and
+  under a CPU burner.
+
 - **gates: the test-tree discipline - every .rs test file under the
   single test/ tree, and a gate owns it (night-cybermaster-24, the
   reference's NIGHT-hunt-17 rule over zejtron's tree).** gate-keepers

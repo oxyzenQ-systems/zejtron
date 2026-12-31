@@ -45,7 +45,12 @@ use super::ebpf;
 use super::memory::exits::ExitLane;
 use super::{CheckResult, Summary};
 use crate::evidence::UnaccountedEntry;
-use crate::evidence::json::{write_string, write_unaccounted};
+// The serializer primitives ride from the evidence lane's one home
+// (night-oQs-2 retired the private copies of write_array and
+// write_opt_u64 that stood beside the ones their own doc names "the
+// one array shape every JSON lane shares"): this lane imports them
+// and the submodules reach them through `super::`, like write_string.
+use crate::evidence::json::{write_array, write_opt_u64, write_string, write_unaccounted};
 
 /// The one version number the doctor's automation lane pins: the
 /// JSON surface's own contract line. v2 (night-badass-6) moved the
@@ -81,36 +86,11 @@ fn write_pct(out: &mut String, pct: f64) {
     }
 }
 
-/// The array framing every writer below rides on: `[a,b,c]` with
-/// the closure emitting each element (the index is passed so the
-/// caller owns the comma).
-fn write_array(out: &mut String, items: usize, emit: impl Fn(&mut String, usize)) {
-    out.push('[');
-    for index in 0..items {
-        if index > 0 {
-            out.push(',');
-        }
-        emit(out, index);
-    }
-    out.push(']');
-}
-
 /// The string array: `["a","b"]`.
 fn write_str_array(out: &mut String, items: &[&str]) {
     write_array(out, items.len(), |out, index| {
         write_string(out, items[index]);
     });
-}
-
-/// The optional number: the value, or JSON null - the absent fact
-/// stays absent, never zero.
-fn write_opt_u64(out: &mut String, value: Option<u64>) {
-    match value {
-        Some(value) => {
-            let _ = write!(out, "{value}");
-        }
-        None => out.push_str("null"),
-    }
 }
 
 /// The optional fixed-point number, or JSON null.

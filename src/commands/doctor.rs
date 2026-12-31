@@ -315,6 +315,20 @@ fn check_build_metadata(git_hash: &str) -> CheckResult {
     }
 }
 
+/// The verdict block every symptom section shares: the green
+/// `Verdict:` heading, then one indented line per verdict sentence -
+/// the texts stay unwrapped, they are composed of the values the user
+/// came for. One shape for cpu, disk, gpu, network and slow
+/// (night-oQs-2 retired the five private copies of the same five
+/// lines); the memory ledger keeps its own renderer, whose absence
+/// verdict rides grey.
+pub(crate) fn render_verdict(verdict: Vec<String>, lines: &mut Vec<String>) {
+    lines.push(crate::output::ok_out("Verdict:"));
+    for line in verdict {
+        lines.push(format!("  {line}"));
+    }
+}
+
 #[cfg(test)]
 #[path = "../../test/commands/doctor/doctor_tests.rs"]
 mod tests;

@@ -205,7 +205,7 @@ pub(crate) fn render(sample: &SlowSample, raw: bool) -> String {
     delta::render_exits_overlay(&sample.exit_lane, &mut lines);
     render_findings(sample, &mut lines);
     render_unaccounted(sample, &mut lines);
-    render_verdict(sample, &mut lines);
+    super::render_verdict(verdict_lines(sample), &mut lines);
     if raw {
         render_raw(sample, &mut lines);
     }
@@ -383,13 +383,6 @@ fn render_unaccounted(sample: &SlowSample, lines: &mut Vec<String>) {
         crate::output::grey_out("[unaccounted]")
     ));
     lines.push(String::new());
-}
-
-fn render_verdict(sample: &SlowSample, lines: &mut Vec<String>) {
-    lines.push(crate::output::ok_out("Verdict:"));
-    for line in verdict_lines(sample) {
-        lines.push(format!("  {line}"));
-    }
 }
 
 /// The drill-down: the shared pair's verbatim bytes - the aggregate
