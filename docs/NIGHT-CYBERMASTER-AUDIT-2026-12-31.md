@@ -140,6 +140,23 @@ a planted stale sidecar re-resolution both answer as designed. The
 boot itself is CI's proof (no KVM on the box): the witnesses lane
 boots the image under KVM on every push.
 
+## 3c. The reference's missing walls, read law by law
+
+The re-issued pass compared zejtron's gate inventory against the
+zyntralium reference's and found seats the first pass had read as
+"the same discipline family" but that had no gate here. They land
+one commit each, each proven with planted probes:
+
+- The tracked-names gate (night-cybermaster-14, the reference's own
+  night-cybermaster-1 ported): the second wall behind .gitignore -
+  a git-TRACKED file may carry neither a secret name nor a junk
+  name, whatever path it took into the index. The ignore file gained
+  the reference's future-junk block (node_modules, .cache, the CMake
+  trees, compile_commands.json) and the remaining python classes at
+  the same time. Proven: twenty planted junk classes read ignored,
+  two forced junk adds and one forced secret add fail the gate with
+  the paths named, the staged ebpf-prebuilt object stays tracked.
+
 ## 4. Findings reported, not silently fixed
 
 - The release page was verified ALREADY GitHub-default via the

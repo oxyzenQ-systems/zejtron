@@ -69,6 +69,33 @@ v11.0.0
 
 ### Added
 
+- **gates: the tracked-names gate - the second wall behind
+  .gitignore, and the future junk classes ride the ignore file
+  (night-cybermaster-14, the zyntralium reference's gate ported).**
+  `.gitignore` stops a careless `git add`; the new section
+  `scripts/gates/check-tracked-names.sh` (gate-keepers section 24)
+  stops the path around it - `git add -f`, a rename, a tool writing
+  into the tree - by failing the wholesale run on the git-TRACKED
+  path itself, by name: no tracked file may carry a secret name
+  (.env, .secret, *.secret, secrets/, *.pem, *.key, the SSH keypair
+  families) or a junk name (target/, *.o except the staged
+  ebpf-prebuilt object, the python bytecode and cache classes, the
+  coverage dumps, the editor swap files, the IDE trees, every
+  toolchain's cache and build tree, the AI workdirs, the workspace
+  artifact directories). The two lists mirror `.gitignore` by
+  design. The ignore file gained the classes the reference carries
+  and zejtron lacked before the first file could fire: node_modules/,
+  .cache/, .eslintcache, *.tsbuildinfo, .direnv/, the CMake trees,
+  compile_commands.json, and the remaining python classes (*.pyo,
+  .hypothesis/, .tox/, .nox/, *.egg-info/, .venv/, venv/). Proven
+  with planted probes: twenty junk classes read ignored under
+  `git status --ignored`, two forced junk adds and one forced secret
+  add fail the gate with the paths named, and the staged
+  ebpf-prebuilt/zejtron-ebpf.o stays tracked and allowed. The
+  gate-keepers header, the workflow's section map and the CI estate
+  doc carry the new section (and the two sections the map had stopped
+  listing, 22 and 23).
+
 - **ci: the kernel witnesses grow a seventh leg - mainline 7.4, the
   frontier family witness (night-cybermaster-13, the owner's ask: a
   CI lane that runs the suites on kernel 7.4).** kernel.org was read

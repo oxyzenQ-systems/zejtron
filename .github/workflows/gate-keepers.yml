@@ -9,8 +9,8 @@
 # docs-only or workflow-only change never skips the gates that
 # police it.
 #
-# Checks performed by gate-keepers.sh (23 sections: the pre-commit
-# self-install seat, the shell quad, plus 21 numbered and lettered
+# Checks performed by gate-keepers.sh (24 sections: the pre-commit
+# self-install seat, the shell quad, plus 22 numbered and lettered
 # gates):
 #    0. Pre-commit hook self-install + the commit-msg trailer
 #       gate's fixture matrix (check-commit-trailers.sh --self-test)
@@ -32,6 +32,13 @@
 #   21. package size cap (the registry tarball measured against
 #       crates.io's documented upload cap - the 413 Payload Too
 #       Large class, night-cafe-mclaren-5)
+#   22. evidence hashes (the IP-EVIDENCE provenance record under
+#       its three hash lanes, the frozen master byte-identical)
+#   23. lane family filter tests (the lane-expiry predicate's
+#       synthetic queue shapes)
+#   24. tracked names (no git-TRACKED file carries a secret or
+#       junk name - the second wall behind .gitignore,
+#       night-cybermaster-14)
 #
 # Every tool below is installed and pinned - a check that silently
 # skips because its tool is missing is a check that does not exist.

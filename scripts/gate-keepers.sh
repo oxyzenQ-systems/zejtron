@@ -140,6 +140,14 @@
 #        b3sum- or python3-absent machines skip with the wholesale
 #        warning; the CI seat installs the pinned tool, so the freeze
 #        is enforced on every push)
+#   23.  Lane family filter tests (scripts/tests/lane-expiry-family-
+#        test.sh: the never-linger law's synthetic queue shapes judge
+#        the lane-expiry family predicate, the fail-closed age clock,
+#        and the expiry-comment JSON)
+#   24.  Tracked names (scripts/gates/check-tracked-names.sh: the
+#        second wall behind .gitignore - no git-TRACKED file may
+#        carry a secret name or a junk name, whatever path it took
+#        into the index; pure git + python3, the section never skips)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -704,6 +712,20 @@ if bash scripts/tests/lane-expiry-family-test.sh 2>&1; then
 	pass "23. the lane-expiry family predicate, age clock, and comment JSON hold"
 else
 	fail "lane family filter tests" "bash scripts/tests/lane-expiry-family-test.sh failed - the never-linger law's filter drifted from its proof battery"
+fi
+
+# ── 24. Tracked names (the .gitignore second wall) ─────────────────────────
+header "Tracked names (check-tracked-names.sh)"
+# night-cybermaster-14: the reference's second wall behind .gitignore -
+# no git-TRACKED file may carry a secret name or a junk name. .gitignore
+# stops a careless `git add`; this seat stops the path around it
+# (`git add -f`, a rename, a tool writing into the tree) by failing the
+# wholesale run on the tracked path itself, by name. Pure git + python3
+# - no tool to install, so the section never skips.
+if bash scripts/gates/check-tracked-names.sh; then
+	pass "24. tracked names"
+else
+	fail "24. tracked names" "a secret or junk name is tracked (scripts/gates/check-tracked-names.sh) - git rm --cached it; the .gitignore wall then owns it"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

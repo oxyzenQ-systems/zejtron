@@ -46,7 +46,7 @@ that silently skips behind a missing tool is a check that does not
 exist. The pins ride the release CDN directly - no api.github.com
 resolve sits in the install path, so the unauthenticated rate-limit
 failure class (a busy shared egress pool outliving any retry window)
-has no seat in the install steps. The 23 sections cover the shell quad, the workflow linters, TOML
+has no seat in the install steps. The 24 sections cover the shell quad, the workflow linters, TOML
 syntax, the repo-discipline gates (headers, permissions, emoji,
 language, the LOC caps), the pin-sync guards, the fuzz include law
 (section 18), and the documentation disclaimer's placement (section
@@ -70,7 +70,12 @@ and the build-time arm (`build/ebpf.rs`) auto-heals a stale lane for
 every local cargo build - but a heal inside a CI runner would leave the
 pushed manifest stale and the run green, which is exactly the gap
 section 16 closes: what the developer heals locally, CI verifies.
-Section 17 gives the actions-pin sweep its strict seat - the one place
+Section 24 (night-cybermaster-14, the zyntralium reference's gate
+ported) is the second wall behind `.gitignore`: no git-TRACKED file
+may carry a secret name or a junk name, whatever path it took into
+the index - `git add -f`, a rename, a tool writing into the tree -
+and the two lists mirror `.gitignore` by design (a pattern added there
+joins the gate in the same change). Section 17 gives the actions-pin sweep its strict seat - the one place
 where the network is always there and the `GITHUB_TOKEN` is native, so
 the freshness verdict upstream actually returns turns the push red (see
 Actions-Pin Health below).

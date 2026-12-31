@@ -110,10 +110,20 @@ id_ed25519*
 # .pytest_cache/, mypy writes .mypy_cache/ - the same class again
 # (a tool writing state beside tracked files with the invoking
 # user's ownership), so a lane that adopts the tool does not need
-# to adopt a new ignore line with it.
+# to adopt a new ignore line with it. The remaining python classes
+# ride the same wall (the zyntralium block): the stale bytecode
+# suffix, the hypothesis example store, the tox/nox env trees, the
+# egg-info and venv shapes.
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/
+*.pyo
+.hypothesis/
+.tox/
+.nox/
+*.egg-info/
+.venv/
+venv/
 
 # Editor swap state (the *.tmp class's live-editing twin): vim
 # writes .swp/.swo while a buffer is open, emacs writes #name#
@@ -143,6 +153,21 @@ skills/
 upload/
 tool-results/
 download/
+
+# Other toolchains' caches and build trees. None has a seat in the
+# project today; the wall goes up before the first file, not after it
+# (the zyntralium block, verbatim - night-cybermaster-14). The
+# tracked-names gate (scripts/gates/check-tracked-names.sh) carries
+# the same classes as its second wall.
+node_modules/
+.cache/
+.eslintcache
+*.tsbuildinfo
+.direnv/
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
 
 # Compiler objects (the stray-*.o class): a scratch build or a
 # test-lane compiler run can drop object files in the tree. The
