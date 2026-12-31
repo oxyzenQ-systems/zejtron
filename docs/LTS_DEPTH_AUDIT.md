@@ -287,8 +287,8 @@ gate-keepers 21/21, and the release timing sanity at noise level
 
 ### The CI watch, and the two reds it found
 
-The push's board ran to completion: 15 of 17 lanes green (CI, CodeQL
-+ triage, Gate-keepers, Miri, Proofs, Reproducible Release, Security
+The push's board ran to completion: 15 of 17 lanes green (CI,
+CodeQL + triage, Gate-keepers, Miri, Proofs, Reproducible Release, Security
 Audit, Supermassive, Alpine, Container E2E, E2E, Kernel Floor, Docs,
 Fuzz). Two lanes are RED - netrunner-night-C77's root leg and the
 cachyos witness - and both are PRE-EXISTING: the parent commit

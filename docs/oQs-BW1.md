@@ -1,5 +1,7 @@
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+-->
 
 # oQs-BW1 (oxyzenQ-systems Bot Work 1)
 
@@ -11,6 +13,7 @@ The answer is a tested address pool the bot curates, not a hardcoded
 default the tree prays for.
 
 Identity: **oQs-BW1** stands for **oxyzenQ-systems Bot Work 1**
+
 - the expansion rides the first mention of the name in every file that
 carries it, by the owner's standing law (the protocol was adopted by
 night-solid-defense-1 as the Sunday supply-chain sentinel's signature
@@ -152,6 +155,7 @@ The `getent hosts archive.ubuntu.com` canaries the DNS-hardening
 steps assert are diagnostic, not consumers: they test the runner's
 resolver path, not the mirror choice, and they stay. A future lane
 adopts the same way: swap the hardcoded address for a resolver call
+
 - no new machinery needed, that is the point of the pool.
 
 ## The honest edges

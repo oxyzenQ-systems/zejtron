@@ -46,7 +46,7 @@ that silently skips behind a missing tool is a check that does not
 exist. The pins ride the release CDN directly - no api.github.com
 resolve sits in the install path, so the unauthenticated rate-limit
 failure class (a busy shared egress pool outliving any retry window)
-has no seat in the install steps. The 26 sections cover the shell quad, the workflow linters, TOML
+has no seat in the install steps. The 27 sections cover the shell quad, the workflow linters, TOML
 syntax, the repo-discipline gates (headers, permissions, emoji,
 language, the LOC caps), the pin-sync guards, the fuzz include law
 (section 18), and the documentation disclaimer's placement (section
@@ -87,7 +87,11 @@ docs/RULES.md "CI Runtime Caps" is the rule's home. Section 26
 Python twin of the shell quad: `ruff check` + `ruff format --check`
 over every `.py` under `scripts/`, the rule set and line-length
 living in `.ruff.toml` as an explicit select (pinned findings only).
-Section 17 gives the actions-pin sweep its strict seat - the one place
+Section 27 (night-cybermaster-17, the zyntralium reference's docs
+seat) is the Markdown twin: markdownlint-cli2 over every `.md`
+outside the frozen records (CHANGELOG.md, docs/archive/), the repo's
+`.markdownlint.json` as the contract (line-length off, so the
+prose-heavy docs breathe). Section 17 gives the actions-pin sweep its strict seat - the one place
 where the network is always there and the `GITHUB_TOKEN` is native, so
 the freshness verdict upstream actually returns turns the push red (see
 Actions-Pin Health below).
@@ -254,6 +258,7 @@ discipline via the wholesale gate-keepers job instead.
 
 The `zejtron - CodeQL triage` workflow closes the standing false
 positive by rule, mechanically, right after each completed analysis
+
 - and doubles as the enforcement backstop if the scan-time exclusion
 in `.github/codeql/codeql-config.yml` is ever reverted. The
 cleartext-logging finding on the command render prints is a triaged
@@ -317,6 +322,7 @@ the tag names), and the publish job uploads straight after: the tag
 must match Cargo.toml's version (`scripts/dev/version-to.sh` is the
 bump tool), the `CRATES_IO_TOKEN` repository secret must be set (the
 cargo-side variable the lane derives from it is `CARGO_REGISTRY_TOKEN`
+
 - the mapping lives in the workflow), and an already-published version
 skips the upload instead of failing - the idempotency probe, because
 crates.io rejects duplicate versions and a re-pushed tag or re-run
@@ -476,6 +482,7 @@ musl-tools package any more. Triggers: every
 push - no path filter, no branch filter (the owner's unfiltered-CI
 simplification retired the estate-wide spelling; the filter's sync
 tax across every workflow cost more than the runner minutes it saved)
+
 - plus `workflow_dispatch`; the weekly schedule stays retired
 (night-improve-28). No pull_request trigger, because `zejtron - CI`
 owns PRs.
@@ -621,6 +628,7 @@ report mode: the init reports the floor direction instead of
 gating the identity, and the payload's exit code is the verdict.
 The lane runs the OPERATOR'S OWN INSTRUMENT
 (`scripts/sandbox/zejtron-sandbox.sh --kernel SUITE --battery`)
+
 - the same entrypoint, packer, and init as the local twin, so CI
 cannot drift from the operator's tool: they are one code path.
 The witness cache (the suite's GA kernel deb, the base tarball,
@@ -677,6 +685,7 @@ REAL load worker driving the kernel surfaces zejtron reads: process
 exec/exit churn, loopback socket state, file create/write/rename/
 unlink). Every invocation is sampled on a 2 ms cadence from /proc
 (VmRSS and utime+stime), and the run verifies twelve contract rows
+
 - the observer gate (`doctor --attach` rc), the cold wall clock and
 RSS, the warm median wall, the operational RSS peak, the RSS leak
 slope per run, the per-run CPU cost, the exit-code law (sig's 0|1

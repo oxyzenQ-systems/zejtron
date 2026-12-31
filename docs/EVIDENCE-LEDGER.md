@@ -5,7 +5,7 @@
 
 # The Evidence Ledger Specification
 
-**Evidence Ledger Specification v5**
+> **Evidence Ledger Specification v5**
 
 This document is the citable definition of the Evidence Ledger
 output format - the block structure zejtron prints for every
@@ -191,8 +191,8 @@ format's contract with machines and with courtrooms.
 1. **UTC everywhere, explicitly marked.** Every timestamp is
    Coordinated Universal Time rendered as civil time
    (`YYYY-MM-DD HH:MM:SS`). The FIRST timestamped row of a report
-   carries the literal suffix ` (UTC)` - one declaration for the
-   whole column; every row after it stays bare. A row whose time
+   carries the literal `(UTC)` suffix behind one space - one
+   declaration for the whole column; every row after it stays bare. A row whose time
    is absent renders `unknown`. No local time, no implicit zone,
    no guessed time.
 
@@ -432,6 +432,7 @@ the same envelope family, never across them.
 Evidence Ledger Specification v4 (Frozen) is the pre-v5 contract,
 citable verbatim: identical to this document except section 5,
 where v4's runs row was `{"cmd": "..." | null, "unit": "..." | null}`
+
 - v5 (night-lts-p1, the audit's R-7) grew the row the typed
 `container` object (the runtime word and the container id the
 cgroup names, `null` when none), the only delta, additive and
@@ -482,8 +483,8 @@ was `1`, and no other field differed. The text grammar (section
 - No tier outside the four appears anywhere in the report.
 - The block shape matches section 2, byte for byte, in the plain
   rendering.
-- Timestamps are UTC civil time with the first-row ` (UTC)`
-  declaration; absent times render `unknown`.
+- Timestamps are UTC civil time with the first-row `(UTC)`
+  declaration behind one space; absent times render `unknown`.
 - Two runs over an unchanged host produce identical bytes.
 - A piped or redirected report contains zero escape bytes.
 - The Unaccounted block is present; empty prints

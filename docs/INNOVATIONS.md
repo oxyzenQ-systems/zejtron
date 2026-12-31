@@ -157,6 +157,7 @@ lies. night-frontier-Z2 freezes the
 range itself: the .BTF sections of two REAL GA kernels (the floor's
 jammy 5.15.0-25 and noble 6.8.0-31) are committed whole under
 `corpus/btf/` and their derived walk tables are pinned slot by slot
+
 - including the disagreement (f_path 16 -> 152, f_inode 32 -> 168,
 task_struct.files 2928 -> 3080), so a parser change that would
 misread either dialect fails the suite on every host, forever.
@@ -1479,6 +1480,7 @@ independent verification path instead of only the tool's own
 answer. The close is ONE additive row, the section's LAST line -
 `Introspect:  bpftool map dump pinned /sys/fs/bpf/zejtron/stats
 (one invocation per map pin; every estate map answers verbatim)`
+
 - host-independent like the Probes row (the hint is the binary's
 own contract: where IT pins, standing even while the estate is
 absent - the Pins row above names the absence), the pin path

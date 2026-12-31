@@ -14,6 +14,7 @@ In the interest of fostering an open, professional, and rigorous engineering env
 `oxyzenQ-systems` operates on a philosophy of **"Boring and Serious"** engineering. We value technical precision, honest discussion, and high-quality code over hype or drama.
 
 Examples of behavior that contributes to a positive environment:
+
 * Demonstrating empathy and kindness toward other people.
 * Being respectful of differing opinions, viewpoints, and experiences.
 * Giving and gracefully accepting constructive feedback.
@@ -21,6 +22,7 @@ Examples of behavior that contributes to a positive environment:
 * Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience.
 
 Examples of unacceptable behavior:
+
 * The use of sexualized language or imagery, and unwelcome sexual attention or advances.
 * Trolling, insulting or derogatory comments, and personal or political attacks.
 * Public or private harassment.

@@ -159,6 +159,12 @@
 #        an EXPLICIT select - pinned findings only; --fix-all runs
 #        ruff check --fix and ruff format. The shebang/executable
 #        parity section 7 already owns repo-wide is not repeated)
+#   27.  Markdown lint (markdownlint-cli2 on every .md outside the
+#        frozen records - CHANGELOG.md and docs/archive/ - the repo
+#        .markdownlint.json contract: MD013 line-length off so the
+#        prose-heavy docs breathe; the docs-tidying twin of the
+#        yamllint lane, the zyntralium reference's 5b seat.
+#        --fix-all runs the fixer and re-checks)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -796,6 +802,38 @@ if [ -n "$PY_FILES" ]; then
 	fi
 else
 	pass "26. Python lint + format (ruff: no .py files found)"
+fi
+
+# ── 27. Markdown lint (markdownlint-cli2, repo .markdownlint.json) ──────────
+header "Markdown lint (markdownlint-cli2)"
+# night-cybermaster-17: docs tidying - every .md outside the frozen
+# records must pass the repo's markdownlint config (.markdownlint.json,
+# MD013 line-length disabled so the prose-heavy docs breathe). The same
+# shape yamllint carries for YAML and ruff carries for Python: one
+# linter, one config, one gate. CHANGELOG.md and docs/archive/** are
+# frozen history (the keepachangelog format's repeated headings and
+# mixed list styles are the format's own shape, not lint debt). Skips
+# with a warning when markdownlint-cli2 is not on PATH (local machines
+# without node); CI installs it pinned (gate-keepers.yml).
+MD_LINT_ARGS=(
+	'**/*.md' '!CHANGELOG.md' '!docs/archive/**'
+	'!target/**' '!ebpf/target/**' '!node_modules/**'
+)
+if command -v markdownlint-cli2 >/dev/null 2>&1; then
+	MD_OK=0
+	if $FIX_ALL; then
+		markdownlint-cli2 --fix "${MD_LINT_ARGS[@]}" 2>&1 || MD_OK=1
+	fi
+	# The plain run is also the re-check after a fix: an auto-fix may
+	# not resolve everything.
+	markdownlint-cli2 "${MD_LINT_ARGS[@]}" 2>&1 || MD_OK=1
+	if [ "$MD_OK" -eq 0 ]; then
+		pass "27. Markdown lint (markdownlint-cli2)"
+	else
+		fail "27. Markdown lint" "markdown issues found (run ./scripts/gate-keepers.sh --fix-all to auto-fix where possible)"
+	fi
+else
+	warn_skip "27. Markdown lint (markdownlint-cli2 not installed - npm install -g markdownlint-cli2)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

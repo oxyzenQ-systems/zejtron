@@ -261,6 +261,7 @@ EXPECTED=$(awk '{print $1}' project-vX.Y.Z-linux-amd64-v3-musl.tar.gz.shake256)
 ```
 
 Replace `project-vX.Y.Z-linux-amd64-v3-musl` with the actual archive name
+
 - the release matrix ships exactly two shapes:
 `zejtron-vX.Y.Z-linux-amd64-v3-musl`,
 `zejtron-vX.Y.Z-linux-amd64-v4-musl` (the x86-64-v3/v4 microarch

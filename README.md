@@ -138,6 +138,7 @@ If your infrastructure runs on ARM64, ppc64le, or RISC-V, the source is pure Rus
 ```sh
 ./scripts/package/install-on-my-machine.sh
 ```
+
 Detects the x86-64 level, builds the release tier, and installs to `/usr/bin`. Linux amd64 with rust required.
 
 ### Install from a release
@@ -153,6 +154,7 @@ sha512sum --check "zejtron-${TAG}-${SHAPE}.tar.gz.sha512sum"
 tar -xzf "zejtron-${TAG}-${SHAPE}.tar.gz"
 install -Dm755 zejtron "$HOME/.local/bin/zejtron"
 ```
+
 Each release ships SHA-512, BLAKE3, SHAKE256, and a GPG signature. See [Release Verification](#release-verification).
 
 ### Install from crates.io
@@ -160,6 +162,7 @@ Each release ships SHA-512, BLAKE3, SHAKE256, and a GPG signature. See [Release 
 ```sh
 cargo install zejtron --locked
 ```
+
 The registry lane ships the full eBPF binary (maintainer-built object in `ebpf-prebuilt/`). No nightly, no bpf-linker on the target. The eBPF support is unconditional; no feature opt-out exists.
 
 One expectation to carry before checking provenance on a registry install: `zejtron sig` there answers 5/6 depths with verdict TAMPERED, exit 1 - by design, never a defect. A registry tarball carries no `.git`, so the D5 commit-signature depth finds no VCS evidence to verify; every artifact-byte depth passes (D4 included - the probe object rides inside the binary). The 6/6 AUTHENTIC lane is the release tarball plus its GPG signature; the contract is written once in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md).
@@ -170,7 +173,9 @@ One expectation to carry before checking provenance on a registry install: `zejt
 ./scripts/setup.sh               # full bring-up + self-test
 ./scripts/setup.sh --skip-heavy  # bootstrap + build + self-test only
 ```
+
 Or the classic path:
+
 ```sh
 git clone https://github.com/oxyzenQ-systems/zejtron
 cd zejtron
@@ -187,6 +192,7 @@ The eBPF event lane ships in every binary. No program loads until you attach.
 ./scripts/dev/bootstrap-ebpf.sh   # once per machine, for source builds
 cargo pro-linux-amd64-v3-musl     # source-builds and embeds the object
 ```
+
 The build cross-compiles `ebpf/` (pure Rust, aya-ebpf) into thirteen program entrypoints (the eight core probes plus the capability-gated off-path set, five entrypoints across four capabilities - the folio-line dirty anchor is dialect-selected at attach, so a given attach plants at most twelve): `sched_process_exec`, `inet_sock_set_state`, `vfs_open`, `vfs_writev`, `vfs_unlink`, `vfs_rename`, `sched_process_exit`, and the `raw_syscalls/sys_enter` write probe. The nightly toolchain and bpf-linker are build-time prerequisites only. Runtime requires kernel 5.15+, lockdown inactive, and `CAP_BPF` + `CAP_PERFMON` for attach. Attach verifies every struct offset against the host's vmlinux BTF, refuses on missing members, and knows the anonymous unions modern kernels use (6.18's `struct file` carries `f_path` inside one). The fd-walk offsets are parsed from BTF at attach and written whole into the offsets map. The unlink probe's `vfs_unlink` dentry argument position is scanned out of the same BTF - the signature moved its dentry across the floor, so the position is per-host data, never a compiled guess - and the rename probe walks `renamedata.old_dentry` at its BTF-derived offset - and since
 night-frontier-Z13 the destination name too: `renamedata.new_dentry` -> `dentry.d_name` ->
 `qstr.name`, three more BTF-derived offsets (the corpus pins new_dentry itself moving: 40 on the
@@ -197,6 +203,7 @@ name into the record's tail - the forensic pair's "where did it go" beside "who 
 sudo zejtron doctor --attach   # plant the probes
 sudo zejtron doctor --detach   # the sledgehammer: unpin everything, idempotent
 ```
+
 After `--attach`, the process may exit. The pinned links keep programs attached; the pinned maps keep data. `--detach` sweeps the whole pin estate (legacy pins, foreign entries) — no manual `rm` is ever needed. Both verbs are quiet by default: the attach answers with one line whose counts speak this host's planted pins — one vectorized-write arm, the capabilities that rode — `eBPF probes attached successfully (10 programs, 10 links, 8 maps; off-path truth: splice+memory-backed). Lazy Camera is now recording.` on the recorded example host, and the detach with the real unpin count `eBPF probes detached (28 pins removed).` on that same host (always the attach line's own arithmetic: programs plus links plus maps planted); run either with `-v` when you want the full report instead (every probe by name, the BTF verification claims, the whole planted pin list). The Lazy Camera architecture is exactly this: the kernel records into bounded rings, nothing streams to userspace, and the CLI wakes only to drain the window it was asked for, then exits. The doctor's `[eBPF]` section carries the camera's posture: `Mode: Lazy Camera (Kernel: recording | CLI: asleep)`.
 
 ### Usage

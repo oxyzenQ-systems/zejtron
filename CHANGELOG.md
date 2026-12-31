@@ -594,6 +594,41 @@ v11.0.0
 
 ### Changed
 
+- **docs: the Markdown tree gets its tidying gate - markdownlint
+  lands with the reference's contract (night-cybermaster-17).**
+  `scripts/gate-keepers.sh` section 27 runs markdownlint-cli2 over
+  every `.md` outside the frozen records (CHANGELOG.md and
+  docs/archive/ - the keepachangelog format is its own shape), the
+  repo's `.markdownlint.json` as the contract (line-length off, so
+  the prose-heavy docs breathe); the CI lane installs the linter
+  pinned at 0.18.1 (the runner ships node). The tree had never been
+  linted by it: fifty-three findings over eighteen files on the
+  first run, every one closed. The bulk was whitespace (lists and
+  fences without their blank lines - the fixer's work, blank lines
+  only); the rest were real defects worth naming: the oQs-BW1
+  protocol page carried its SPDX header as two rendered H1
+  headings (now the house HTML comment); the eBPF lifecycle's
+  second item ended in a lone `-` on its own line - a setext
+  underline that rendered the whole "The kernel records" item as a
+  giant H2 on GitHub (joined to its clause); the scripted-drain
+  block sat at column zero between lifecycle items 3 and 4, so the
+  list restarted and the "4." was no list's item (re-indented into
+  item 3, the list 1-4 continuous); two kickers that faked headings
+  with bold text became blockquote kickers; a lone escaped email
+  became a real mailto autolink; the signature-assets indented
+  command block is fenced; three headings that skipped a level were
+  normalized; one prose line that began with a list marker (parsed
+  as a list mid-sentence) was rewrapped; nine bare `$` prompts in
+  USAGE.md were dropped (commands without output). Three fixes the
+  fixer wanted and were refused by hand: the commercial license's
+  dollar amounts in bold trip a false positive on paired dollar signs
+  - the legal text keeps its bytes behind a file-level MD037
+  exemption with the reason told; and two spec literals that begin
+  with a space (` (UTC)`, the ledger's suffix) were reworded to name
+  the space instead of losing it. RULES.md's Code Quality section,
+  the CI estate doc, the workflow's section map, this record and the
+  night's record carry the new section.
+
 - **gates: the Python tree gets its lint-and-format gate - ruff
   lands with the reference's contract (night-cybermaster-16).**
   `scripts/gate-keepers.sh` section 26 runs `ruff check` and

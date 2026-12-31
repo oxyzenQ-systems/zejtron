@@ -6,7 +6,7 @@
 # Supply-Chain Audit: PolinRider Posture (2026-12-10)
 
 Audited-by: rezky_nightky (oxyzenQ)
-&lt;130107241+oxyzenQ@users.noreply.github.com&gt;
+<130107241+oxyzenQ@users.noreply.github.com>
 Scope: `oxyzenQ-systems/zejtron` @ `main` (`efbd0a6cee`), both
 repository rulesets, the maintenance automation lane, and every
 tracked lockfile. Method: mechanical only - the scan commands and

@@ -9,8 +9,8 @@
 # docs-only or workflow-only change never skips the gates that
 # police it.
 #
-# Checks performed by gate-keepers.sh (26 sections: the pre-commit
-# self-install seat, the shell quad, plus 24 numbered and lettered
+# Checks performed by gate-keepers.sh (27 sections: the pre-commit
+# self-install seat, the shell quad, plus 25 numbered and lettered
 # gates):
 #    0. Pre-commit hook self-install + the commit-msg trailer
 #       gate's fixture matrix (check-commit-trailers.sh --self-test)
@@ -45,6 +45,9 @@
 #   26. Python lint + format (ruff check + ruff format --check over
 #       scripts/**/*.py, the repo .ruff.toml contract -
 #       night-cybermaster-16)
+#   27. Markdown lint (markdownlint-cli2 on every .md outside the
+#       frozen records, the repo .markdownlint.json contract -
+#       night-cybermaster-17)
 #
 # Every tool below is installed and pinned - a check that silently
 # skips because its tool is missing is a check that does not exist.
@@ -120,6 +123,14 @@ jobs:
           codespell --version
           ruff --version
           actionlint --version
+
+      # night-cybermaster-17: markdownlint-cli2 for the docs-tidying
+      # gate - a node-based markdown linter that reads .markdownlint.json
+      # (the runner image ships node; the reference's pinned version).
+      - name: Install markdownlint-cli2 (pinned v0.18.1)
+        run: |
+          npm install -g markdownlint-cli2@0.18.1
+          markdownlint-cli2 --version
 
       - name: Install b3sum (pinned 1.8.7)
         run: |

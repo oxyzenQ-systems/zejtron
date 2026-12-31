@@ -46,6 +46,7 @@ they pass through - `[measured]` displays as `easured]`, while
 they do not start with `m`. If you see `easured]` in captured
 output, a diff, or a grep result, verify the bytes before editing
 (`python3 -c "print(open('<file>','rb').read().count(b'[measured]'))"`)
+
 - the file is almost certainly correct and your capture pipeline is
 lying. A global "fix" of `easured]` across this tree would corrupt
 seventy-plus correct sites in source, tests, and docs in one commit.

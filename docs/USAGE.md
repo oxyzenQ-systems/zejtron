@@ -131,7 +131,7 @@ directory entry names anymore.
 **Run:**
 
 ```console
-$ sudo zejtron doctor --symptom ram
+sudo zejtron doctor --symptom ram
 ```
 
 **Read the evidence.** The symptom lane walks four classes of
@@ -146,7 +146,7 @@ residual, and each lands in its own section:
 - **The memory deltas** - the charge/discharge between samples, so a
   slow leak shows as a direction, not a number.
 - **Deleted-but-open files** - `/proc/*/fd` targets ending in
-  ` (deleted)`: the inode is unlinked, the pages are still resident
+  `(deleted)` behind one space: the inode is unlinked, the pages are still resident
   because a process still holds the descriptor.
 - **memfd files** - in-memory files (`memfd:` targets) whose pages
   ride the holder: the QC classic is a `memfd:pulseaudio (deleted)`
@@ -163,6 +163,7 @@ VRAM question the same way: a **Per-process GPU memory** ranking
 read from the drm fdinfo the kernel exports per open device fd
 (`drm-memory-vram`, `drm-memory-gtt`), largest consumer first. The
 verdict ladder never mistakes a device-node holder for a consumer
+
 - systemd holds the card on every desktop for seat management and
 renders as a holder count, not as "the GPU is held by systemd";
 when the driver exports no per-process numbers, the report says
@@ -177,8 +178,8 @@ it.
 **Run.** One privileged step to arm the camera, then the question:
 
 ```console
-$ sudo zejtron doctor --attach
-$ zejtron why /etc/hosts --since 60s
+sudo zejtron doctor --attach
+zejtron why /etc/hosts --since 60s
 ```
 
 **Read the evidence.** With the probe live, the Changes section
@@ -207,15 +208,16 @@ is there - or something is there and nobody admits to it.
 **Run:**
 
 ```console
-$ zejtron port 443
-$ zejtron port --listen
-$ zejtron port --all --numeric
+zejtron port 443
+zejtron port --listen
+zejtron port --all --numeric
 ```
 
 **Read the evidence.** `port 443` answers the direct question: who
 owns the port, if anyone. `--listen` narrows to listening and bound
 sockets (it excludes `--all` - the two ask opposite questions).
 `--all --numeric` shows every parsed socket without name resolution
+
 - the fast, truthful view. Leftover states tell their own story: a
 `FIN_WAIT2` row is a connection remnant, not a listener - the peer
 left first and the local side is waiting out the clock.
@@ -244,9 +246,9 @@ deleted-but-open files with their holder pids; the disk symptom gives
 the pressure picture):
 
 ```console
-$ sudo zejtron doctor --symptom ram
-$ zejtron touch /path/to/the/deleted/file
-$ zejtron holds /path/to/the/deleted/file
+sudo zejtron doctor --symptom ram
+zejtron touch /path/to/the/deleted/file
+zejtron holds /path/to/the/deleted/file
 ```
 
 **Read the evidence.** `touch` is the inspector's touch: it modifies

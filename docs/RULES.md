@@ -124,6 +124,7 @@ loudly. The cap is a maximum, and the estate's sanctioned floor for
 that maximum is **10 minutes**: below it, a cap kills honest work on
 runner jitter rather than on real failures (the former
 "measured wedge-detector" class of five-minute caps is retired whole
+
 - night-cybermaster-15, the zyntralium reference's law).
 
 The estate ceiling is **15 minutes** (the owner's commit-driven CI
@@ -208,6 +209,11 @@ contract, gate-keepers section 26). The bytecode-guard import blocks
 (`sys.dont_write_bytecode = True` set before the imports by design,
 docs/MAINTENANCE.md's root-owned `__pycache__` class) carry their
 E402 exemption told once per file.
+
+Every Markdown file outside the frozen records (CHANGELOG.md,
+docs/archive/) passes `markdownlint-cli2` against the repo's
+`.markdownlint.json` (gate-keepers section 27). The frozen records
+keep their bytes; the keepachangelog format is its own shape.
 
 ### The warning-denial law (warning = failed)
 

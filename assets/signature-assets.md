@@ -123,9 +123,11 @@ the same role `docs/VERIFY_RELEASE.md` documents for the tarball
 lanes). The signature binds the exact tracked PNG bytes at commit
 time, and its verification needs only the repo-pinned key:
 
-    gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify assets/zejtron-original-logo-2026.png.asc \
-                 assets/zejtron-original-logo-2026.png
+```sh
+gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
+gpg --verify assets/zejtron-original-logo-2026.png.asc \
+             assets/zejtron-original-logo-2026.png
+```
 
 A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
 primary fingerprint

@@ -55,7 +55,7 @@ What the freeze does NOT mean:
   the owner's hand (see
   [docs/workflow/about-ci.md](workflow/about-ci.md)).
 
-### The Architecture Scope (The AMD64 Baseline)
+## The Architecture Scope (The AMD64 Baseline)
 
 The freeze applies to the x86_64 (amd64) architecture. It is the
 only shape zejtron compiles, ships, and verifies end-to-end: the

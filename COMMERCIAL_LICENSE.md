@@ -3,6 +3,14 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
+<!-- markdownlint-disable MD037 -->
+<!--
+  The two price-move paragraphs bold dollar amounts inside paragraphs
+  that carry paired dollar signs; markdownlint's emphasis scan reads
+  the paired dollars as a broken emphasis (a false positive,
+  night-cybermaster-17). The legal text keeps its bytes.
+-->
+
 # zejtron Commercial License
 
 zejtron is dual-licensed:

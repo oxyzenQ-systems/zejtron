@@ -170,6 +170,17 @@ one commit each, each proven with planted probes:
   first run, all closed with the gate; the bytecode-guard import
   blocks keep their design and carry the E402 exemption told once per
   file.
+- The Markdown tidying gate (night-cybermaster-17, the reference's
+  docs seat with its `.markdownlint.json` contract): fifty-three
+  findings over eighteen files on the first run, every one closed.
+  Most were whitespace; the rest were real rendering defects - a
+  lone `-` line that turned the eBPF lifecycle's second item into a
+  giant setext H2, a protocol page whose SPDX header rendered as
+  two H1 headings, a lifecycle list that restarted at 4, heading
+  levels that skipped, a mid-sentence line that parsed as a list.
+  Three fixes were refused by hand where the fixer would have
+  changed meaning (the license's dollar amounts, two spec literals
+  that begin with a space).
 
 ## 4. Findings reported, not silently fixed
 

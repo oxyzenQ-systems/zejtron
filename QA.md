@@ -36,6 +36,7 @@ publish lane (crates-io.yml) is the CI arm; the owner cuts the
 actual release.
 
 ## Q3 - Why do the commits read "Internal research: ..." instead of
+
 conventional commits (feat:/fix:)?
 
 Because this repository is a research workspace, not a product
