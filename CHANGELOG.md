@@ -1115,6 +1115,17 @@ v11.0.0
 
 ### Fixed
 
+- **test: the hostile-comm pin waits for the exec's comm to land
+  (night-oQs-4).** The pin night-oQs-3 added read the child's name
+  the instant `spawn()` returned; the kernel sets an exec's new comm a
+  beat after the exec wakes a vfork-style parent (musl's
+  `posix_spawn`), so under a loaded suite the read could race it and
+  see the spawning thread's own comm - green alone, red once in the
+  full run. The pin now polls until the hostile comm is in place
+  (bounded to one second) before it asserts; the product reads names
+  long after the fact and never races that window. Five runs under
+  two CPU burners: five green.
+
 - **security: the event lanes' attribution joins the zero-escape law -
   a hostile process comm no longer reaches the event rows raw
   (night-oQs-3).** The CWE-150 pass (night-total-lts-3) neutralized

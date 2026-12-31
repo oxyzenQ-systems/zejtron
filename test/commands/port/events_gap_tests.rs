@@ -157,9 +157,27 @@ mod live {
             .arg("30")
             .spawn()
             .unwrap();
-        let name = crate::system::status_name(child.id()).expect("a live child names");
+        // The kernel sets the exec's new comm a beat after the exec
+        // wakes a vfork-style parent (musl's posix_spawn), so the pin
+        // waits for the hostile comm to land before it reads the name
+        // - under a loaded suite the read could race it and see the
+        // spawning thread's own comm. The product reads names long
+        // after the fact and never races this window.
+        let mut landed = None;
+        for _ in 0..200 {
+            let current = crate::system::status_name(child.id());
+            if current
+                .as_deref()
+                .is_some_and(|name| name.starts_with("sleep"))
+            {
+                landed = current;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
         let _ = child.kill();
         let _ = child.wait();
+        let name = landed.expect("the hostile comm lands within a second");
         assert!(
             !name.contains('\u{1b}'),
             "raw control bytes reached the row: {name:?}"
