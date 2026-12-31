@@ -52,7 +52,7 @@ pub(super) fn port_report_json(
     let needs_exit_ring = events.is_some_and(|events| {
         events
             .iter()
-            .any(|event| event_pid_name(event.pid).is_none() && event.comm[0] == 0)
+            .any(|event| crate::system::status_name(event.pid).is_none() && event.comm[0] == 0)
     });
     let exits = if needs_exit_ring {
         match crate::ebpf::ringbuf::drain_proc_exits() {
@@ -289,7 +289,7 @@ pub(super) fn port_report_json_with_exits(
                 let Some(proto) = protocol_family_label(event.protocol, event.family) else {
                     continue;
                 };
-                let Some(name) = event_pid_name(event.pid) else {
+                let Some(name) = crate::system::status_name(event.pid) else {
                     // The record's own comm first (night-frontier-Z8,
                     // D5): the parity arm of the text lane's ladder -
                     // the acting task's own name, read by the same
@@ -508,15 +508,6 @@ fn unavailability_parts(
     }
     let (reason, hint) = lane_reason(lane_down.unwrap_or(LaneUnavailable::NotAttached));
     (reason, Some(hint))
-}
-
-/// The process name for an event's pid at render time - the same
-/// /proc/<pid>/status Name read the text section's attribution uses.
-/// `None` counts toward the unaccounted block.
-fn event_pid_name(pid: u32) -> Option<String> {
-    let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
-    let line = status.lines().find(|l| l.starts_with("Name:"))?;
-    line.split_whitespace().nth(1).map(ToOwned::to_owned)
 }
 
 #[cfg(test)]

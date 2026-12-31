@@ -141,6 +141,33 @@ mod live {
     }
 
     #[test]
+    fn a_hostile_comm_process_is_attributed_neutralized() {
+        use crate::test_tempdir::TempDir;
+        // A local process controls its own comm byte for byte, and
+        // the live event attribution renders it. The kernel copies an
+        // executed file's basename into comm at exec, so a copy of
+        // sleep named with ESC is the hostile shape prctl(PR_SET_NAME)
+        // produces - no libc call needed here (night-oQs-3: the port
+        // lanes' private reader predated the CWE-150 pass and rode
+        // the bytes raw into the event rows).
+        let directory = TempDir::new().unwrap();
+        let hostile = directory.path().join("sleep\u{1b}[31mX");
+        std::fs::copy("/bin/sleep", &hostile).expect("/bin/sleep: the pin's hostile-comm vehicle");
+        let mut child = std::process::Command::new(&hostile)
+            .arg("30")
+            .spawn()
+            .unwrap();
+        let name = crate::system::status_name(child.id()).expect("a live child names");
+        let _ = child.kill();
+        let _ = child.wait();
+        assert!(
+            !name.contains('\u{1b}'),
+            "raw control bytes reached the row: {name:?}"
+        );
+        assert!(name.starts_with("sleep\\u{1b}"), "{name:?}");
+    }
+
+    #[test]
     fn empty_window_says_so_honestly() {
         let section = format_event_section(&[], Duration::from_secs(300), false, None, None, None);
         assert!(section.contains("Changes in the last 5m:"));

@@ -76,6 +76,20 @@ fn a_sixteen_byte_comm_renders_whole_and_lossy() {
 }
 
 #[test]
+fn a_comm_carrying_control_bytes_renders_the_escape_form() {
+    // The comm is the process's own string: a prctl(PR_SET_NAME) can
+    // pack escape bytes into it, and the post-mortem rows render the
+    // comm - so it rides the terminal-safety neutralizer at this
+    // boundary (night-oQs-3: the exit-ring path postdated the
+    // CWE-150 pass and never rode it). Honest names stay
+    // byte-identical; a control byte renders as its escape form.
+    let comm = comm_bytes("\u{1b}[31mevil");
+    assert_eq!(comm_string(&comm), "\\u{1b}[31mevil");
+    assert!(!comm_string(&comm_bytes("\u{1b}PWNED")).contains('\u{1b}'));
+    assert_eq!(comm_string(&comm_bytes("honest-name")), "honest-name");
+}
+
+#[test]
 fn the_window_keeps_the_fresh_slice_and_sorts_ascending() {
     // Against the live monotonic clock: the ancient stamps fall
     // outside the five-second window, the fresh ones stay, and the

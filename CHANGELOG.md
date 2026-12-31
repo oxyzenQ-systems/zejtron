@@ -1115,6 +1115,34 @@ v11.0.0
 
 ### Fixed
 
+- **security: the event lanes' attribution joins the zero-escape law -
+  a hostile process comm no longer reaches the event rows raw
+  (night-oQs-3).** The CWE-150 pass (night-total-lts-3) neutralized
+  the four `Name:` readers of its day; the port lanes' live event
+  attribution (`event_pid_name`, two private copies, born three days
+  before that pass) and the exit-ring comm shaper (`comm_string`,
+  the post-mortem work that came after) never rode it. A local
+  process controls its own comm byte for byte, and `event_row`
+  formats the attributed name into the text row - so a
+  `prctl(PR_SET_NAME)` carrying escape bytes forged the evidence
+  stream on the port event rows, on every record-comm and exit-ring
+  `[observed]` row across the file lanes, and on the doctor's exits
+  section. Proven on the host before the fix: a live child whose
+  comm carries ESC was attributed as `sleep<ESC>[31mX`, and
+  `comm_string` returned the raw ESC. Now the live name rides
+  `system::status_name` - `/proc/<pid>/status` through
+  `read_status_name`, the whole neutralized Name the owner rows
+  already read (one name source; the port lanes' two copies graduate
+  into `system/` as the module's own law provides) - and
+  `comm_string`, the one boundary every record-comm and exit-ring
+  row crosses, runs the terminal-safety neutralizer. Honest names
+  stay byte-identical; a control byte renders as its printable
+  `\u{1b}` escape form, in the text rows and in the JSON rows alike
+  (the convention the Name readers already carry). The two pins
+  failed on the pre-fix tree and pass now: a real hostile-comm
+  child attributed neutralized, and the comm shaper's escape form.
+  `SECURITY.md` carries the law's new seat.
+
 - **update: the release-tag gate reaches the law its own doc claimed -
   C1 controls and escape-shaped tags are refused fail-closed
   (night-oQs-1).** `tag_is_safe` read raw bytes and refused only C0

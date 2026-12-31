@@ -50,16 +50,6 @@ fn event_time_of_day(event: &SockEvent, offset: Option<i128>) -> String {
     crate::info::clock::time_of_day_with_offset(event.timestamp_ns, offset)
 }
 
-/// The process name for a pid at render time, from the same
-/// `/proc/<pid>/status` Name: field the snapshot's owner lines read -
-/// one name source, two surfaces. `None` when the process is gone or
-/// hidden: that event counts toward the unaccounted block.
-fn event_pid_name(pid: u32) -> Option<String> {
-    let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
-    let line = status.lines().find(|l| l.starts_with("Name:"))?;
-    line.split_whitespace().nth(1).map(ToOwned::to_owned)
-}
-
 /// One event row: the [event] tag, the wall-clock time, the
 /// protocol token, the wildcard address with the source port, the
 /// transition label, the pid token, and the actor's name - one
@@ -328,7 +318,7 @@ pub fn format_event_section(
     // record comm parks for the exit-ring pass now.
     let needs_exit_ring = events
         .iter()
-        .any(|event| event_pid_name(event.pid).is_none() && event.comm[0] == 0);
+        .any(|event| crate::system::status_name(event.pid).is_none() && event.comm[0] == 0);
     let exits = if needs_exit_ring {
         match crate::ebpf::ringbuf::drain_proc_exits() {
             Ok(exits) => Some(exits),
@@ -446,7 +436,7 @@ pub fn format_event_section_with_exits(
         let Some(proto) = protocol_family_label(event.protocol, event.family) else {
             continue;
         };
-        let Some(name) = event_pid_name(event.pid) else {
+        let Some(name) = crate::system::status_name(event.pid) else {
             // The record's own comm (D5) names the changer first -
             // same-breath truth. Only a zeroed comm parks the slot.
             if event.comm[0] != 0 {

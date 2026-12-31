@@ -73,11 +73,18 @@ impl Default for ExitLane {
 }
 
 /// The process's comm, rendered: the bytes up to the first NUL (the
-/// helper's contract), lossy over invalid UTF-8, "unknown" when
-/// nothing but NULs rode the record - an absent fact stays absent.
+/// helper's contract), lossy over invalid UTF-8, then through the
+/// terminal-safety neutralizer - the comm is the process's own
+/// string (a prctl can pack it with escape bytes) and every
+/// record-comm and exit-ring row across the lanes renders it through
+/// this one boundary, so no raw control byte rides a row
+/// (night-oQs-3: the path postdated the CWE-150 pass and never rode
+/// it). "unknown" when nothing but NULs rode the record - an absent
+/// fact stays absent.
 pub(crate) fn comm_string(bytes: &[u8; 16]) -> String {
     let end = bytes.iter().position(|b| *b == 0).unwrap_or(bytes.len());
     let text = String::from_utf8_lossy(&bytes[..end]).trim().to_string();
+    let text = crate::system::sanitize_display(&text);
     if text.is_empty() {
         "unknown".to_owned()
     } else {

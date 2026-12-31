@@ -172,6 +172,20 @@ pub fn read_status_name(status: &str) -> Option<String> {
     read_status_value(status, "Name").map(|name| sanitize_display(&name))
 }
 
+/// The process name for a pid at read time: `/proc/<pid>/status`
+/// read and passed through [`read_status_name`], so a row attributed
+/// at event time neutralizes hostile bytes exactly like the proc
+/// tree and the owner rows do. The port lanes' two private readers
+/// predated the CWE-150 pass and never rode it - a process packing
+/// its comm with escape bytes rode the event rows raw (night-oQs-3,
+/// the second consumer's graduation into this module). `None` when
+/// the process is gone or hidden: the caller counts that toward its
+/// unaccounted block.
+pub fn status_name(pid: u32) -> Option<String> {
+    let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+    read_status_name(&status)
+}
+
 /// The terminal-safety neutralizer for every hostile-sourced string
 /// that reaches a rendered row - process names, cmdlines, audit comm
 /// values, cgroup units, cwd and symlink targets, filenames from
