@@ -594,14 +594,46 @@ v11.0.0
 
 ### Changed
 
+- **gates: the secret-name consistency gate - one secret, one name,
+  everywhere (night-cybermaster-19, the zyntralium reference's
+  night-dragon-maintenance-4 gate ported).** `scripts/gates/
+  check-secret-names.sh` (gate-keepers section 29) holds four
+  contracts over the repository's secret surface - exactly four names
+  (`GITHUB_TOKEN`, `CRATES_IO_TOKEN`, `GPG_SUBKEY_SEC`,
+  `GPG_SUBKEY_PW`): every `secrets.<name>` reference in any tracked
+  file resolves to that inventory (a retired name is legal only inside
+  the frozen record that documents it as history - the pre-rotation
+  `GPG_PRIVATE_KEY` / `GPG_PASSPHRASE` pair lives only in the LTS
+  fortress audit, as a named (file, name) exemption; the same name
+  anywhere else fails), the crates.io alias spellings (the two short
+  token names the gate's header lists) have no legal use and cargo's
+  registry-token consumption variable appears only at its workflow
+  consumption site, every managed secret
+  is still referenced by a workflow, and every managed secret is
+  documented in docs/MAINTENANCE.md's new inventory table (the
+  rotation recipes named). A rogue spelling is a silent no-op - an
+  Actions run reads a differently-named secret as the empty string
+  and fails nothing loudly - and now fails the push with the site
+  named. The first run found two prose debts, both closed: the CI
+  estate doc spelled the consumption variable where the secret's name
+  belongs (and a stray list marker split the sentence), and the
+  maintenance record carried no inventory table at all. Proven on the
+  host: the gate reads OK over the tree, and a planted retired name in
+  a living doc fails it with the file named. The
+  night-cybermaster-18 entry's file list above is corrected to the
+  five reformatted eBPF files' true names.
+
 - **ebpf: the eBPF crate rides rustfmt again, and a gate owns it
   (night-cybermaster-18).** The detached pure-Rust eBPF crate builds
   on its own dated nightly, and the fast lane's `cargo fmt --all`
   never reaches it - the tree had no formatting seat for it anywhere.
   The zyntralium reference's exact CI command (`cd ebpf && cargo fmt
   --all -- --check`), run for the first time over the crate, found
-  five files drifted (exits.rs, openpath.rs, unlink.rs and two
-  siblings); all five ride the canonical form now - a pure reflow, 26
+  five files drifted (filelane.rs, membacked.rs, offpath.rs,
+  openpath.rs, unlink.rs - the commit message of
+  night-cybermaster-18 named the set wrongly; this record and the
+  tree are the truth); all five ride the canonical form now - a pure
+  reflow, 26
   lines each way. The prebuilt manifest's tree pin moved with the
   bytes and was regenerated through the lane's one writer: the staged
   object's digest and size are unchanged (d71b13ab..., 53904 bytes -

@@ -218,6 +218,24 @@ adopts the resolver (swap the hardcoded address for a resolver call -
 no new machinery), and a new address family gets its own
 `repos-for-ci/*.txt` catalog file.
 
+## The secret inventory (armed since night-cybermaster-19)
+
+One secret, one name, everywhere - the workflows, the docs, and this
+table - held by `scripts/gates/check-secret-names.sh` on every push
+(gate-keepers section 29): a differently-named secret reads as the
+empty string inside an Actions run and fails nothing loudly, which is
+the silent no-op the gate exists to catch. The repository's secret
+surface is exactly these names, and a retired name (the pre-rotation
+`GPG_PRIVATE_KEY` / `GPG_PASSPHRASE` pair) stays legal only inside the
+frozen record that documents it as history:
+
+| secret | consumed by | what it is | rotation |
+|---|---|---|---|
+| `GITHUB_TOKEN` | every workflow, the automatic per-job token | the bot identity itself, scoped by each workflow's `permissions:` - never stored | nothing to rotate; scope it per workflow |
+| `CRATES_IO_TOKEN` | `crates-io.yml`, the publish-update lane | the crates.io token; cargo's consumption variable is derived from it inside the workflow, never stored under another spelling | cut a new token at the registry, replace the repository secret, run the lane's dispatch probe |
+| `GPG_SUBKEY_SEC` | `release.yml`, the isolated signing seat | the ASCII-armored export of the SIGN-CI subkey alone - the primary's secret never leaves the owner's vault | a new SIGN-CI subkey (the dated LTS rotation class `docs/VERIFY_RELEASE.md`'s GPG section records), its export replacing this value in the same change as the pinned certificate |
+| `GPG_SUBKEY_PW` | `release.yml`, the isolated signing seat | the signing subkey passphrase | travels with the subkey - the pair rotates together |
+
 ## The ship credential (night-simple-2, retired by night-independent-4)
 
 The field report (2026-11-30, the sibling's Sunday lane): the job

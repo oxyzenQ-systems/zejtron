@@ -46,7 +46,7 @@ that silently skips behind a missing tool is a check that does not
 exist. The pins ride the release CDN directly - no api.github.com
 resolve sits in the install path, so the unauthenticated rate-limit
 failure class (a busy shared egress pool outliving any retry window)
-has no seat in the install steps. The 28 sections cover the shell quad, the workflow linters, TOML
+has no seat in the install steps. The 29 sections cover the shell quad, the workflow linters, TOML
 syntax, the repo-discipline gates (headers, permissions, emoji,
 language, the LOC caps), the pin-sync guards, the fuzz include law
 (section 18), and the documentation disclaimer's placement (section
@@ -95,7 +95,15 @@ prose-heavy docs breathe). Section 28 (night-cybermaster-18, the
 reference's own formatting seat) is rustfmt over the detached eBPF
 crate - `cd ebpf && cargo fmt --all -- --check` on the crate's own
 dated nightly, the one tree the fast lane's `cargo fmt --all` never
-reaches. Section 17 gives the actions-pin sweep its strict seat - the one place
+reaches. Section 29 (night-cybermaster-19, the reference's
+night-dragon-maintenance-4 gate ported) is the secret-name law: the
+repository's secret surface is exactly four names (`GITHUB_TOKEN`,
+`CRATES_IO_TOKEN`, `GPG_SUBKEY_SEC`, `GPG_SUBKEY_PW`), every
+`secrets.<name>` reference resolves to that inventory (a retired name is
+legal only inside the frozen record that documents it as history),
+the crates.io alias spellings are contained, and every managed secret
+is live in a workflow and documented in `docs/MAINTENANCE.md`'s
+inventory table. Section 17 gives the actions-pin sweep its strict seat - the one place
 where the network is always there and the `GITHUB_TOKEN` is native, so
 the freshness verdict upstream actually returns turns the push red (see
 Actions-Pin Health below).
@@ -325,9 +333,9 @@ inventory plus a full `cargo package` dry run against the exact tree
 the tag names), and the publish job uploads straight after: the tag
 must match Cargo.toml's version (`scripts/dev/version-to.sh` is the
 bump tool), the `CRATES_IO_TOKEN` repository secret must be set (the
-cargo-side variable the lane derives from it is `CARGO_REGISTRY_TOKEN`
-
-- the mapping lives in the workflow), and an already-published version
+lane derives cargo's own registry-token variable from it - the mapping
+lives in the workflow, the secret name is the one spelling), and an
+already-published version
 skips the upload instead of failing - the idempotency probe, because
 crates.io rejects duplicate versions and a re-pushed tag or re-run
 must stay safe. The manual dispatch lane is retired (the manual

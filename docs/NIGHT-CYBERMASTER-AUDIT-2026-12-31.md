@@ -184,8 +184,16 @@ one commit each, each proven with planted probes:
 - The eBPF formatting seat (night-cybermaster-18, the reference's
   rustfmt section): the detached crate had no formatting gate
   anywhere, and the reference's exact CI command found five files
-  drifted on its first run - reformatted, the staged object's bytes
-  unchanged.
+  drifted on its first run (filelane.rs, membacked.rs, offpath.rs,
+  openpath.rs, unlink.rs - the commit message named the set wrongly;
+  the tree and this record are the truth) - reformatted, the staged
+  object's bytes unchanged.
+- The secret-name gate (night-cybermaster-19, the reference's
+  night-dragon-maintenance-4 ported): the four-name inventory held
+  canonical repo-wide, aliases contained, every managed secret live
+  in a workflow and documented in the maintenance record's new
+  inventory table; the pre-rotation signing names stay legal only
+  inside the frozen fortress audit, as a named exemption.
 
 ## 4. Findings reported, not silently fixed
 

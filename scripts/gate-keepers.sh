@@ -169,6 +169,12 @@
 #        own seat: `cd ebpf && cargo fmt --all -- --check`, the
 #        crate resolving its own dated nightly - the one formatting
 #        seat the root crate's `cargo fmt --all` never reaches)
+#   29.  Secret-name consistency (scripts/gates/check-secret-names.sh:
+#        the four-name secret inventory is canonical across workflows,
+#        docs and scripts, the crates.io alias spellings are contained,
+#        every managed secret is live in a workflow and documented in
+#        docs/MAINTENANCE.md's inventory table - a rogue spelling is a
+#        silent no-op, the reference's own gate ported)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -860,6 +866,20 @@ if [ -d ebpf ]; then
 	fi
 else
 	warn_skip "28. rustfmt (ebpf/): no ebpf/ directory"
+fi
+
+# ── 29. Secret-name consistency ────────────────────────────────────────────
+header "Secret-Name Consistency (check-secret-names.sh)"
+# night-cybermaster-19: the reference's gate, ported - the four-secret
+# inventory is canonical repo-wide, the crates.io alias spellings are
+# contained, every managed secret is live in a workflow, and
+# docs/MAINTENANCE.md's inventory table documents each one. A renamed
+# or rogue secret fails the push instead of shipping an unauthenticated
+# publish or an unsigned release.
+if bash scripts/gates/check-secret-names.sh 2>&1; then
+	pass "29. secret-name consistency"
+else
+	fail "29. secret-name consistency" "secret-name drift (a secrets.<name> reference outside the canonical inventory, a stale alias, a dead secret, or the inventory table out of sync)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────
