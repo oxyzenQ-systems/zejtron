@@ -21,7 +21,7 @@
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use crate::evidence::row::{EvidenceActor, EvidenceKind, EvidenceRow, Provenance};
 use crate::evidence::{ChangesSection, EvidenceReport, Mode, UnaccountedEntry, Verdict};
@@ -118,7 +118,7 @@ pub fn build_path_report(
         touch_info.as_ref().and_then(|info| info.meta.as_ref()),
         || fs::symlink_metadata(path).is_ok(),
     );
-    let scan_instant = unix_now();
+    let scan_instant = crate::info::clock::unix_secs(SystemTime::now());
 
     let mut measured = Vec::new();
     for holder in &holders {
@@ -259,7 +259,7 @@ pub fn build_port_report(
 ) -> Result<String, super::WhyError> {
     let (holders, stats) =
         holds::scan_port_holders(port).map_err(|e| super::WhyError(e.to_string()))?;
-    let scan_instant = unix_now();
+    let scan_instant = crate::info::clock::unix_secs(SystemTime::now());
 
     let mut measured = Vec::new();
     for holder in &holders {
@@ -460,13 +460,6 @@ fn stamp_of(t: SystemTime) -> Option<i64> {
     // timestamp is a reportable fact, named through the clock
     // module's shared converter - never dropped to `unknown`.
     Some(crate::info::clock::unix_secs(t))
-}
-
-fn unix_now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }
 
 /// The --trace section: the explainability ladder, one line per

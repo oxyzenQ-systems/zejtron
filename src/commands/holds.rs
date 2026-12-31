@@ -12,8 +12,10 @@ use std::path::{Path, PathBuf};
 pub(crate) mod ledger;
 mod procfs;
 
+use crate::system::resolve_username;
+
 use procfs::{
-    ProcRead, dev_major_minor, list_pids, read_fd_mode, read_proc_net_sockets, resolve_username,
+    ProcRead, dev_major_minor, list_pids, read_fd_mode, read_proc_net_sockets,
     scan_pid_fds_for_file, scan_pid_fds_for_sockets, scan_pid_maps_for_file,
 };
 #[derive(Debug, Clone, PartialEq, Eq)]

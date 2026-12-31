@@ -19,7 +19,7 @@
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use crate::evidence::row::{EvidenceActor, EvidenceKind, EvidenceRow, Provenance};
 use crate::evidence::{EvidenceReport, UnaccountedEntry, Verdict};
@@ -73,7 +73,7 @@ pub fn build_report(
     // practice (inspect_path's log lanes find the same records; the
     // rows and the unaccounted below keep the two halves apart).
     let info = inspect_path(path)?;
-    let scan_instant = unix_now();
+    let scan_instant = crate::info::clock::unix_secs(SystemTime::now());
 
     let measured = metadata_rows(&info, scan_instant, &users, &groups);
 
@@ -234,13 +234,6 @@ fn stamp_of(t: SystemTime) -> Option<i64> {
     // timestamp is a reportable fact, named through the clock
     // module's shared converter - never dropped to `unknown`.
     Some(crate::info::clock::unix_secs(t))
-}
-
-fn unix_now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }
 
 /// The verdict's supports line for the write surface.

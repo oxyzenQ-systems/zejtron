@@ -20,7 +20,7 @@
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use crate::evidence::row::{EvidenceActor, EvidenceKind, EvidenceRow, Provenance};
 use crate::evidence::{ChangesSection, EvidenceReport, Mode, UnaccountedEntry, Verdict};
@@ -76,7 +76,7 @@ pub fn build_path_report(
     // The snapshot, taken after the window: the state at the instant
     // the report renders, the same scan phase 2 shipped.
     let (holders, stats) = scan_path_holders(path)?;
-    let scan_instant = unix_now();
+    let scan_instant = crate::info::clock::unix_secs(SystemTime::now());
 
     let mut measured = Vec::new();
     for holder in &holders {
@@ -127,7 +127,7 @@ pub fn build_port_report(
     print_json: bool,
 ) -> Result<String, HoldsError> {
     let (holders, stats) = scan_port_holders(port)?;
-    let scan_instant = unix_now();
+    let scan_instant = crate::info::clock::unix_secs(SystemTime::now());
 
     let mut measured = Vec::new();
     for holder in &holders {
@@ -203,14 +203,6 @@ fn held_kind(evidence: &Evidence) -> EvidenceKind {
     EvidenceKind::Held {
         via: evidence.label(),
     }
-}
-
-/// The scan instant in unix seconds (the \[measured] rows' timestamp).
-fn unix_now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }
 
 /// The old unreadable note, one entry per counter, the same advice.

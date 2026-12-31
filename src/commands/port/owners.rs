@@ -6,6 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use super::model::{OwnerMap, ProcessInfo, ScanStats};
+use crate::system::resolve_username;
 
 pub(crate) fn map_socket_owners(
     proc_root: &Path,
@@ -67,7 +68,7 @@ pub(crate) fn map_socket_owners(
                 }
                 Err(_) => continue,
             };
-            let Some(inode) = parse_socket_inode(&target) else {
+            let Some(inode) = crate::system::parse_socket_inode(&target) else {
                 continue;
             };
             if wanted_inodes.contains(&inode) {
@@ -105,12 +106,6 @@ pub(crate) fn map_socket_owners(
     (owners, stats)
 }
 
-fn parse_socket_inode(path: &Path) -> Option<u64> {
-    let text = path.to_string_lossy();
-    let inode = text.strip_prefix("socket:[")?.strip_suffix(']')?;
-    inode.parse().ok()
-}
-
 fn read_process_info(process_dir: &Path, pid: u32, users: &HashMap<u32, String>) -> ProcessInfo {
     let status = fs::read_to_string(process_dir.join("status")).unwrap_or_default();
     let name = crate::system::read_status_name(&status).unwrap_or_else(|| "unknown".to_owned());
@@ -131,9 +126,4 @@ fn read_process_info(process_dir: &Path, pid: u32, users: &HashMap<u32, String>)
         cmdline: None,
         fd: None,
     }
-}
-
-fn resolve_username(uid: &str, users: &HashMap<u32, String>) -> Option<String> {
-    let uid = uid.parse::<u32>().ok()?;
-    users.get(&uid).cloned()
 }

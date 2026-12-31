@@ -46,9 +46,9 @@ pub fn format_report(
         lines.push(format!(
             "{} {} · {} {}",
             sockets.len(),
-            crate::output::grey_out(plural(sockets.len(), "port", "ports")),
+            crate::output::grey_out(crate::output::noun_for(sockets.len(), "port", "ports")),
             owner_count,
-            crate::output::grey_out(plural(owner_count, "owner", "owners"))
+            crate::output::grey_out(crate::output::noun_for(owner_count, "owner", "owners"))
         ));
         // State breakdown for TCP sockets — investigators want to see at a
         // glance "5 LISTEN · 12 ESTABLISHED · 3 TIME_WAIT". The key rides
@@ -103,11 +103,11 @@ fn format_grouped_report(
     lines.push(format!(
         "{} {} · {} {} · {} {}",
         groups.len(),
-        crate::output::grey_out(plural(groups.len(), "group", "groups")),
+        crate::output::grey_out(crate::output::noun_for(groups.len(), "group", "groups")),
         socket_count,
-        crate::output::grey_out(plural(socket_count, "socket", "sockets")),
+        crate::output::grey_out(crate::output::noun_for(socket_count, "socket", "sockets")),
         owner_count,
-        crate::output::grey_out(plural(owner_count, "owner", "owners"))
+        crate::output::grey_out(crate::output::noun_for(owner_count, "owner", "owners"))
     ));
 
     append_note(&mut lines, stats);
@@ -528,10 +528,6 @@ fn snapshot_row(
         }
     }
     row
-}
-
-fn plural<'a>(count: usize, singular: &'a str, plural: &'a str) -> &'a str {
-    if count == 1 { singular } else { plural }
 }
 
 #[cfg(test)]

@@ -9,7 +9,7 @@
 //! pub(super) exactly where the parent calls in.
 
 use super::{FdMode, FileId, MmapPerms, Protocol, SocketEntry};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::{self, BufRead};
 use std::path::Path;
@@ -136,7 +136,9 @@ pub(super) fn scan_pid_fds_for_sockets(
             }
             Err(_) => continue,
         };
-        if parse_socket_inode(&target).is_some_and(|inode| target_inodes.contains(&inode)) {
+        if crate::system::parse_socket_inode(&target)
+            .is_some_and(|inode| target_inodes.contains(&inode))
+        {
             fds.push(fd);
         }
     }
@@ -250,17 +252,6 @@ pub(super) fn parse_proc_net_line(line: &str, protocol: Protocol) -> Option<Sock
         port,
         inode,
     })
-}
-
-pub(super) fn parse_socket_inode(path: &Path) -> Option<u64> {
-    let text = path.to_string_lossy();
-    let inode = text.strip_prefix("socket:[")?.strip_suffix(']')?;
-    inode.parse().ok()
-}
-
-pub(super) fn resolve_username(uid: &str, users: &HashMap<u32, String>) -> Option<String> {
-    let uid = uid.parse::<u32>().ok()?;
-    users.get(&uid).cloned()
 }
 
 pub(super) fn dev_major_minor(dev: u64) -> (u32, u32) {

@@ -7,8 +7,9 @@
 //! src/commands/holds.rs, so `super::` reaches the module exactly
 //! like the inline tests did.
 
-use super::procfs::{classify_proc_error, parse_proc_net_line, parse_socket_inode};
+use super::procfs::{classify_proc_error, parse_proc_net_line};
 use super::*;
+use crate::system::parse_socket_inode;
 use crate::test_tempdir::TempDir;
 use std::os::unix::fs::symlink;
 

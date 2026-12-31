@@ -51,6 +51,17 @@ pub fn parse_passwd_users(contents: &str) -> io::Result<HashMap<u32, String>> {
     Ok(users)
 }
 
+/// The passwd entry for a uid the status files carry as text:
+/// `None` when the text is not a uid or the map has no entry - the
+/// caller renders the absence, never a guess. The fd walks of holds
+/// and port shared two exact copies of it beside the parsers the
+/// night-total-lts-3 dedupe collapsed; it graduates into this module
+/// at the second consumer (night-oQs-4).
+pub fn resolve_username(uid: &str, users: &HashMap<u32, String>) -> Option<String> {
+    let uid = uid.parse::<u32>().ok()?;
+    users.get(&uid).cloned()
+}
+
 /// The display name for a uid: the passwd entry, or the numeric
 /// string when the map has no entry (unprivileged container, foreign
 /// uid) - callers degrade, never guess.
@@ -184,6 +195,18 @@ pub fn read_status_name(status: &str) -> Option<String> {
 pub fn status_name(pid: u32) -> Option<String> {
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     read_status_name(&status)
+}
+
+/// The inode inside a `/proc/<pid>/fd/<n>` link target of the shape
+/// `socket:[<inode>]`; `None` for any other target (a pipe, an
+/// anonymous inode, a real file). The fd walks of holds and port
+/// share it - two exact copies that the night-total-lts-3 dedupe
+/// left beside the username twins it collapsed, graduated into this
+/// module at their second consumer (night-oQs-4).
+pub fn parse_socket_inode(path: &Path) -> Option<u64> {
+    let text = path.to_string_lossy();
+    let inode = text.strip_prefix("socket:[")?.strip_suffix(']')?;
+    inode.parse().ok()
 }
 
 /// The terminal-safety neutralizer for every hostile-sourced string

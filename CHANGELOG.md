@@ -594,6 +594,29 @@ v11.0.0
 
 ### Changed
 
+- **hygiene: the ledgers' three stale clock readers and three more
+  exact twins land one home each (night-oQs-5, the depth audit's
+  hygiene sweep).** The normalized-body scan's remaining groups,
+  retired. `unix_now` - three ledgers (holds, touch, why) carried the
+  pre-T1 shape that collapses a pre-epoch wall clock to `0`, while
+  `info/clock.rs::unix_secs` documents itself as "the conversion the
+  ledgers' row stamps now share" and touch and why carried both shapes
+  in the same file (`stamp_of` on the new law, `unix_now` on the
+  old). The five call sites ride the shared signed converter now: a
+  host whose clock has not yet been set stamps its `[measured]` rows
+  with the negative seconds instead of a false zero.
+  `parse_socket_inode` and `resolve_username` (each an exact twin in
+  holds and port, left beside the parsers the night-total-lts-3 dedupe
+  collapsed) graduate into `system/`, the module's own law for a second
+  consumer, and `port/render.rs`'s private `plural` twin of
+  `output::noun_for` ("one helper, both forms, every count-noun site
+  speaks it") is gone. Behavior-identical by A/B on the host for
+  holds and port, text and JSON: the only differing values were the
+  host's own process and fd counts, shifted by the test's own CPU
+  burners. One thin pair stays by design - `touch/audit.rs`'s
+  `extract_kv_u64`/`extract_kv_u32` are idiomatic typed wrappers, not
+  a copy to collapse.
+
 - **doctor: the render lanes' duplicated helpers land one home each
   (night-oQs-2, the depth audit's hygiene sweep).** A
   normalized-body scan over the non-test tree found six groups of
