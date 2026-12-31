@@ -69,6 +69,17 @@ v11.0.0
 
 ### Added
 
+- **docs: the depth audit record for LTS lands
+  (docs/NIGHT-OQS-AUDIT-2026-12-31.md, night-oQs-6).** The night's
+  five sweeps with every verdict's evidence: the panic and unsafe
+  censuses, the restriction-lint triage over the string-slice,
+  range-slice, indexing and arithmetic classes, the kernel-byte
+  parsers read line by line, the scale audit's run, the CI surface
+  sweep, the two security findings with their pre-fix proofs, the
+  nine duplicate groups, and the residual the next pass should know
+  (the Unicode format characters sit outside the control-character
+  law).
+
 - **gates: the tracked-names gate - the second wall behind
   .gitignore, and the future junk classes ride the ignore file
   (night-cybermaster-14, the zyntralium reference's gate ported).**
