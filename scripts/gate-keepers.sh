@@ -165,6 +165,10 @@
 #        prose-heavy docs breathe; the docs-tidying twin of the
 #        yamllint lane, the zyntralium reference's 5b seat.
 #        --fix-all runs the fixer and re-checks)
+#   28.  rustfmt on ebpf/ (the pure-Rust eBPF crate, the reference's
+#        own seat: `cd ebpf && cargo fmt --all -- --check`, the
+#        crate resolving its own dated nightly - the one formatting
+#        seat the root crate's `cargo fmt --all` never reaches)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -834,6 +838,28 @@ if command -v markdownlint-cli2 >/dev/null 2>&1; then
 	fi
 else
 	warn_skip "27. Markdown lint (markdownlint-cli2 not installed - npm install -g markdownlint-cli2)"
+fi
+
+# ── 28. rustfmt on ebpf/ (CI parity) ────────────────────────────────────────
+header "rustfmt (ebpf/ crate, CI parity)"
+# night-cybermaster-18: the pure-Rust eBPF crate is its own crate on
+# its own dated nightly - the root's `cargo fmt --all` never reaches
+# it, and the tree had no seat for it anywhere: the reference's exact
+# CI command found five files drifted. An ebpf/ reformat moves the
+# prebuilt manifest's tree pin (the commit gate's prebuilt verdict
+# enforces the regeneration).
+if [ -d ebpf ]; then
+	if ! command -v cargo >/dev/null 2>&1; then
+		warn_skip "28. rustfmt (ebpf/): cargo not on PATH - the tree cannot be checked from here"
+	elif (cd ebpf && cargo fmt --all -- --check) >/dev/null 2>&1; then
+		pass "28. rustfmt (ebpf/ crate, the exact CI command)"
+	elif $FIX_ALL && (cd ebpf && cargo fmt --all); then
+		pass "28. rustfmt (ebpf/ crate, reformatted - regenerate the prebuilt manifest)"
+	else
+		fail "28. rustfmt (ebpf/)" "the ebpf/ crate needs formatting (run: cd ebpf && cargo fmt --all, then ./scripts/dev/regenerate-ebpf-prebuilt.sh)"
+	fi
+else
+	warn_skip "28. rustfmt (ebpf/): no ebpf/ directory"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

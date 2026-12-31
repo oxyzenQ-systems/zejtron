@@ -58,8 +58,10 @@ use aya_ebpf::{
     programs::RetProbeContext,
 };
 
-use super::{STATS_ZOP_RAN, STATS_ZOP_STAGE_BASE, read_offset_slot, read_ptr_at, read_u32_at,
-            read_u64_at, stats};
+use super::{
+    STATS_ZOP_RAN, STATS_ZOP_STAGE_BASE, read_offset_slot, read_ptr_at, read_u32_at, read_u64_at,
+    stats,
+};
 use crate::events::{
     DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_OPEN_PATH, FileEvent, OFF_SLOT_FDT_FD,
     OFF_SLOT_FDT_MAX_FDS, OFF_SLOT_FILE_F_FLAGS, OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILES_FDT,

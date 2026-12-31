@@ -23,10 +23,10 @@ use aya_ebpf::{
 
 use super::{count_ring_drop, read_offset_set, read_ptr_at, read_u32_at, read_u64_at};
 use crate::events::{
-    DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_OPEN, FILE_OP_WRITEV, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_FILE_F_INODE,
-    OFF_SLOT_FILE_F_PATH, OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_DENTRY, OFF_SLOT_PATH_MNT,
-    OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_VFSMOUNT_MNT_SB, OFF_SLOTS, device_token_from_kernel,
-    pack_filter_key,
+    DROP_SLOT_FILE, FILE_NAME_ABSENT, FILE_OP_OPEN, FILE_OP_WRITEV, OFF_SLOT_DENTRY_D_INODE,
+    OFF_SLOT_FILE_F_INODE, OFF_SLOT_FILE_F_PATH, OFF_SLOT_INODE_I_INO, OFF_SLOT_PATH_DENTRY,
+    OFF_SLOT_PATH_MNT, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_VFSMOUNT_MNT_SB, OFF_SLOTS,
+    device_token_from_kernel, pack_filter_key,
 };
 use crate::{events::FileEvent, file_events, identity, tracked_inodes};
 

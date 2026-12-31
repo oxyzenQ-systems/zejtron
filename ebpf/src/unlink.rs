@@ -85,11 +85,11 @@ const PT_REGS_RDI: usize = 112;
 
 use super::{read_offset_slot, read_ptr_at, read_u32_at, read_u64_at};
 use crate::events::{
-    FILE_OP_RENAME, FILE_OP_UNLINK, FILE_NAME_ABSENT, FILE_NAME_COMPLETE,
-    FILE_NAME_UNCERTAIN, FileEvent, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_DENTRY_D_NAME,
-    OFF_SLOT_INODE_I_INO, OFF_SLOT_INODE_I_SB, OFF_SLOT_QSTR_NAME,
-    OFF_SLOT_RENAMEDATA_NEW_DENTRY, OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_DEV,
-    OFF_SLOT_UNLINK_DENTRY_ARG, device_token_from_kernel, pack_filter_key,
+    FILE_NAME_ABSENT, FILE_NAME_COMPLETE, FILE_NAME_UNCERTAIN, FILE_OP_RENAME, FILE_OP_UNLINK,
+    FileEvent, OFF_SLOT_DENTRY_D_INODE, OFF_SLOT_DENTRY_D_NAME, OFF_SLOT_INODE_I_INO,
+    OFF_SLOT_INODE_I_SB, OFF_SLOT_QSTR_NAME, OFF_SLOT_RENAMEDATA_NEW_DENTRY,
+    OFF_SLOT_RENAMEDATA_OLD_DENTRY, OFF_SLOT_SUPER_BLOCK_S_DEV, OFF_SLOT_UNLINK_DENTRY_ARG,
+    device_token_from_kernel, pack_filter_key,
 };
 use crate::{file_events, tracked_inodes};
 
@@ -188,21 +188,19 @@ unsafe fn publish_if_tracked(dentry: usize, renamedata: Option<usize>, op: u8) {
         if let Some(renamedata) = renamedata {
             // Each slot read degrades to the honest absence on an
             // unreadable map - the named-down posture's own zeros.
-            let slot_new_dentry =
-                read_offset_slot(OFF_SLOT_RENAMEDATA_NEW_DENTRY).unwrap_or(0);
+            let slot_new_dentry = read_offset_slot(OFF_SLOT_RENAMEDATA_NEW_DENTRY).unwrap_or(0);
             let slot_d_name = read_offset_slot(OFF_SLOT_DENTRY_D_NAME).unwrap_or(0);
             let slot_qstr_name = read_offset_slot(OFF_SLOT_QSTR_NAME).unwrap_or(0);
             if slot_new_dentry != 0 && slot_d_name != 0 && slot_qstr_name != 0 {
-                if let Some(new_dentry) = read_ptr_at(renamedata, slot_new_dentry)
-                    .filter(|p| *p != 0)
+                if let Some(new_dentry) =
+                    read_ptr_at(renamedata, slot_new_dentry).filter(|p| *p != 0)
                 {
                     // The name pointer's address: the qstr's seat
                     // inside the dentry plus its own name member - the
                     // sum IS the name pointer's own address (the
                     // netns-inum walk's composed-hop precedent).
                     let name_at = slot_d_name + slot_qstr_name;
-                    if let Some(name_ptr) = read_ptr_at(new_dentry, name_at).filter(|p| *p != 0)
-                    {
+                    if let Some(name_ptr) = read_ptr_at(new_dentry, name_at).filter(|p| *p != 0) {
                         if let Ok(filled) = bpf_probe_read_kernel_str_bytes(
                             name_ptr as *const u8,
                             &mut record.new_name,

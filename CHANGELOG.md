@@ -594,6 +594,22 @@ v11.0.0
 
 ### Changed
 
+- **ebpf: the eBPF crate rides rustfmt again, and a gate owns it
+  (night-cybermaster-18).** The detached pure-Rust eBPF crate builds
+  on its own dated nightly, and the fast lane's `cargo fmt --all`
+  never reaches it - the tree had no formatting seat for it anywhere.
+  The zyntralium reference's exact CI command (`cd ebpf && cargo fmt
+  --all -- --check`), run for the first time over the crate, found
+  five files drifted (exits.rs, openpath.rs, unlink.rs and two
+  siblings); all five ride the canonical form now - a pure reflow, 26
+  lines each way. The prebuilt manifest's tree pin moved with the
+  bytes and was regenerated through the lane's one writer: the staged
+  object's digest and size are unchanged (d71b13ab..., 53904 bytes -
+  formatting is not codegen). gate-keepers section 28 runs the same
+  command on every push (`--fix-all` reformats and names the
+  manifest regeneration); the CI estate doc and the workflow's
+  section map carry the new section.
+
 - **docs: the Markdown tree gets its tidying gate - markdownlint
   lands with the reference's contract (night-cybermaster-17).**
   `scripts/gate-keepers.sh` section 27 runs markdownlint-cli2 over

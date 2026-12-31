@@ -181,6 +181,11 @@ one commit each, each proven with planted probes:
   Three fixes were refused by hand where the fixer would have
   changed meaning (the license's dollar amounts, two spec literals
   that begin with a space).
+- The eBPF formatting seat (night-cybermaster-18, the reference's
+  rustfmt section): the detached crate had no formatting gate
+  anywhere, and the reference's exact CI command found five files
+  drifted on its first run - reformatted, the staged object's bytes
+  unchanged.
 
 ## 4. Findings reported, not silently fixed
 
