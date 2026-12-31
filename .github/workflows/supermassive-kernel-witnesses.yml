@@ -50,7 +50,23 @@
 #     repo package ships its vmlinuz at usr/lib/modules/<version>/
 #     vmlinuz (the arch layout law, no /boot entry in the package)
 #     and the packer's named User-Agent rides the repo's CDN, which
-#     refuses the bare python-urllib agent.
+#     refuses the bare python-urllib agent;
+#
+#   * mainline-7.4 - the FRONTIER family witness
+#     (night-cybermaster-13, the owner's ask: a CI lane that runs the
+#     suites on kernel 7.4): Canonical's mainline PPA
+#     (kernel.ubuntu.com/mainline), anchored to the 7.4 FAMILY - the
+#     v7.4* release directories with the rc builds excluded
+#     (pre-release is not the family), the newest 7.4.x winning. The
+#     index is re-read on every push and the .ver sidecar beside the
+#     cached vmlinuz names the resolved build directory, so when a
+#     7.4.y ships the resolver walks onto it inside the anchor - and
+#     when 7.5 becomes mainline this leg STAYS on the 7.4 family (the
+#     owner's frontier law; kernel.org read 2026-12-31: 7.4 the newest
+#     mainline, 7.5 unreleased). The leg rides the BEST envelope (the
+#     newest kernel at every core the host has) and joins the
+#     cross-dialect span as its seventh dialect. The moving cachyos
+#     leg stays the owner's-distro witness; this leg is mainline's.
 #
 # One implementation, two seats: the lane runs the OPERATOR'S OWN
 # INSTRUMENT - scripts/sandbox/zejtron-sandbox.sh --kernel SUITE
@@ -157,6 +173,10 @@ jobs:
             z11: true
           - suite: cachyos
             title: kernel witness - cachyos current (the latest line, best envelope)
+            envelope: best
+            z11: true
+          - suite: mainline-7.4
+            title: kernel witness - mainline 7.4 (the frontier family, best envelope)
             envelope: best
             z11: true
     env:
@@ -286,6 +306,7 @@ jobs:
 
       # The warm witness cache: the suite's GA kernel deb + vmlinuz,
       # the cachyos repo's current flagship package + its .ver sidecar,
+      # the mainline 7.4 family's current build + its .ver sidecar,
       # the jammy index, the ubuntu-base tarball, the iproute2 closure.
       # Keyed by the packer's hash - a table change re-resolves; a
       # moved cachyos repo re-resolves through the packer's own .ver
@@ -545,7 +566,7 @@ jobs:
           {
             echo "## zejtron - Supermassive Kernel Witnesses"
             echo
-            echo "- witness: ${{ matrix.suite }} GA (report mode)"
+            echo "- witness: ${{ matrix.suite }} (report mode)"
             echo "- trigger: ${{ github.event_name }}"
             echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"
             echo
@@ -589,10 +610,11 @@ jobs:
   # certificate fixtures are hermetic by shape (no camera, no wall
   # clock), so the SAME bytes must come out of EVERY kernel the
   # witness span boots - focal 5.4 (no BTF, no camera), jammy 5.15,
-  # bookworm 6.1, mainline 6.6, noble 6.8, cachyos 7.x - and the
+  # bookworm 6.1, mainline 6.6, noble 6.8, cachyos 7.x, mainline
+  # 7.4 - and the
   # host. "Two conformant runs diff to empty" becomes CROSS-DIALECT,
   # CROSS-DECADE: one command (this push) proves the render is a
-  # pure function of its fixture on six kernel generations and the
+  # pure function of its fixture on seven kernel generations and the
   # build host, all in one table. Any digest that differs is a
   # determinism lie and fails here, by kernel, by file.
   cross-dialect-verdict:
@@ -662,11 +684,11 @@ jobs:
       - name: The cross-dialect verdict
         run: |
           set -euo pipefail
-          # The six dialects the span promises (the witness matrix):
+          # The seven dialects the span promises (the witness matrix):
           # a missing leg is a missing proof, never a pass. The block
           # REDIRECTS into the certificate file - a pipeline would run
           # the counters in a subshell and the verdict would lie.
-          WANTED="focal jammy bookworm mainline-6.6 noble cachyos"
+          WANTED="focal jammy bookworm mainline-6.6 noble cachyos mainline-7.4"
           out=/tmp/cross-dialect-certificate.txt
           host_manifest="$(awk '/^SANDBOX-RENDER-MANIFEST:/ {print $2}' /tmp/host-renders.txt)"
           fail=0
@@ -709,13 +731,14 @@ jobs:
           } > "$out"
           cat "$out"
           cat "$out" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$legs" -ne 6 ]; then
-            echo "the span promised six dialects, saw $legs" >&2
+          if [ "$legs" -ne 7 ]; then
+            echo "the span promised seven dialects, saw $legs" >&2
             fail=1
           fi
           if [ "$fail" -eq 0 ]; then
             echo "CERTIFICATE: the fixtures render byte-identical across"
-            echo "5.4.0-26, 5.15.0-25, 6.1.0-N, 6.6.95, 6.8.0-31, 7.x AND the"
+            echo "5.4.0-26, 5.15.0-25, 6.1.0-N, 6.6.95, 6.8.0-31, 7.x (cachyos),"
+            echo "7.4.0 (mainline) AND the"
             echo "host - the determinism law holds cross-dialect, cross-decade."
           else
             echo "CERTIFICATE REFUSED: a dialect's render differed (see the mismatch above)" >&2

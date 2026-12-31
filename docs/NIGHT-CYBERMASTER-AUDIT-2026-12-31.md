@@ -16,9 +16,10 @@ the mature reference zyntralium end to end; the gitignore hardens
 against the junk classes of the future; the README's philosophy
 carries "Natural growth, No marketing, No hype"; the release page
 stays GitHub's own default; the ebpf-prebuilt directory and the
-rules/laws estate match the reference; the docs stay same-pass
-synced; the CI is watched to all green. Every claim below names
-what it was checked against.
+rules/laws estate match the reference; a CI lane runs the suites on
+kernel 7.4 (7.5 checked for, the frontier held at 7.4 until it
+ships); the docs stay same-pass synced; the CI is watched to all
+green. Every claim below names what it was checked against.
 
 ## 0. The commit-toolchain probe
 
@@ -115,6 +116,29 @@ not a copy of the sibling's organization.
   then the Pro mode estate and the Quick examples tail. Bare ==
   -h byte-identical; every verb's own -h page stays clap's render
   of its lane; the pipe stays plain bytes; 902 tests green.
+
+## 3b. The kernel 7.4 frontier witness
+
+kernel.org was read live (releases.json and the kdist feed) on the
+re-issued pass: 7.4 is the newest mainline (released 2026-12-20),
+7.3.11 the stable line, and 7.5 does not exist yet (linux-next
+20261229 is the only thing past 7.4) - so the frontier stays on 7.4,
+as the owner directed for the not-yet-released 7.5. The tree had no
+7.4 seat at all: the moving-latest cachyos witness resolves 7.3.9
+today, and no lane booted mainline's newest. The seat landed as
+night-cybermaster-13: the packer's `mainline-7.4` family witness
+(Canonical's mainline PPA, the v7.4* directories with the rc builds
+excluded, the newest 7.4.x winning, the .ver sidecar re-read on
+every call so a point release is walked onto and 7.5 never is), the
+kernel-witness matrix's seventh leg on the best envelope, and the
+cross-dialect certificate's seventh dialect. Proven on the host:
+the self-test matrix (five new frontier checks, one of which caught
+the base release mis-keyed as a point release on its first run) and
+the live resolver - `file` reads the staged image as
+"bzImage, version 7.4.0-070400-generic", the sidecar cache path and
+a planted stale sidecar re-resolution both answer as designed. The
+boot itself is CI's proof (no KVM on the box): the witnesses lane
+boots the image under KVM on every push.
 
 ## 4. Findings reported, not silently fixed
 

@@ -12,7 +12,7 @@
 # WHY THIS EXISTS: the ladder ALREADY runs in CI per push
 # (.github/workflows/supermassive-kernel-witnesses.yml: focal 5.4.0
 # below the floor, jammy 5.15.0 at it, noble 6.8.0 above it, bookworm and mainline-6.6 as the LTS witnesses, cachyos
-# as the moving-latest witness - the line that caught the 6.18
+# as the moving-latest witness, mainline-7.4 as the frontier family - the line that caught the 6.18
 # anonymous union wrapping struct file's f_path live). What the
 # estate lacked is the LOCAL seat: the CI lane boots only on a push,
 # on a hosted runner, and its verdict lives in the Actions tab - an
@@ -69,10 +69,12 @@ MATRIX_CACHE="${ZEJTRON_MATRIX_CACHE:-${HOME}/.cache/zejtron-sandbox/matrix}"
 # The witness ladder, below-floor to moving-latest: each name is a
 # suite the packer's SUITE_TABLE resolves and the sandbox's --kernel
 # accepts. The order IS the report order (oldest kernel first).
-# The CI ladder's six (supermassive-kernel-witnesses.yml): the local
+# The CI ladder's seven (supermassive-kernel-witnesses.yml): the local
 # seat cannot reproduce a Debian-6.1 or mainline-6.6 refusal unless its
 # default list matches what CI proves (night-zen-lts-2 back-port).
-DEFAULT_SUITES="focal jammy bookworm mainline-6.6 noble cachyos"
+# mainline-7.4 rides last as the frontier (the 7.4 family, newest build
+# first - night-cybermaster-13).
+DEFAULT_SUITES="focal jammy bookworm mainline-6.6 noble cachyos mainline-7.4"
 
 SUITES=""
 BINARY=""
@@ -149,7 +151,8 @@ for suite in ${SUITES}; do
 	# packer, the boot, the suite, the sentinels. The env-scoped
 	# cache keeps each witness's kernel, initramfs, and boot log
 	# separate (a witness's cached vmlinuz is its own - the
-	# cachyos witness re-resolves inside its own cache).
+	# cachyos and mainline-7.4 witnesses re-resolve inside their own
+	# cache).
 	run_env=(env "ZEJTRON_SANDBOX_CACHE=${log_dir}")
 	timeout_args=()
 	[ -n "${TIMEOUT}" ] && timeout_args=(--timeout "${TIMEOUT}")

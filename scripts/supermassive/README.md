@@ -313,6 +313,24 @@ named User-Agent the bare python-urllib agent needs), the
 arch-layout extraction (usr/lib/modules/<version>/vmlinuz - the
 package ships no /boot entry), and the cache-reuse path.
 
+The mainline-7.4 preset (night-cybermaster-13, the owner's ask: a
+CI lane that runs the suites on kernel 7.4) is the FRONTIER family
+witness: the packer resolves the newest v7.4.x mainline build on
+Canonical's mainline PPA (kernel.ubuntu.com/mainline), anchored to
+the family - the v7.4* release directories, the rc builds excluded
+(pre-release is not the family), the newest 7.4.x winning - and
+names the resolved build directory in the .ver sidecar, so a 7.4.y
+point release is walked onto the day it ships and a stale "latest"
+can never boot. When 7.5 becomes mainline the preset STAYS on the
+7.4 family (kernel.org read 2026-12-31: 7.4 the newest mainline,
+7.5 unreleased). It rides the best envelope like the cachyos leg.
+The boot proof rides CI (the witnesses lane boots it under KVM); the
+resolution itself is proven live on the development box - the
+7.4.0-070400-generic bzImage staged from the build's one unsigned
+image deb, the sidecar cache-reuse path, and the stale-sidecar
+re-resolution (a planted older build name re-stages the family's
+newest).
+
 ## The exit code
 
 - `0` = every check passed or skipped WITH its named reason, and the

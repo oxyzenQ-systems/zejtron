@@ -50,7 +50,16 @@
 # (linux-cachyos, the newest line the repo ships) and re-checks the
 # repo index on every call, so the witness can never boot a stale
 # "latest"; it rides the best envelope, the newest kernel at every
-# core the host has.
+# core the host has. The mainline-7.4 preset (night-cybermaster-13,
+# the owner's ask: a CI lane that runs the suites on kernel 7.4) is
+# the FRONTIER family witness: the packer resolves the newest v7.4.x
+# mainline build on Canonical's mainline PPA
+# (kernel.ubuntu.com/mainline) - anchored to the family, the rc
+# builds excluded, the index re-read on every call so a 7.4.y point
+# release is walked onto the day it ships - and when 7.5 becomes
+# mainline the preset STAYS on the 7.4 family (kernel.org read
+# 2026-12-31: 7.4 the newest mainline, 7.5 unreleased). It rides the
+# best envelope like the cachyos leg.
 #
 # Usage:
 #   scripts/sandbox/zejtron-sandbox.sh --battery      # the supermassive low leg, root, in the VM
@@ -59,7 +68,7 @@
 #   scripts/sandbox/zejtron-sandbox.sh --self-test    # rootless preflight + packer self-test
 #
 # Options:
-#   --kernel floor|focal|jammy|noble|cachyos|bookworm|mainline-6.6|PATH
+#   --kernel floor|focal|jammy|noble|cachyos|bookworm|mainline-6.6|mainline-7.4|PATH
 #                           floor = the jammy GA 5.15.0 kernel on
 #                           the strict identity lane (the default,
 #                           the lane's point). A GA witness name
@@ -69,6 +78,9 @@
 #                           the Debian stable main pocket (the 6.1
 #                           LTS line); mainline-6.6 resolves the
 #                           pinned frozen mainline 6.6 LTS build;
+#                           mainline-7.4 resolves the newest v7.4.x
+#                           mainline build (the frontier family
+#                           witness, re-checked on every call);
 #                           cachyos resolves
 #                           the repo's CURRENT flagship kernel (the
 #                           moving-latest witness, re-checked on
@@ -354,7 +366,7 @@ floor)
 	VMLINUZ="$(python3 "${SCRIPT_DIR}/rootfs-pack.py" kernel --suite floor --cache "${CACHE}")" ||
 		die "kernel resolution failed"
 	;;
-focal | jammy | noble | cachyos | bookworm | mainline-6.6)
+focal | jammy | noble | cachyos | bookworm | mainline-6.6 | mainline-7.4)
 	VMLINUZ="$(python3 "${SCRIPT_DIR}/rootfs-pack.py" kernel --suite "${KERNEL}" --cache "${CACHE}")" ||
 		die "kernel resolution failed"
 	LANE="arbitrary"

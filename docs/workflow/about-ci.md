@@ -584,11 +584,19 @@ moving-latest witness, the cachyos leg (night-improve-53): the
 owner's own distro line, unpinned - the packer resolves the repo's
 CURRENT flagship kernel (linux-cachyos, the newest line the repo
 ships) and re-checks the repo index on every call through the .ver
-sidecar, so the witness can never boot a stale "latest". The GA
+sidecar, so the witness can never boot a stale "latest" - plus the
+frontier family witness, the mainline-7.4 leg (night-cybermaster-13,
+the owner's ask: a CI lane that runs the suites on kernel 7.4):
+Canonical's mainline PPA, anchored to the 7.4 family (the v7.4*
+release directories, the rc builds excluded, the newest 7.4.x
+winning), the build directory named in the .ver sidecar so a 7.4.y
+point release is walked onto the day it ships - and when 7.5 becomes
+mainline the leg STAYS on the 7.4 family (kernel.org read
+2026-12-31: 7.4 the newest mainline, 7.5 unreleased). The GA
 legs ride the low envelope (the low-spec leg's math); the
-moving-latest leg rides the BEST envelope - every core / three
-quarters of the runner's RAM - the newest-software half of the
-low/best span the suite's own leg vocabulary carries. All six
+cachyos and mainline-7.4 legs ride the BEST envelope - every core
+/ three quarters of the runner's RAM - the newest-software half of
+the low/best span the suite's own leg vocabulary carries. All seven
 witnesses run the FULL supermassive low leg inside each, in
 report mode: the init reports the floor direction instead of
 gating the identity, and the payload's exit code is the verdict.

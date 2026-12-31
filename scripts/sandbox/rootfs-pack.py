@@ -60,8 +60,8 @@ the orchestration; these subcommands are its legs):
   python3 scripts/sandbox/rootfs-pack.py kernel --suite SUITE --cache DIR
       (SUITE = floor, the jammy GA 5.15.0 floor kernel; a GA witness name
       - focal, jammy, noble, or bookworm, the Debian 6.1 LTS line; or
-      mainline-6.6, the frozen mainline 6.6 LTS build; or cachyos, the
-      moving-latest witness)
+      mainline-6.6, the frozen mainline 6.6 LTS build; mainline-7.4, the
+      frontier family witness; or cachyos, the moving-latest witness)
   python3 scripts/sandbox/rootfs-pack.py initrd --cache DIR --repo DIR \
       --binary PATH --init PATH [--payload PATH] [--lane floor|arbitrary]
   python3 scripts/sandbox/rootfs-pack.py self-test
@@ -163,6 +163,30 @@ SUITE_TABLE = {
         ),
         "version_prefix": "6.6.",
         "out": "vmlinuz-mainline-6.6",
+    },
+    # The frontier witness (night-cybermaster-13, the owner's ask: a
+    # CI lane that runs the suites on kernel 7.4): the mainline 7.4
+    # FAMILY anchored on Canonical's mainline PPA
+    # (kernel.ubuntu.com/mainline) - the v7.4* release directories,
+    # the rc builds excluded by the anchor (pre-release is not the
+    # family), the newest 7.4.x winning. The index is read on EVERY
+    # call and the .ver sidecar beside the cached vmlinuz names the
+    # resolved build directory, so when a 7.4.y ships the resolver
+    # walks onto it and the witness can never boot a stale "latest" -
+    # and when 7.5 becomes mainline the suite STAYS on the 7.4 family
+    # (the owner's frontier law; kernel.org read 2026-12-31: 7.4 the
+    # newest mainline, 7.5 unreleased), never drifting onto a kernel
+    # nobody re-pinned. One unsigned generic amd64 image deb per
+    # build; any other shape fails loudly.
+    "mainline-7.4": {
+        "kind": "mainline-family",
+        "index_url": "https://kernel.ubuntu.com/mainline/",
+        "dir_re": re.compile(r'href="(?P<dir>v7\.4(?:\.[0-9]+)?/)"'),
+        "pkg_re": re.compile(
+            r'href="(?P<deb>amd64/linux-image-unsigned-7\.4\.[0-9]+-0704[0-9]+-generic_[0-9.-]+_amd64\.deb)"'
+        ),
+        "version_prefix": "7.4.",
+        "out": "vmlinuz-mainline-7.4",
     },
     # The moving-latest witness (night-improve-53): the owner's own
     # distro line, unpinned - the resolver takes the repo's CURRENT
@@ -542,6 +566,8 @@ def fetch_suite_kernel(cache, suite):
         return fetch_arch_pkg_kernel(cache, suite)
     if SUITE_TABLE[suite].get("kind") == "mainline":
         return fetch_mainline_kernel(cache, suite)
+    if SUITE_TABLE[suite].get("kind") == "mainline-family":
+        return fetch_mainline_family_kernel(cache, suite)
     entry = SUITE_TABLE[suite]
     out = os.path.join(cache, entry["out"])
     if os.path.exists(out):
@@ -660,6 +686,43 @@ def _vmlinuz_from_deb_bytes(data, suite):
         return tar.extractfile(member).read()
 
 
+def _stage_mainline_image(cache, suite, base_url, deb, note):
+    """The one staging path both mainline seats share: download the
+    image deb once (an intact cached copy is reused), unpack its
+    ./boot/vmlinuz-* into the suite's cache file atomically, and
+    return (out, version). The version prefix guards the identity the
+    same way the GA pockets' regexes do."""
+    entry = SUITE_TABLE[suite]
+    out = os.path.join(cache, entry["out"])
+    version = deb[len("amd64/linux-image-unsigned-"):].split("-generic_")[0]
+    if not version.startswith(entry["version_prefix"]):
+        raise SystemExit(
+            f"the mainline deb {deb} does not carry the "
+            f"{entry['version_prefix']} version prefix - the pin drifted; re-pin the build"
+        )
+    deb_path = os.path.join(cache, os.path.basename(deb))
+    if not _intact_deb(deb_path):
+        say(f"downloading {os.path.basename(deb)} ({version}, {note})...")
+        download_atomic(base_url + deb, deb_path, timeout=900)
+    with open(deb_path, "rb") as fh:
+        data = deb_data_tar(fh.read())
+    payload = _vmlinuz_from_deb_bytes(data, suite)
+    tmp = out + ".part"
+    with open(tmp, "wb") as fh:
+        fh.write(payload)
+    os.replace(tmp, out)
+    os.chmod(out, 0o644)
+    return out, version
+
+
+def _family_patch_key(build_dir):
+    """The numeric order of a family's build directories: "v7.4/" is
+    the base release (the lowest), "v7.4.1/" the first point release;
+    the patch digits compare as numbers (v7.4.10 ranks above v7.4.9)."""
+    parts = build_dir.strip("/").lstrip("v").split(".")
+    return int(parts[2]) if len(parts) == 3 and parts[2].isdigit() else -1
+
+
 def fetch_mainline_kernel(cache, suite):
     """The frozen mainline-build witness (night-runner-3, the 6.6 LTS
     line): one pinned build directory on kernel.ubuntu.com/mainline -
@@ -680,25 +743,61 @@ def fetch_mainline_kernel(cache, suite):
             f"found {len(debs)} - the archive shape moved; the witness refuses to boot a "
             "different kernel under the suite's name"
         )
-    deb = debs[0]
-    version = deb[len("amd64/linux-image-unsigned-"):].split("-generic_")[0]
-    if not version.startswith(entry["version_prefix"]):
+    out, version = _stage_mainline_image(
+        cache, suite, entry["index_url"], debs[0], "the frozen mainline build"
+    )
+    say(f"kernel: {out} ({os.path.getsize(out) // 1024} KiB, {version})")
+    return out
+
+
+def fetch_mainline_family_kernel(cache, suite):
+    """The frontier witness (night-cybermaster-13): the mainline 7.4
+    FAMILY on Canonical's mainline PPA - the v7.4* release
+    directories, the rc builds excluded by the anchor, the newest
+    7.4.x winning. The index is read on EVERY call and the .ver
+    sidecar beside the cached vmlinuz names the resolved build
+    directory: when a 7.4.y ships the resolver walks onto it, so the
+    witness can never boot a stale "latest" - and when 7.5 becomes
+    mainline the suite STAYS on the 7.4 family (the owner's frontier
+    law), never drifting onto a kernel nobody re-pinned. The build
+    directory ships exactly one unsigned generic amd64 image deb; any
+    other shape fails loudly instead of booting a stranger under the
+    suite's name."""
+    entry = SUITE_TABLE[suite]
+    out = os.path.join(cache, entry["out"])
+    ver_file = out + ".ver"
+    listing = http_get_text(entry["index_url"], timeout=120)
+    builds = sorted(
+        {m.group("dir") for m in entry["dir_re"].finditer(listing)}, key=_family_patch_key
+    )
+    if not builds:
         raise SystemExit(
-            f"the pinned mainline deb {deb} does not carry the "
-            f"{entry['version_prefix']} version prefix - the pin drifted; re-pin the build"
+            f"no {suite} family release directory in {entry['index_url']} - the archive "
+            "moved; the witness refuses to boot a different kernel under the suite's name"
         )
-    deb_path = os.path.join(cache, os.path.basename(deb))
-    if not _intact_deb(deb_path):
-        say(f"downloading {os.path.basename(deb)} ({version}, the frozen mainline build)...")
-        download_atomic(entry["index_url"] + deb, deb_path, timeout=900)
-    with open(deb_path, "rb") as fh:
-        data = deb_data_tar(fh.read())
-    payload = _vmlinuz_from_deb_bytes(data, suite)
-    tmp = out + ".part"
-    with open(tmp, "wb") as fh:
-        fh.write(payload)
-    os.replace(tmp, out)
-    os.chmod(out, 0o644)
+    build = builds[-1]
+    if os.path.exists(out) and os.path.exists(ver_file):
+        with open(ver_file, "r", encoding="utf-8") as fh:
+            if fh.read().strip() == build:
+                say(f"{suite} kernel: {out} ({build.rstrip('/')}, still the family's newest build)")
+                return out
+    # The build directory's own listing carries every arch's hrefs
+    # (amd64/..., arm64/..., s390x/...) - the frozen-build seat's own
+    # shape - so the amd64/ prefix in the regex is what pins the
+    # flavor; the download rides the prefix as its path.
+    build_url = entry["index_url"] + build
+    debs = [m.group("deb") for m in entry["pkg_re"].finditer(http_get_text(build_url, timeout=120))]
+    if len(debs) != 1:
+        raise SystemExit(
+            f"expected exactly one amd64 linux-image-unsigned deb in {build_url}, "
+            f"found {len(debs)} - the archive shape moved; the witness refuses to boot a "
+            "different kernel under the suite's name"
+        )
+    out, version = _stage_mainline_image(
+        cache, suite, build_url, debs[0], f"the {build.rstrip('/')} mainline build"
+    )
+    with open(ver_file, "w", encoding="utf-8") as fh:
+        fh.write(build)
     say(f"kernel: {out} ({os.path.getsize(out) // 1024} KiB, {version})")
     return out
 
@@ -951,11 +1050,20 @@ def self_test():
     check(
         "the suite table is complete and shaped",
         set(SUITE_TABLE)
-        == {"floor", "focal", "jammy", "noble", "cachyos", "bookworm", "mainline-6.6"}
+        == {
+            "floor",
+            "focal",
+            "jammy",
+            "noble",
+            "cachyos",
+            "bookworm",
+            "mainline-6.6",
+            "mainline-7.4",
+        }
         and SUITE_TABLE["floor"]["pocket"] == "jammy"
         and SUITE_TABLE["jammy"]["pocket"] == "jammy"
         and SUITE_TABLE["bookworm"]["pool_base"].startswith("https://deb.debian.org/")
-        and len({e["out"] for e in SUITE_TABLE.values()}) == 7,
+        and len({e["out"] for e in SUITE_TABLE.values()}) == 8,
         "floor and jammy share the pocket; each suite owns its vmlinuz cache file",
     )
 
@@ -980,6 +1088,52 @@ def self_test():
         )
         and not mainline["pkg_re"].search(
             'href="arm64/linux-image-unsigned-6.6.95-060695-generic_6.6.95-060695.202506271118_arm64.deb"'
+        ),
+    )
+
+    # the frontier family witness (night-cybermaster-13): the family
+    # anchor takes the v7.4* release directories only (rc builds and
+    # the next family never match), the build order compares the patch
+    # digits as numbers, and the image regex pins the unsigned generic
+    # amd64 image alone.
+    frontier = SUITE_TABLE["mainline-7.4"]
+    dirs = [
+        m.group("dir")
+        for m in frontier["dir_re"].finditer(
+            'href="v7.3.11/" href="v7.3/" href="v7.4-rc1/" href="v7.4-rc7/" href="v7.4/" href="v7.5/"'
+        )
+    ]
+    check(
+        "family anchor takes the v7.4 release directory alone",
+        dirs == ["v7.4/"],
+    )
+    check(
+        "family anchor walks onto a 7.4 point release, never a 7.40",
+        frontier["dir_re"].search('href="v7.4.1/"') is not None
+        and frontier["dir_re"].search('href="v7.40/"') is None,
+    )
+    check(
+        "family order compares the patch digits as numbers",
+        sorted(["v7.4.9/", "v7.4.10/", "v7.4/", "v7.4.1/"], key=_family_patch_key)
+        == ["v7.4/", "v7.4.1/", "v7.4.9/", "v7.4.10/"],
+    )
+    image = frontier["pkg_re"].search(
+        'href="amd64/linux-image-unsigned-7.4.0-070400-generic_7.4.0-070400.202612202132_amd64.deb"'
+    )
+    check(
+        "frontier regex matches the 7.4 build's image deb",
+        bool(image) and image.group("deb").endswith("_amd64.deb"),
+    )
+    check(
+        "frontier regex rejects headers, modules, arm64, and the next family",
+        not any(
+            frontier["pkg_re"].search(line)
+            for line in (
+                'href="amd64/linux-headers-7.4.0-070400-generic_7.4.0-070400.202612202132_amd64.deb"',
+                'href="amd64/linux-modules-7.4.0-070400-generic_7.4.0-070400.202612202132_amd64.deb"',
+                'href="arm64/linux-image-unsigned-7.4.0-070400-generic_7.4.0-070400.202612202132_arm64.deb"',
+                'href="amd64/linux-image-unsigned-7.5.0-070500-generic_7.5.0-070500.202701011200_amd64.deb"',
+            )
         ),
     )
 
@@ -1123,7 +1277,9 @@ def main():
         default="floor",
         help="floor = the jammy GA 5.15.0 kernel; a GA witness name (focal, "
         "jammy, noble) resolves that suite's GA kernel; cachyos resolves "
-        "the repo's current flagship kernel (the moving-latest witness)",
+        "the repo's current flagship kernel (the moving-latest witness); "
+        "mainline-7.4 resolves the newest v7.4.x mainline build (the "
+        "frontier family witness)",
     )
     k.add_argument("--cache", required=True)
     i = sub.add_parser("initrd", help="build the gzipped newc initramfs")

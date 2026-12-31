@@ -283,9 +283,11 @@ become the incident.
 **12. The kernel matrix, two seats** (night-frontier-4;
 `scripts/sandbox/kernel-matrix.sh`, `.github/workflows/supermassive-kernel-witnesses.yml`).
 The hole: kernel-shape drift is discovered by a user's bug report.
-Six witnesses burn per push - focal 5.4.0 below the floor, jammy
+Seven witnesses burn per push - focal 5.4.0 below the floor, jammy
 5.15.0 at it, noble 6.8.0 above it, bookworm and mainline-6.6 as the LTS witnesses, cachyos as the moving-latest
-witness (the line that caught the 6.18 anonymous union live) - and
+witness (the line that caught the 6.18 anonymous union live),
+mainline-7.4 as the frontier family witness (the newest v7.4.x
+mainline build, night-cybermaster-13) - and
 the same ladder runs on the operator's own box through the same
 sandbox code path, one command, one verdict table. One
 implementation, two seats: the local instrument cannot drift from

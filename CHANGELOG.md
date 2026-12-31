@@ -69,6 +69,42 @@ v11.0.0
 
 ### Added
 
+- **ci: the kernel witnesses grow a seventh leg - mainline 7.4, the
+  frontier family witness (night-cybermaster-13, the owner's ask: a
+  CI lane that runs the suites on kernel 7.4).** kernel.org was read
+  live on 2026-12-31 before the seat was cut: 7.4 is the newest
+  mainline (released 2026-12-20) and 7.5 is unreleased, so the
+  frontier stays on 7.4 as the owner directed. The packer's suite
+  table gains `mainline-7.4`, a new `mainline-family` kind: the v7.4*
+  release directories on Canonical's mainline PPA
+  (kernel.ubuntu.com/mainline) with the rc builds excluded by the
+  anchor, the newest 7.4.x winning, the build directory named in a
+  .ver sidecar beside the cached vmlinuz - the index is re-read on
+  every call, so a 7.4.y point release is walked onto the day it
+  ships and a stale "latest" can never boot, and when 7.5 becomes
+  mainline the suite STAYS on the 7.4 family, never drifting onto a
+  kernel nobody re-pinned. The kernel-witness lane's matrix gains the
+  leg on the best envelope (the Z11 detonation legs ride it), and the
+  cross-dialect determinism certificate counts seven dialects - a
+  missing leg is a missing proof. The local twin
+  (`zejtron-sandbox.sh --kernel mainline-7.4`, the matrix ladder's
+  seventh rung) rides the same code path. The staging path both
+  mainline seats share is one helper (the frozen 6.6 build and the
+  7.4 family differ only in how the build directory is chosen).
+  Proven, not claimed: the self-test matrix grew five frontier checks
+  (the family anchor, the rc exclusion, the numeric point-release
+  order - which caught the base release mis-keyed as a patch on its
+  first run - and the image-deb regex against headers, modules, the
+  arm64 flavor and the next family), all green; and the resolver ran
+  live - the 7.4.0-070400-generic bzImage (18289664 bytes) staged
+  from the build's one unsigned image deb, the sidecar path answering
+  "still the family's newest build", a planted stale sidecar
+  re-resolving. The boot proof is CI's (no KVM on the development
+  box): the witnesses lane boots the 7.4 image under KVM on every
+  push. Docs synced same-pass: the lane's header, the sandbox help
+  and matrix ladder, the CI estate doc, INNOVATIONS, the supermassive
+  README and this record.
+
 - **gates: the commit-msg trailer gate - a tool vendor's
   attribution line never rides a commit (night-cybermaster-1, the
   zenictra night-cybermaster-2 shape ported whole).** The commit-msg
