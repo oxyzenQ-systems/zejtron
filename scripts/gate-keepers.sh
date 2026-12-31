@@ -148,6 +148,11 @@
 #        second wall behind .gitignore - no git-TRACKED file may
 #        carry a secret name or a junk name, whatever path it took
 #        into the index; pure git + python3, the section never skips)
+#   25.  CI runtime caps (scripts/gates/check-timeout-caps.py: every
+#        workflow job declares a timeout-minutes cap inside the
+#        [10, 15] floor-and-ceiling window outside the exempt set,
+#        and no test lane rides a schedule - docs/RULES.md "CI Runtime
+#        Caps"; dependency-free python3, the section never skips)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -726,6 +731,19 @@ if bash scripts/gates/check-tracked-names.sh; then
 	pass "24. tracked names"
 else
 	fail "24. tracked names" "a secret or junk name is tracked (scripts/gates/check-tracked-names.sh) - git rm --cached it; the .gitignore wall then owns it"
+fi
+
+# ── 25. CI runtime caps (the night-fly-1 law) ───────────────────────────────
+header "CI runtime caps (check-timeout-caps.py)"
+# night-cybermaster-15: the zyntralium reference's gate, ported - three
+# laws, one gate: every job declares a cap, the cap sits inside the
+# floor-and-ceiling window outside the exempt set, and no test lane
+# rides a schedule (docs/RULES.md "CI Runtime Caps" is the rule's
+# home). Dependency-free python3 - the section never skips.
+if python3 scripts/gates/check-timeout-caps.py; then
+	pass "25. CI runtime caps"
+else
+	fail "25. CI runtime caps" "a job's cap or a schedule violates docs/RULES.md's CI Runtime Caps law (the file:job list is above)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

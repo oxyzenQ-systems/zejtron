@@ -79,12 +79,14 @@ jobs:
   sweep:
     name: Lane hygiene (expiry, branch sweep)
     runs-on: ubuntu-24.04
-    # The runtime budget law (docs/RULES.md): both measured passes
-    # are a handful of REST calls over seconds (no toolchain, no
-    # build - the run judges pull requests and branches, not
-    # trees); 5 minutes stays generous headroom over the whole
-    # observed two-pass run.
-    timeout-minutes: 5
+    # The runtime law (docs/RULES.md, CI Runtime Caps): both measured
+    # passes are a handful of REST calls over seconds (no toolchain,
+    # no build - the run judges pull requests and branches, not
+    # trees); the ten-minute floor is the estate's sanctioned
+    # wedge-detector, generous headroom over the whole observed
+    # two-pass run (the cap moved from five with
+    # night-cybermaster-15, the reference's law).
+    timeout-minutes: 10
     permissions:
       # The zero-secret law (night-independent-4): both passes ride
       # the Actions job token alone. contents:write deletes the

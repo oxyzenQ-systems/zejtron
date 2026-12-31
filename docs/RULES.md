@@ -112,18 +112,53 @@ of the `chore/deps-weekly-YYYY-MM-DD` family (an exact dated-shape
 full match, never a bare prefix) older than the expiry TTL
 (night-independent-8; a human pull request is never touched).
 
-Every job in every workflow declares `timeout-minutes`; no lane runs
-unbounded, and **15 minutes is the hard ceiling** (the owner's
-commit-driven CI law, night-fly-1) with **10 minutes the standard
-budget** - a tighter cap is a measured wedge-detector (its comment
-names the latest measured green); the generous-lane class that once
-loosened a budget past the ceiling is retired whole, and every test
-lane triggers from a commit on the default branch, never from a
-calendar slot (the only scheduled lanes left are the maintenance,
-advisory-watch, CodeQL, and lane-janitor lanes - the janitor the
-one verdict-less lane among them: it rides the same 03:00 UTC hour
-every day but carries no verdict for the owner to read, only
-expired lane pull requests and deleted lane branches).
+Every test lane triggers from a commit on the default branch, never
+from a calendar slot (the runtime law below names the only scheduled
+lanes left).
+
+## CI Runtime Caps
+
+Every workflow job declares `timeout-minutes` - an uncapped job is a
+lane that hangs to the platform's default (hours) instead of failing
+loudly. The cap is a maximum, and the estate's sanctioned floor for
+that maximum is **10 minutes**: below it, a cap kills honest work on
+runner jitter rather than on real failures (the former
+"measured wedge-detector" class of five-minute caps is retired whole
+- night-cybermaster-15, the zyntralium reference's law).
+
+The estate ceiling is **15 minutes** (the owner's commit-driven CI
+law, night-fly-1): no CI job runs past it. A lane that cannot deliver
+its verdict inside 15 minutes is micro-split - the split lever is
+real engineering (per-harness matrix jobs, phase jobs, per-target
+legs), never a bigger cap.
+
+The exception the law names for itself: publish- and
+maintenance-critical lanes - `release.yml`, `reproducible-release.yml`,
+`maintenance.yml`, `crates-io.yml`, and `lane-janitor.yml` (the daily
+lane janitor: the deps lane's own decay law - the expired lane pull
+request close and the branch sweep - watches state no commit event
+carries; the one verdict-less lane, it carries no verdict for the
+owner to read, only expired lane pull requests and deleted lane
+branches) - keep their larger caps and their clock, because a release
+build, a dependency sweep, or a queue's decay is not a per-push
+test. The exempt lanes still carry the floor.
+
+No test lane rides a schedule (the same law): every test is
+trigger-by-commit on main. The one-clock design that put a weekly
+cron on the scanners is retired - the audit and CodeQL lanes ride
+every push and every pull request (the scan rides the commits it
+scans, and the advisory DB re-checks on every push), the Sunday
+maintenance sentinel is the lane that watches the advisory DB itself
+against an unchanged tree, and only the exception workflows above
+may keep a `schedule:` trigger.
+
+`scripts/gates/check-timeout-caps.py` (wired into
+`scripts/gate-keepers.sh`, section 25) is the enforcement - three
+laws, one gate: every job in `.github/workflows/*.yml` must declare a
+cap, the cap must sit in [floor, ceiling] outside the exempt set, and
+a `schedule:` trigger may appear only in the exempt set. A missing,
+too-tight, over-ceiling, or scheduled test lane fails the push with
+the file:job list.
 
 ## Supply-Chain Surface
 

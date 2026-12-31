@@ -10,17 +10,16 @@
 # language discipline via the wholesale gate-keepers job. The paths
 # filters are retired (the owner's unfiltered-CI simplification):
 # every push and pull request burns the scan - the filters' sync tax
-# cost more than the runner minutes they saved.
+# cost more than the runner minutes they saved. The weekly scheduled
+# scan is retired by the night-fly-1 law (no schedule on test lanes -
+# the scan rides the commits it scans; the zyntralium reference's
+# lane carries the same retirement).
 
 name: zejtron - CodeQL
 
 'on':
   push:
   pull_request:
-  schedule:
-    # Sunday 03:00 UTC (10:00 WIB) - the estate's one clock
-    # (night-consistent-1), shared by every scheduled workflow.
-    - cron: '0 3 * * 0'
   workflow_dispatch:
 
 permissions:

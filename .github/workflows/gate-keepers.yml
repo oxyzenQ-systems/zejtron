@@ -9,8 +9,8 @@
 # docs-only or workflow-only change never skips the gates that
 # police it.
 #
-# Checks performed by gate-keepers.sh (24 sections: the pre-commit
-# self-install seat, the shell quad, plus 22 numbered and lettered
+# Checks performed by gate-keepers.sh (25 sections: the pre-commit
+# self-install seat, the shell quad, plus 23 numbered and lettered
 # gates):
 #    0. Pre-commit hook self-install + the commit-msg trailer
 #       gate's fixture matrix (check-commit-trailers.sh --self-test)
@@ -39,6 +39,9 @@
 #   24. tracked names (no git-TRACKED file carries a secret or
 #       junk name - the second wall behind .gitignore,
 #       night-cybermaster-14)
+#   25. CI runtime caps (every job capped inside the floor-and-
+#       ceiling window, no schedule on a test lane -
+#       night-cybermaster-15)
 #
 # Every tool below is installed and pinned - a check that silently
 # skips because its tool is missing is a check that does not exist.

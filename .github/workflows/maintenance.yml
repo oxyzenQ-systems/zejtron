@@ -537,7 +537,11 @@ jobs:
   queue-reset:
     name: Weekly queue reset (the supersede law)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    # The runtime law (docs/RULES.md, CI Runtime Caps): the reset
+    # lands in seconds; the ten-minute floor is the estate's
+    # sanctioned wedge-detector (moved from five with
+    # night-cybermaster-15).
+    timeout-minutes: 10
     permissions:
       # The close-and-comment, branch-delete and expiry-comment
       # seats - the same scopes the daily lane rides.

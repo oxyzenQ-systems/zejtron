@@ -594,6 +594,34 @@ v11.0.0
 
 ### Changed
 
+- **ci: the CI runtime law lands as a gate - every cap inside the
+  floor-and-ceiling window, no schedule on a test lane
+  (night-cybermaster-15, the zyntralium reference's gate ported).**
+  `scripts/gates/check-timeout-caps.py` (gate-keepers section 25)
+  enforces docs/RULES.md's "CI Runtime Caps": every job declares a
+  `timeout-minutes` cap, the cap sits in [10, 15] outside the exempt
+  set (release, reproducible-release, maintenance, crates-io, the
+  lane janitor - publish- and maintenance-critical lanes that keep
+  larger caps and still carry the floor), and a `schedule:` trigger
+  appears only there. The first run over the tree named nine
+  violations, each closed in the same change: six jobs rode
+  five-minute "measured wedge-detector" caps below the sanctioned
+  floor (the CodeQL triage, the lane janitor's sweep, the weekly
+  queue reset, the release validate and sign seats, the reproducible
+  verify) - all six sit at the ten-minute floor now, a too-tight cap
+  killing honest work on runner jitter being the shape the floor
+  outlaws; and the audit and CodeQL lanes rode a weekly cron, which
+  the night-fly-1 commit-driven law retires - both lanes run on every
+  push and pull request as before, the advisory DB itself is the
+  Sunday maintenance sentinel's lane (the same retirement the
+  reference's lanes carry). RULES.md's CI paragraph became the
+  reference's "CI Runtime Caps" section; the CI estate doc and the
+  workflow's section map carry the new section. Proven on the host:
+  the gate reads 42 jobs, every one capped, zero violations, and the
+  planted-form probes (a below-floor cap, an over-ceiling cap outside
+  the exempt set, a schedule on a test lane) each fail with the
+  file:job named.
+
 - **docs: the night's record - the rebrand and estate-alignment audit (night-cybermaster-9).** docs/NIGHT-CYBERMASTER-AUDIT-2026-12-31.md lands the dated record of the night's asks and verdicts: the commit-toolchain probe (the vendor-trailer refusal, the sandbox injection check), the three rebrand laws with their zero-residual sweeps, the 1.101.0 toolchain move and the new-clippy verdicts, the gitignore hardening, the UX surfaces compared against the reference on the host, and the findings reported rather than silently fixed - the release page verified already GitHub-default via the API, the ebpf-prebuilt lane verified present and in parity (one object by design where the sibling ships two, the manifest's [contract] block carrying the thirteen attach targets), and the commit gate's actions-pin automatic seat named as the mover of the four healed SHA pins that rode night-cybermaster-8. The docs index carries the record's line.
 
 - **ux: the root help becomes the estate's hand-rendered reference (night-cybermaster-8, the zyntralium help.rs shape ported).** The root -h/--help and the bare invocation print one hand-rendered end-to-end reference in the sibling's layout: Usage: and Examples: blocks up top, the ten verbs as grouped Commands: sections (the read surfaces, the evidence ledger, readiness, verification) each carrying its grey synopsis grammar, its about, and annotated # example pairs, a Global options: block, then the Pro mode estate and the Quick examples tail byte-for-byte from the same builders the old clap page carried. Every per-verb -h page stays clap's own render of that verb's lane, and the root's clap render carries no before_help/after_help anymore (the dead wiring removed - the banner and the tail now render through the reference). The wording authority stays single: the abouts pull live through clap's get_about (the stamped Example row stripped - the pairs teach now), the synopses are pinned to the structs' own usage grammar by the reference tests, and the example pairs render through the examples layer's invocation builders. The pins moved with the bytes: the new reference test set (every verb carries a section and an annotated pair, the synopses match the structs, the estate's section order, the plain-lane escape-free pin, the Quick-examples tail law), the old clap-table pins retired, cli_tests' Pro mode and alias pins re-pointed at the reference, and the battery's A-section expectations re-worded. The new toolchain's clippy fired once on the port itself (redundant_static_lifetimes on the lead-examples table's annotation - the const already implies 'static). Proven before the push: check-all green end to end - fmt, both clippy lanes under -D warnings, 902 tests, the release build, the CLI battery - and the rendered surfaces verified by hand: bare == -h byte-identical, `doctor -h` answers the verb's own page while `-h doctor` answers the root reference, and the piped render stays plain bytes.

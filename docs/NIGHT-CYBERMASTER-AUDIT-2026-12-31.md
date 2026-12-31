@@ -156,6 +156,14 @@ one commit each, each proven with planted probes:
   the same time. Proven: twenty planted junk classes read ignored,
   two forced junk adds and one forced secret add fail the gate with
   the paths named, the staged ebpf-prebuilt object stays tracked.
+- The CI runtime caps gate (night-cybermaster-15, the reference's
+  night-zen-2 / night-fly-1 law ported): every job capped inside the
+  [10, 15] window outside the exempt set, no schedule on a test lane.
+  The first run named nine violations the tree had carried under the
+  looser local wording - six five-minute caps below the floor, and a
+  weekly cron on the audit and CodeQL lanes - all closed with the
+  gate: the caps sit at the floor, the scanners ride every push, the
+  Sunday maintenance sentinel keeps the advisory DB watch.
 
 ## 4. Findings reported, not silently fixed
 

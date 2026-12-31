@@ -75,10 +75,12 @@ jobs:
   validate:
     name: Validate tag
     runs-on: ubuntu-24.04
-    # A measured wedge-detector (docs/RULES.md): a tag validation is
-    # seconds of work; the cap catches a wedged runner, not a slow
-    # build.
-    timeout-minutes: 5
+    # The runtime law (docs/RULES.md, CI Runtime Caps): a tag
+    # validation is seconds of work; the ten-minute floor is the
+    # estate's sanctioned wedge-detector - it catches a wedged
+    # runner, never honest work on runner jitter (moved from five
+    # with night-cybermaster-15).
+    timeout-minutes: 10
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       prerelease: ${{ steps.tag.outputs.prerelease }}
@@ -498,10 +500,11 @@ jobs:
     name: Isolated signing (SIGN-CI subkey)
     runs-on: ubuntu-24.04
     needs: [validate, build]
-    # A wedge-detector cap (docs/RULES.md): signing is seconds of work
-    # on already-built artifacts; the cap catches a wedged runner, not
-    # real signing latency.
-    timeout-minutes: 5
+    # The runtime law's wedge-detector seat (docs/RULES.md, CI Runtime
+    # Caps): signing is seconds of work on already-built artifacts;
+    # the ten-minute floor catches a wedged runner, never real
+    # signing latency (moved from five with night-cybermaster-15).
+    timeout-minutes: 10
     permissions:
       contents: read
     # The protected release environment seat: attach GPG_SUBKEY_SEC /

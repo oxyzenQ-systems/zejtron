@@ -2,22 +2,19 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 # The security-audit lane (the sibling's observation-only posture):
-# advisory scan on every push and pull request plus the weekly watch
-# over the advisory DB itself (a new advisory lands against an
-# unchanged tree - no change event can carry that signal). Red in the
-# run list is the owner's morning signal.
+# advisory scan on every push and pull request. The weekly scheduled
+# watch is retired by the night-fly-1 law (no schedule on test lanes -
+# every scan rides the commits it scans, and the advisory DB re-checks
+# on every push anyway; the Sunday maintenance sentinel is the lane
+# that watches the DB itself against an unchanged tree - the same
+# retirement the zyntralium reference's audit lane carries). Red in
+# the run list is the owner's signal.
 
 name: zejtron - Security Audit
 
 'on':
   push:
   pull_request:
-  schedule:
-    # Every Sunday at 03:00 UTC (10:00 WIB) - the estate's one clock
-    # (night-consistent-1). The weekly run watches
-    # the advisory DB; the per-change runs (unfiltered now, the
-    # owner's unfiltered-CI simplification) watch the tree.
-    - cron: "0 3 * * 0"
   workflow_dispatch:
 
 permissions:

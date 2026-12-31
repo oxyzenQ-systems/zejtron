@@ -46,7 +46,7 @@ that silently skips behind a missing tool is a check that does not
 exist. The pins ride the release CDN directly - no api.github.com
 resolve sits in the install path, so the unauthenticated rate-limit
 failure class (a busy shared egress pool outliving any retry window)
-has no seat in the install steps. The 24 sections cover the shell quad, the workflow linters, TOML
+has no seat in the install steps. The 25 sections cover the shell quad, the workflow linters, TOML
 syntax, the repo-discipline gates (headers, permissions, emoji,
 language, the LOC caps), the pin-sync guards, the fuzz include law
 (section 18), and the documentation disclaimer's placement (section
@@ -75,7 +75,14 @@ ported) is the second wall behind `.gitignore`: no git-TRACKED file
 may carry a secret name or a junk name, whatever path it took into
 the index - `git add -f`, a rename, a tool writing into the tree -
 and the two lists mirror `.gitignore` by design (a pattern added there
-joins the gate in the same change). Section 17 gives the actions-pin sweep its strict seat - the one place
+joins the gate in the same change). Section 25 (night-cybermaster-15,
+the zyntralium reference's gate ported) is the CI runtime law's
+enforcement: every job declares a `timeout-minutes` cap inside the
+[10, 15] floor-and-ceiling window outside the exempt set
+(release, reproducible-release, maintenance, crates-io, the lane
+janitor - the publish- and maintenance-critical lanes keep larger
+caps and still carry the floor), and no test lane rides a schedule -
+docs/RULES.md "CI Runtime Caps" is the rule's home. Section 17 gives the actions-pin sweep its strict seat - the one place
 where the network is always there and the `GITHUB_TOKEN` is native, so
 the freshness verdict upstream actually returns turns the push red (see
 Actions-Pin Health below).
@@ -218,12 +225,13 @@ job token alone.
 ## Security Audit
 
 The `zejtron - Security Audit` workflow scans advisories on every
-push and pull request, plus the weekly watch (Sundays 03:00 UTC /
-10:00 WIB, the estate's one clock) over the advisory DB itself - a
-new advisory against an unchanged tree is a signal no change event
-can carry. Red in the run list is the owner's morning signal; the
-per-change runs watch the tree, unfiltered (the owner's
-unfiltered-CI simplification).
+push and pull request, unfiltered (the owner's unfiltered-CI
+simplification); the advisory DB re-checks on every push. The weekly
+scheduled watch is retired by the night-fly-1 law (no schedule on
+test lanes - night-cybermaster-15): the signal no change event can
+carry, a new advisory against an unchanged tree, is the Sunday
+maintenance sentinel's lane. Red in the run list is the owner's
+signal.
 
 ## CodeQL
 
@@ -232,7 +240,8 @@ pinned to `rust` - zejtron's surface is one Rust binary reading
 /proc, sysfs, and the filesystem. It runs on every push and pull
 request (the path filters retired with the unfiltered-CI
 simplification - their sync tax cost more than the runner minutes
-they saved) plus the same Sunday 03:00 UTC watch. Shell and Python
+they saved); the weekly scheduled scan is retired by the same
+night-fly-1 law (no schedule on test lanes). Shell and Python
 tooling scripts are covered by the shell quad and the language
 discipline via the wholesale gate-keepers job instead.
 
