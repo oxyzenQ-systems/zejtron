@@ -210,6 +210,11 @@ one commit each, each proven with planted probes:
   carry a docs/README.md row - the first run found the archive
   directory linked without rows for its two frozen records; both
   rows landed.
+- The assets signature sidecar's owner (night-cybermaster-22, the
+  reference's night-art-master-1 lesson): `assets/signature.b3sum`
+  - "the whole protocol" per its own doc - was verified by hand once
+  and owned by nothing; the evidence gate now verifies its five
+  rows and holds the doc's registry block byte-identical to it.
 
 ## 4. Findings reported, not silently fixed
 

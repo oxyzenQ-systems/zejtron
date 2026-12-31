@@ -135,8 +135,11 @@
 #   22.  Evidence hashes (scripts/gates/check-evidence-hashes.sh: the
 #        asset-governance standard's enforcement seat - the IP-EVIDENCE
 #        provenance record verifies under its three hash lanes
-#        (BLAKE3, SHA-512, SHAKE256 at a 64-byte output) and the
-#        frozen master stays byte-identical to the active asset.
+#        (BLAKE3, SHA-512, SHAKE256 at a 64-byte output), the
+#        frozen master stays byte-identical to the active asset, and
+#        the assets signature protocol holds (every digest in
+#        assets/signature.b3sum verifies, the signature doc's block
+#        equals the sidecar byte for byte - night-cybermaster-22).
 #        b3sum- or python3-absent machines skip with the wholesale
 #        warning; the CI seat installs the pinned tool, so the freeze
 #        is enforced on every push)

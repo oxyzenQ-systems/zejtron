@@ -33,7 +33,8 @@
 #       crates.io's documented upload cap - the 413 Payload Too
 #       Large class, night-cafe-mclaren-5)
 #   22. evidence hashes (the IP-EVIDENCE provenance record under
-#       its three hash lanes, the frozen master byte-identical)
+#       its three hash lanes, the frozen master byte-identical, the
+#       assets signature sidecar and its doc twin)
 #   23. lane family filter tests (the lane-expiry predicate's
 #       synthetic queue shapes)
 #   24. tracked names (no git-TRACKED file carries a secret or

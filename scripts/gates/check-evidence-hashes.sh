@@ -22,7 +22,12 @@
 #   5. the selected master stays byte-identical to the active asset
 #      - an edit to either copy of the frozen master turns the build
 #      red here, which is the freeze working as a rule instead of a
-#      sentence.
+#      sentence;
+#   6. the assets signature protocol holds (night-cybermaster-22):
+#      every digest in assets/signature.b3sum verifies, and the
+#      fenced block of assets/signature-assets.md equals the sidecar
+#      byte for byte - the sidecar the doc calls "the whole protocol"
+#      was verified by hand once and owned by nothing afterwards.
 #
 # The manifests must be pure `DIGEST  RELATIVE-PATH` lines (paths
 # relative to IP-EVIDENCE/, byte-sorted); the one recalculation
@@ -124,6 +129,29 @@ else
 	fail_line "the frozen master diverged from the active asset - the governance standard forbids editing either; restore both to the approved bytes"
 fi
 
+# 6. The assets signature protocol (assets/signature.b3sum): the
+# sidecar assets/signature-assets.md calls "the whole protocol" - kept
+# in b3sum -c format - was verified by hand once and owned by nothing
+# afterwards (night-cybermaster-22, the reference's night-art-master-1
+# lesson). Two contracts: every digest in the sidecar verifies, and
+# the doc's fenced block equals the sidecar byte for byte (the doc
+# says so; this seat holds it).
+SIGNATURE_MANIFEST="assets/signature.b3sum"
+SIGNATURE_DOC="assets/signature-assets.md"
+if (b3sum -c "${SIGNATURE_MANIFEST}" >"${TMPDIR:-/tmp}/zejtron-signature-b3.out" 2>&1); then
+	echo "  assets signature sidecar: every digest verifies ($(wc -l <"${SIGNATURE_MANIFEST}" | tr -d ' ') rows)"
+else
+	fail_line "the assets signature sidecar does not verify (${SIGNATURE_MANIFEST})"
+	sed 's/^/    /' "${TMPDIR:-/tmp}/zejtron-signature-b3.out"
+fi
+# The doc's block: the first ```text fence, exactly the sidecar's bytes.
+awk '/^```text$/ { f = 1; next } /^```$/ { if (f) exit } f' "${SIGNATURE_DOC}" >"${TMPDIR:-/tmp}/zejtron-signature-doc.out"
+if cmp -s "${TMPDIR:-/tmp}/zejtron-signature-doc.out" "${SIGNATURE_MANIFEST}"; then
+	echo "  assets signature doc: the prose block equals the sidecar byte for byte"
+else
+	fail_line "the digest block in ${SIGNATURE_DOC} drifted from ${SIGNATURE_MANIFEST} (the doc promises the sidecar's bytes)"
+fi
+
 if [ "${FAILED}" -eq 1 ]; then
 	echo ""
 	echo "FAIL: the evidence system disagrees with itself or with the"
@@ -134,5 +162,6 @@ if [ "${FAILED}" -eq 1 ]; then
 fi
 
 echo ""
-echo "OK: all three hash lanes verify and the frozen master is intact."
+echo "OK: all three hash lanes verify, the frozen master is intact, and the"
+echo "    assets signature protocol holds."
 exit 0

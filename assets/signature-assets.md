@@ -75,8 +75,12 @@ b3sum -c assets/signature.b3sum
 ```
 
 Every line must answer OK. A missing file, a modified byte, or an
-unregistered file under `assets/` breaks the verdict. The doc-side
-twin proves this registry and the sidecar never disagree:
+unregistered file under `assets/` breaks the verdict. The check has
+an owner since night-cybermaster-22: gate-keepers section 22 runs it
+on every push and holds the registry block below byte-identical to
+the sidecar - the protocol was verified by hand once and owned by
+nothing before that. The doc-side twin proves this registry and the
+sidecar never disagree:
 
 ```sh
 grep -E '^[0-9a-f]{64}  ' assets/signature-assets.md | b3sum -c

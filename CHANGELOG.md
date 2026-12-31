@@ -594,6 +594,25 @@ v11.0.0
 
 ### Changed
 
+- **assets: the signature sidecar gets an owner - the evidence gate
+  holds the whole protocol (night-cybermaster-22).**
+  `assets/signature.b3sum` is the checksum format
+  `assets/signature-assets.md` calls "the whole protocol", and no
+  gate ever verified it: a re-encoded demo capture or a re-keyed GPG
+  anchor would have passed every lane while the sidecar still
+  described the old bytes (the zyntralium reference's
+  night-art-master-1 finding, present here unread). Section 22
+  (`scripts/gates/check-evidence-hashes.sh`) gained a sixth contract:
+  every digest in the sidecar verifies under `b3sum -c`, and the
+  doc's fenced registry block equals the sidecar byte for byte - the
+  doc promises exactly that. Proven on the host: the five rows verify
+  and the block matches; a planted zeroed digest fails the sidecar
+  contract (and the doc's, since the block then disagrees), and a
+  planted trailing byte in the doc block fails the doc contract on
+  its own. The signature-assets doc, the section-22 maps in the
+  gate-keepers header and workflow, this record and the night's
+  record carry the owner's name.
+
 - **docs: the docs index covers the directory it maps, and a gate
   owns it (night-cybermaster-21, the zyntralium reference's
   check-audits-index recipe).** `scripts/gates/check-docs-index.sh`
