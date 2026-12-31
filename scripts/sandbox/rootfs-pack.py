@@ -72,7 +72,10 @@ the orchestration; these subcommands are its legs):
 # inside the sandbox lane, and no repo-local bytecode is written at
 # any privilege level - docs/MAINTENANCE.md owns the class and its
 # recovery command. A future repo-local import MUST sit below this
-# guard, never above it.
+# guard, never above it - so every import sits below a statement by
+# design (the file-level E402 exemption below is that contract, told
+# once).
+# ruff: noqa: E402
 import sys
 
 sys.dont_write_bytecode = True
@@ -205,13 +208,16 @@ SUITE_TABLE = {
 def suite_packages_url(pocket, base=ARCHIVE_DIST):
     return f"{base}{pocket}/main/binary-amd64/Packages.gz"
 
+
 # iproute2 for the loopback bring-up, jq for the typed JSON law (night-dragon-4).
 ROOT_PACKAGES = ["iproute2", "jq"]
 
 
 def http_get(url, timeout=120):
     # The UA matters: the cachyos CDN refuses the bare `Python-urllib`.
-    req = urllib.request.Request(url, headers={"User-Agent": "zejtron-sandbox/1.0 (+zejtron kernel-witness)"})
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "zejtron-sandbox/1.0 (+zejtron kernel-witness)"}
+    )
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -586,14 +592,16 @@ def fetch_suite_kernel(cache, suite):
         )
     cands.sort()
     abi, name, meta = cands[-1]
-    note = entry.get(
-        "resolver_note", "the {pocket} GA release-day kernel"
-    ).format(pocket=entry["pocket"])
+    note = entry.get("resolver_note", "the {pocket} GA release-day kernel").format(
+        pocket=entry["pocket"]
+    )
     say(f"{suite} kernel: {name} ({meta['version']}, {note})")
     deb_path = os.path.join(cache, f"{name}.deb")
     if not _intact_deb(deb_path):
         say(f"downloading {os.path.basename(meta['filename'])}...")
-        download_atomic(entry.get("pool_base", ARCHIVE_POOL) + meta["filename"], deb_path, timeout=900)
+        download_atomic(
+            entry.get("pool_base", ARCHIVE_POOL) + meta["filename"], deb_path, timeout=900
+        )
     with open(deb_path, "rb") as fh:
         data = deb_data_tar(fh.read())
     with open(out, "wb") as fh:
@@ -651,7 +659,8 @@ def fetch_arch_pkg_kernel(cache, suite):
         # usr/lib/modules/<version>/vmlinuz - exactly one (the /boot
         # symlinks are installed by the distro's hooks, not shipped).
         hits = [
-            m for m in tar.getmembers()
+            m
+            for m in tar.getmembers()
             if m.name.startswith("usr/lib/modules/") and m.name.endswith("/vmlinuz")
         ]
         if len(hits) != 1:
@@ -694,7 +703,7 @@ def _stage_mainline_image(cache, suite, base_url, deb, note):
     same way the GA pockets' regexes do."""
     entry = SUITE_TABLE[suite]
     out = os.path.join(cache, entry["out"])
-    version = deb[len("amd64/linux-image-unsigned-"):].split("-generic_")[0]
+    version = deb[len("amd64/linux-image-unsigned-") :].split("-generic_")[0]
     if not version.startswith(entry["version_prefix"]):
         raise SystemExit(
             f"the mainline deb {deb} does not carry the "
@@ -1289,11 +1298,16 @@ def main():
     i.add_argument("--init", required=True)
     i.add_argument("--payload", default=None)
     i.add_argument(
-        "--lane", choices=["floor", "arbitrary"], default=None,
+        "--lane",
+        choices=["floor", "arbitrary"],
+        default=None,
         help="the lane marker packed at .sandbox/lane (absent = floor)",
     )
     i.add_argument(
-        "--extra", action="append", default=[], metavar="HOST:GUEST",
+        "--extra",
+        action="append",
+        default=[],
+        metavar="HOST:GUEST",
         help="overlay one host file into the image (repeatable, GUEST "
         "is relative to /; executable bits ride the host file)",
     )
@@ -1307,8 +1321,13 @@ def main():
         print(fetch_suite_kernel(args.cache, args.suite))
         return 0
     build_initrd(
-        args.cache, args.repo, args.binary, args.init, args.payload,
-        args.lane, args.extra,
+        args.cache,
+        args.repo,
+        args.binary,
+        args.init,
+        args.payload,
+        args.lane,
+        args.extra,
     )
     return 0
 

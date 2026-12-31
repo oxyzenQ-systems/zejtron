@@ -46,7 +46,7 @@ that silently skips behind a missing tool is a check that does not
 exist. The pins ride the release CDN directly - no api.github.com
 resolve sits in the install path, so the unauthenticated rate-limit
 failure class (a busy shared egress pool outliving any retry window)
-has no seat in the install steps. The 25 sections cover the shell quad, the workflow linters, TOML
+has no seat in the install steps. The 26 sections cover the shell quad, the workflow linters, TOML
 syntax, the repo-discipline gates (headers, permissions, emoji,
 language, the LOC caps), the pin-sync guards, the fuzz include law
 (section 18), and the documentation disclaimer's placement (section
@@ -82,7 +82,12 @@ enforcement: every job declares a `timeout-minutes` cap inside the
 (release, reproducible-release, maintenance, crates-io, the lane
 janitor - the publish- and maintenance-critical lanes keep larger
 caps and still carry the floor), and no test lane rides a schedule -
-docs/RULES.md "CI Runtime Caps" is the rule's home. Section 17 gives the actions-pin sweep its strict seat - the one place
+docs/RULES.md "CI Runtime Caps" is the rule's home. Section 26
+(night-cybermaster-16, the zyntralium reference's section) is the
+Python twin of the shell quad: `ruff check` + `ruff format --check`
+over every `.py` under `scripts/`, the rule set and line-length
+living in `.ruff.toml` as an explicit select (pinned findings only).
+Section 17 gives the actions-pin sweep its strict seat - the one place
 where the network is always there and the `GITHUB_TOKEN` is native, so
 the freshness verdict upstream actually returns turns the push red (see
 Actions-Pin Health below).

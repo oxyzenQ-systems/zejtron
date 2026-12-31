@@ -57,7 +57,7 @@ from pathlib import Path
 # level.
 sys.dont_write_bytecode = True
 
-from oqsbw1_probe import (
+from oqsbw1_probe import (  # noqa: E402 - the bytecode guard sits above by design
     VERDICT_DOWN,
     VERDICT_PASS,
     parse_catalog,
@@ -126,8 +126,13 @@ def refresh_one(
     entries = parse_catalog(original)
     banner = "oQs-BW1 (oxyzenQ-systems Bot Work 1) refresher"
     if not entries:
-        return {"path": path, "changed": False, "critical": True, "wrote": False,
-                "summary": f"{banner}: {path.name} carries no active address - CALL THE OWNER"}
+        return {
+            "path": path,
+            "changed": False,
+            "critical": True,
+            "wrote": False,
+            "summary": f"{banner}: {path.name} carries no active address - CALL THE OWNER",
+        }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(args.workers, len(entries))) as pool:
         futures = {
@@ -142,16 +147,25 @@ def refresh_one(
             ): entry
             for entry in entries
         }
-        verdicts = {futures[future]: future.result() for future in concurrent.futures.as_completed(futures)}
+        verdicts = {
+            futures[future]: future.result() for future in concurrent.futures.as_completed(futures)
+        }
 
     alive = sum(1 for r in verdicts.values() if r.verdict == VERDICT_PASS)
     stale = sum(1 for r in verdicts.values() if r.verdict not in (VERDICT_PASS, VERDICT_DOWN))
     down = sum(1 for r in verdicts.values() if r.verdict == VERDICT_DOWN)
 
     if alive == 0:
-        return {"path": path, "changed": False, "critical": True, "wrote": False,
-                "summary": (f"{banner}: {path.name} 0 alive of {len(entries)} probed "
-                            f"({down} down, {stale} stale) - catalog untouched, CALL THE OWNER")}
+        return {
+            "path": path,
+            "changed": False,
+            "critical": True,
+            "wrote": False,
+            "summary": (
+                f"{banner}: {path.name} 0 alive of {len(entries)} probed "
+                f"({down} down, {stale} stale) - catalog untouched, CALL THE OWNER"
+            ),
+        }
 
     new_lines = []
     for raw in original.splitlines():
@@ -176,8 +190,7 @@ def refresh_one(
     if changed and not args.dry_run:
         path.write_text(new_text, encoding="utf-8")
         wrote = True
-    return {"path": path, "changed": changed, "critical": False, "wrote": wrote,
-            "summary": summary}
+    return {"path": path, "changed": changed, "critical": False, "wrote": wrote, "summary": summary}
 
 
 def main() -> int:

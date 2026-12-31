@@ -49,7 +49,10 @@ from __future__ import annotations
 # __pycache__ class): this entry point may run under sudo, and no
 # repo-local bytecode is written at any privilege level -
 # docs/MAINTENANCE.md owns the class and its recovery command. A
-# future repo-local import MUST sit below this guard, never above it.
+# future repo-local import MUST sit below this guard, never above it
+# - so the imports under it sit below a statement by design (the
+# file-level E402 exemption below is that contract, told once).
+# ruff: noqa: E402
 import sys
 
 sys.dont_write_bytecode = True
@@ -61,9 +64,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ("zylaxion", "zejtron")
 UPPERS = {name: name.upper() for name in NAMES}
-BANNER_RES = {
-    name: re.compile(r"^\s*#\s*" + name.upper() + r"(\s|$)") for name in NAMES
-}
+BANNER_RES = {name: re.compile(r"^\s*#\s*" + name.upper() + r"(\s|$)") for name in NAMES}
 IDENTIFIER_CHARS = ("_", "-")
 BANNER_SUFFIXES = {".sh", ".py"}
 MAX_REPORTED = 50
@@ -118,9 +119,7 @@ def check_path(path: str, failures: list[str]) -> None:
             end = pos + len(name)
             if path[pos:end] != name:
                 bad = path[pos:end]
-                failures.append(
-                    f"FAIL PATH   {path} '{bad}' — path tokens must be lowercase"
-                )
+                failures.append(f"FAIL PATH   {path} '{bad}' — path tokens must be lowercase")
             pos = lowered.find(name, end)
 
 
@@ -168,9 +167,7 @@ def main() -> int:
         for lineno, line in enumerate(text.splitlines(), 1):
             check_line(path, lineno, line, failures, stats)
 
-    print(
-        "name-case check (zylaxion, zejtron): " + ("FAIL" if failures else "PASS")
-    )
+    print("name-case check (zylaxion, zejtron): " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:
         print(failure)
     if len(failures) > MAX_REPORTED:

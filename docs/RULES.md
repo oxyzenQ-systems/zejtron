@@ -201,6 +201,14 @@ All code must pass:
 - `cargo clippy --all-targets --all-features --locked -- -D warnings`
 - `cargo test --all-targets --all-features --locked`
 
+Every Python file under `scripts/` passes `ruff check` and
+`ruff format --check` against the repo's `.ruff.toml` (an explicit
+rule select - pinned findings only; the zyntralium reference's
+contract, gate-keepers section 26). The bytecode-guard import blocks
+(`sys.dont_write_bytecode = True` set before the imports by design,
+docs/MAINTENANCE.md's root-owned `__pycache__` class) carry their
+E402 exemption told once per file.
+
 ### The warning-denial law (warning = failed)
 
 A build lane that OUTPUTS a warning is a failed lane - there is no

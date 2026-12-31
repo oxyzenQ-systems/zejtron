@@ -38,9 +38,8 @@ import sys
 # level.
 sys.dont_write_bytecode = True
 
-from oqsbw1_probe import (
+from oqsbw1_probe import (  # noqa: E402 - the bytecode guard sits above by design
     VERDICT_DOWN,
-    CatalogEntry,
     parse_catalog,
     probe_entry,
 )
@@ -110,8 +109,7 @@ def main() -> int:
             continue
         age = f", index age {result.age_days}d" if result.age_days is not None else ""
         print(
-            f"{banner}: line {entry.lineno} alive in {result.latency_ms} ms{age} "
-            f"({entry.target})",
+            f"{banner}: line {entry.lineno} alive in {result.latency_ms} ms{age} ({entry.target})",
             file=sys.stderr,
         )
         if winner is None:

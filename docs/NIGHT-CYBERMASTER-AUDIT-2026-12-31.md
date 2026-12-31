@@ -164,6 +164,12 @@ one commit each, each proven with planted probes:
   weekly cron on the audit and CodeQL lanes - all closed with the
   gate: the caps sit at the floor, the scanners ride every push, the
   Sunday maintenance sentinel keeps the advisory DB watch.
+- The Python lint gate (night-cybermaster-16, the reference's ruff
+  section with its `.ruff.toml` contract): the tree had never been
+  linted by ruff - eighteen findings and six unformatted files on the
+  first run, all closed with the gate; the bytecode-guard import
+  blocks keep their design and carry the E402 exemption told once per
+  file.
 
 ## 4. Findings reported, not silently fixed
 

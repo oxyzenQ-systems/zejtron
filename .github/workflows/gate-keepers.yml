@@ -9,8 +9,8 @@
 # docs-only or workflow-only change never skips the gates that
 # police it.
 #
-# Checks performed by gate-keepers.sh (25 sections: the pre-commit
-# self-install seat, the shell quad, plus 23 numbered and lettered
+# Checks performed by gate-keepers.sh (26 sections: the pre-commit
+# self-install seat, the shell quad, plus 24 numbered and lettered
 # gates):
 #    0. Pre-commit hook self-install + the commit-msg trailer
 #       gate's fixture matrix (check-commit-trailers.sh --self-test)
@@ -42,6 +42,9 @@
 #   25. CI runtime caps (every job capped inside the floor-and-
 #       ceiling window, no schedule on a test lane -
 #       night-cybermaster-15)
+#   26. Python lint + format (ruff check + ruff format --check over
+#       scripts/**/*.py, the repo .ruff.toml contract -
+#       night-cybermaster-16)
 #
 # Every tool below is installed and pinned - a check that silently
 # skips because its tool is missing is a check that does not exist.
@@ -102,9 +105,9 @@ jobs:
           sudo install -m755 /tmp/shfmt /usr/local/bin/shfmt
           shfmt --version
 
-      - name: Install yamllint, codespell, actionlint (pinned)
+      - name: Install yamllint, codespell, ruff, actionlint (pinned)
         run: |
-          python3 -m pip install --user yamllint==1.38.0 codespell==2.4.3
+          python3 -m pip install --user yamllint==1.38.0 codespell==2.4.3 ruff==0.16.8
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
             -o /tmp/actionlint.tgz \
             https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
@@ -115,6 +118,7 @@ jobs:
           sudo install -m755 /tmp/actionlint /usr/local/bin/actionlint
           yamllint --version
           codespell --version
+          ruff --version
           actionlint --version
 
       - name: Install b3sum (pinned 1.8.7)

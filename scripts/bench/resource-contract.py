@@ -324,9 +324,7 @@ def run_contract(args):
     # The doctor gate: the observers must be live on THIS kernel. The
     # row is first on purpose — the sibling lane's own lesson: a
     # runner that cannot carry the monitor measures nothing enforced.
-    att = subprocess.run(
-        [args.binary, "doctor", "--attach"], capture_output=True, text=True
-    )
+    att = subprocess.run([args.binary, "doctor", "--attach"], capture_output=True, text=True)
     print(f"RRC-RESULT: doctor --attach rc={att.returncode} (the observer gate)")
     if att.returncode != 0:
         # The observer gate: a runner that cannot carry the observers
@@ -409,9 +407,7 @@ def run_contract(args):
     t_op0 = time.monotonic()
     while time.monotonic() - t_op0 < args.operational_s:
         verb = VERB_ROTATION[op_runs % len(VERB_ROTATION)]
-        wall_ms, rss_kb, jiffies, rc, samples = run_invocation(
-            args.binary, verb, args.interval
-        )
+        wall_ms, rss_kb, jiffies, rc, samples = run_invocation(args.binary, verb, args.interval)
         op_runs += 1
         # The exit law, mirroring the json-contract surface's own
         # pairing: every verb must exit 0 EXCEPT `sig`, whose exit
@@ -462,10 +458,7 @@ def run_contract(args):
         "resident_processes": alive,
         "scratch_removed": scratch_gone,
     }
-    print(
-        f"RRC-RESULT: post-state resident_{name}={len(alive)} "
-        f"scratch_removed={scratch_gone}"
-    )
+    print(f"RRC-RESULT: post-state resident_{name}={len(alive)} scratch_removed={scratch_gone}")
 
     # ── the contract verdicts ───────────────────────────────────────
     def row(name_, value, op, limit, unit, hard=True):
@@ -487,10 +480,7 @@ def run_contract(args):
                 "verdict": verdict,
             }
         )
-        print(
-            f"RRC-RESULT: {name_}={value}{unit} "
-            f"contract {op} {limit}{unit} -> {verdict}"
-        )
+        print(f"RRC-RESULT: {name_}={value}{unit} contract {op} {limit}{unit} -> {verdict}")
 
     row("doctor_attach_rc", att.returncode, "==", 0, "")
     # First-season bounds calibrated from the first live runner

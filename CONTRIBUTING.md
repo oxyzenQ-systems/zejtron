@@ -74,7 +74,7 @@ scripts/
                     pre-commit hook)
   gates/         — the individual gate scripts (headers, permissions,
                     LOC caps, name case, language discipline,
-                    version sync, ...)
+                    version sync, tracked names, CI runtime caps, ...)
   dev/           — maintainer tooling (version-to.sh)
   package/       — install-on-my-machine.sh / uninstall.sh
 docs/            — the docs tree (BRANDING, RULES, VERIFY_RELEASE, ...)

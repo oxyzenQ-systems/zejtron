@@ -594,6 +594,33 @@ v11.0.0
 
 ### Changed
 
+- **gates: the Python tree gets its lint-and-format gate - ruff
+  lands with the reference's contract (night-cybermaster-16).**
+  `scripts/gate-keepers.sh` section 26 runs `ruff check` and
+  `ruff format --check` over every `.py` under `scripts/` (the
+  zyntralium reference's own section, the Python twin of the shell
+  quad); the rule set and line-length ride `.ruff.toml` - an explicit
+  select (E4/E7/E9, F, I: the correctness core), never ruff's
+  implicit defaults, so a red gate means the tree drifted, never
+  that a linter released overnight. The CI lane installs ruff pinned
+  at 0.16.8. The tree had never been linted by it: the first run
+  named eighteen findings and six unformatted files, all closed with
+  the gate - one dead import dropped (`CatalogEntry` in the oQs-BW1
+  resolver, imported and never used), one import block sorted, and
+  the bytecode-guard import blocks (`sys.dont_write_bytecode = True`
+  set before the imports by design, the root-owned `__pycache__`
+  class docs/MAINTENANCE.md owns) carrying their E402 exemption told
+  once per file - a line-level `noqa` beside the single repo-local
+  import, a file-level directive where the whole import block sits
+  below the guard. `ruff format` reflowed six files (the line-length
+  100 house style); the packer's self-test reads all green after the
+  reflow and the resolver, refresher and name-case scripts answer
+  their entry points unchanged. Proven on the host: the section
+  reads PASS over the tree, and a planted unused import fails it with
+  the file and line named. RULES.md's Code Quality section, the CI
+  estate doc, CONTRIBUTING's tree map and the workflow's section map
+  carry the new section.
+
 - **ci: the CI runtime law lands as a gate - every cap inside the
   floor-and-ceiling window, no schedule on a test lane
   (night-cybermaster-15, the zyntralium reference's gate ported).**

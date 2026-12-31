@@ -153,6 +153,12 @@
 #        [10, 15] floor-and-ceiling window outside the exempt set,
 #        and no test lane rides a schedule - docs/RULES.md "CI Runtime
 #        Caps"; dependency-free python3, the section never skips)
+#   26.  Python lint + format (ruff, the zyntralium reference's
+#        section: ruff check + ruff format --check over every .py
+#        under scripts/; rule set and line-length live in .ruff.toml,
+#        an EXPLICIT select - pinned findings only; --fix-all runs
+#        ruff check --fix and ruff format. The shebang/executable
+#        parity section 7 already owns repo-wide is not repeated)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -744,6 +750,52 @@ if python3 scripts/gates/check-timeout-caps.py; then
 	pass "25. CI runtime caps"
 else
 	fail "25. CI runtime caps" "a job's cap or a schedule violates docs/RULES.md's CI Runtime Caps law (the file:job list is above)"
+fi
+
+# ── 26. Python lint + format (ruff) ─────────────────────────────────────────
+header "Python lint + format (ruff)"
+# night-cybermaster-16: the scripts/ tree gets the lint+format gate the
+# shell tree has had since the beginning (the zyntralium reference's
+# own section). Rule set and line-length live in .ruff.toml - an
+# EXPLICIT select, never ruff's implicit defaults (those expand
+# between releases; this repo's tool philosophy is pinned versions
+# with stable findings). The EXE001 shebang/executable parity section 7
+# already owns repo-wide is deliberately not repeated here.
+PY_FILES=$(find scripts -name '*.py' -not -path '*/target/*' 2>/dev/null)
+if [ -n "$PY_FILES" ]; then
+	if command -v ruff >/dev/null 2>&1; then
+		RUFF_OK=0
+		# shellcheck disable=SC2086 # word splitting is intentional for file list
+		if ! ruff check ${PY_FILES} 2>&1; then
+			if $FIX_ALL; then
+				# shellcheck disable=SC2086 # word splitting is intentional for file list
+				if ruff check --fix ${PY_FILES} 2>&1; then
+					echo "ruff check: auto-fixed (review git diff)"
+				else
+					fail "26. ruff check" "unfixable python lint errors remain (fix manually)"
+					RUFF_OK=1
+				fi
+			else
+				fail "26. ruff check" "python lint errors found (auto-fixable via --fix-all)"
+				RUFF_OK=1
+			fi
+		fi
+		# shellcheck disable=SC2086 # word splitting is intentional for file list
+		if $FIX_ALL; then
+			ruff format ${PY_FILES} 2>&1 ||
+				fail "26. ruff format" "ruff format refused the tree"
+		elif ! ruff format --check ${PY_FILES} 2>&1; then
+			fail "26. ruff format" "python files not formatted (auto-fixable via --fix-all)"
+			RUFF_OK=1
+		fi
+		if [ "$RUFF_OK" -eq 0 ]; then
+			pass "26. Python lint + format (ruff)"
+		fi
+	else
+		warn_skip "26. Python lint + format (ruff not installed)"
+	fi
+else
+	pass "26. Python lint + format (ruff: no .py files found)"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────
