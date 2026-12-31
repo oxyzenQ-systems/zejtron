@@ -117,10 +117,12 @@ updated with every security pass.
   binary makes at most one outbound connection per invocation, in
   `--check-update`, time-boxed (`--max-time 15`), argv-array curl
   (no shell interpolation), and root-refused. The response is
-  untrusted input too: a release tag carrying control characters is
-  rejected fail-closed before it can reach the terminal — a MITM'd
-  or compromised proxy response cannot inject escape sequences
-  (OSC 52 clipboard rewrites, output forging).
+  untrusted input too: a release tag carrying a Unicode control
+  character (C0, DEL, or the C1 range a UTF-8-speaking terminal may
+  act on) or a JSON escape is rejected fail-closed before it can
+  reach the terminal — a MITM'd or compromised proxy response cannot
+  inject escape sequences (OSC 52 clipboard rewrites, output
+  forging).
 - Every external invocation rides an argv array; /proc-derived values
   are data, never command fragments.
 - CodeQL alert triage (2026-10-19, night-improve-33; generalized

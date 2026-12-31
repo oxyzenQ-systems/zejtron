@@ -1093,6 +1093,23 @@ v11.0.0
 
 ### Fixed
 
+- **update: the release-tag gate reaches the law its own doc claimed -
+  C1 controls and escape-shaped tags are refused fail-closed
+  (night-oQs-1).** `tag_is_safe` read raw bytes and refused only C0
+  and DEL, while `sanitize_display` - whose docstring names the tag
+  gate as refusing the same class - neutralizes every Unicode control
+  character, C1 included. A release tag carrying U+009B (CSI on two
+  UTF-8 bytes) passed the gate and reached the terminal, where a
+  UTF-8-speaking terminal may act on it. The gate now reads chars
+  under the same `char::is_control` predicate - one law, two seats.
+  The extractor never decodes JSON escapes either, so a tag carrying
+  a quote was cut at the escaped quote with a backslash left in
+  hand (`v1"2` rendered as `v1\`): a backslash in the raw scan now
+  fails the gate too, since the bytes in hand are then not the tag's
+  bytes. Never sanitized, never printed. The pins cover C1 CSI, NEL
+  and ST, both escape shapes, and the extractor's limitation itself;
+  `SECURITY.md` carries the law.
+
 - **ci: the eBPF rustfmt seat hears a missing toolchain as a named
   skip, never as a false "needs formatting" (night-cybermaster-20).**
   Section 28's first CI run failed on the ebpf crate's dated nightly

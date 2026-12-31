@@ -70,11 +70,20 @@ fn extract_tag_name(json: &str) -> Option<String> {
     Some(rest[..end].to_string())
 }
 
-/// True when the tag carries no control characters (C0 controls or
-/// DEL). Everything else - printable ASCII and UTF-8 multibyte -
-/// passes; the bytes that could weaponize a terminal never do.
+/// True when the tag carries no Unicode control character - the
+/// `char::is_control` law the row surfaces' `sanitize_display`
+/// neutralizes: C0, DEL, and the C1 range (U+0080..U+009F, the
+/// controls a UTF-8-speaking terminal may act on even though they
+/// ride two bytes). Everything else - printable ASCII and UTF-8
+/// multibyte - passes; the bytes that could weaponize a terminal
+/// never do. A backslash fails too: [`extract_tag_name`] does not
+/// decode JSON escapes, so a backslash in the raw scan means the
+/// response carried one (`\"` cut the scan at the escaped quote,
+/// `\\` rode through doubled) - the bytes in hand are not the tag's
+/// bytes, and a cut or doubled tag is never rendered as the
+/// release's name.
 fn tag_is_safe(tag: &str) -> bool {
-    tag.bytes().all(|b| !(b < 0x20 || b == 0x7f))
+    !tag.chars().any(char::is_control) && !tag.contains('\\')
 }
 
 fn curl_failure(code: i32) -> &'static str {
@@ -173,14 +182,17 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     let latest_tag = extract_tag_name(body)
         .ok_or_else(|| "could not parse latest release tag from GitHub response".to_string())?;
     // Fail-closed tag safety: the tag is untrusted input that reaches
-    // the terminal verbatim, so a response whose tag field carries
-    // control characters (escape sequences, OSC 52 clipboard
-    // rewrites, output forging) is rejected outright - never
-    // sanitized into something else, never printed. Printable ASCII
-    // and UTF-8 pass; C0 controls and DEL fail.
+    // the terminal verbatim, so a response whose tag field carries a
+    // control character (escape sequences, OSC 52 clipboard
+    // rewrites, output forging) or a JSON escape is rejected
+    // outright - never sanitized into something else, never printed.
+    // Printable ASCII and UTF-8 pass; C0, DEL, the C1 range, and
+    // escape-shaped tags fail.
     if !tag_is_safe(&latest_tag) {
         return Err(
-            "GitHub API response contained an invalid release tag (control characters)".to_owned(),
+            "GitHub API response carried an invalid release tag (a control \
+             character or a JSON escape)"
+                .to_owned(),
         );
     }
     // The status word is a verdict token, so it rides the owner's
