@@ -46,7 +46,7 @@ that silently skips behind a missing tool is a check that does not
 exist. The pins ride the release CDN directly - no api.github.com
 resolve sits in the install path, so the unauthenticated rate-limit
 failure class (a busy shared egress pool outliving any retry window)
-has no seat in the install steps. The 30 sections cover the shell quad, the workflow linters, TOML
+has no seat in the install steps. The 31 sections cover the shell quad, the workflow linters, TOML
 syntax, the repo-discipline gates (headers, permissions, emoji,
 language, the LOC caps), the pin-sync guards, the fuzz include law
 (section 18), and the documentation disclaimer's placement (section
@@ -108,7 +108,11 @@ check-audits-index recipe) is the map's coverage law: every tracked
 `.md` under `docs/` - the index itself excepted - carries a
 `docs/README.md` link row; a stale-reference sweep checks that the
 map's links resolve, this seat checks that the map covers the
-directory it maps. Section 17 gives the actions-pin sweep its strict seat - the one place
+directory it maps. Section 31 (night-cybermaster-23, the reference's
+night-master-hardening-1 gate ported) is the price one-home law: every
+tier price lives in `COMMERCIAL_LICENSE.md` and nowhere else; the
+README keeps the pointer, and a tier figure - current or retired -
+re-echoed into it reds the push. Section 17 gives the actions-pin sweep its strict seat - the one place
 where the network is always there and the `GITHUB_TOKEN` is native, so
 the freshness verdict upstream actually returns turns the push red (see
 Actions-Pin Health below).

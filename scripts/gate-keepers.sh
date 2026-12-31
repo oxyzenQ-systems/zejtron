@@ -183,6 +183,11 @@
 #        carries a docs/README.md link row; coverage is this gate's
 #        half of the truth, dead links stay the stale-reference
 #        sweep's - the reference's check-audits-index recipe)
+#   31.  README price echo (scripts/gates/check-readme-prices.sh: the
+#        one-home law - every tier price lives in
+#        COMMERCIAL_LICENSE.md and nowhere else; a tier figure,
+#        current or retired, re-echoed into README.md reds the push -
+#        the reference's night-master-hardening-1 gate ported)
 #
 # Pre-commit hook: the first wholesale run on a clone self-installs
 # .githooks/pre-commit (git config core.hooksPath=.githooks - repo-
@@ -908,6 +913,20 @@ if bash scripts/gates/check-docs-index.sh 2>&1; then
 	pass "30. docs index completeness"
 else
 	fail "30. docs index completeness" "tracked doc(s) without a docs/README.md row (add the rows - the institutional memory must stay mappable)"
+fi
+
+# ── 31. README price echo (the one-home law) ───────────────────────────────
+header "README Price Echo (check-readme-prices.sh)"
+# night-cybermaster-23: every tier price lives in COMMERCIAL_LICENSE.md
+# and nowhere else; the README keeps the pointer, the license keeps the
+# figures (a prose file with a drift disclaimer is where a price goes
+# stale on the next move). A tier figure - current or retired -
+# re-echoed into README.md reds the push. Pure grep, the section never
+# skips.
+if bash scripts/gates/check-readme-prices.sh 2>&1; then
+	pass "31. README price echo"
+else
+	fail "31. README price echo" "a tier price is echoed into README.md - move the figure's story to the pointer, keep the number in COMMERCIAL_LICENSE.md"
 fi
 
 # ── Summary ─────────────────────────────────────────────────────────────────

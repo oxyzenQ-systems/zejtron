@@ -594,6 +594,29 @@ v11.0.0
 
 ### Changed
 
+- **readme: the price one-home law lands - every tier figure lives
+  in COMMERCIAL_LICENSE.md and nowhere else (night-cybermaster-23,
+  the zyntralium reference's night-master-hardening-1 gate
+  ported).** The README echoed the live tier matrix in four seats
+  (the Commercial Licensing table, the entry-price prose in two
+  places, the Enterprise Internal figure in the arch note) plus the
+  retired Individual price and its grandfathered figure - a 47 KB
+  prose file with a drift disclaimer is exactly where a price goes
+  stale on the next move. The figures were cut and the pointer kept:
+  the section now mirrors the reference's shape (the short version
+  names the tiers and who they serve, "every price and term in one
+  table lives in the license document and nowhere else: one home,
+  never a drifted copy"). `scripts/gates/check-readme-prices.sh`
+  (gate-keepers section 31) holds the cut - the denylist is the
+  tier-figure family, current and retired (the Individual entry
+  price, the Individual Business and Company figures the 2026-10-24
+  price move retired, and today's five); an external comparison price
+  is not a tier figure and passes. Proven on the host: the README
+  reads clean, a planted tier figure fails the gate with the line
+  named. RULES.md's Code Quality section carries the law; the CI
+  estate doc, the workflow's section map, this record and the night's
+  record carry the section.
+
 - **assets: the signature sidecar gets an owner - the evidence gate
   holds the whole protocol (night-cybermaster-22).**
   `assets/signature.b3sum` is the checksum format

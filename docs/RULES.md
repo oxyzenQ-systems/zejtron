@@ -210,6 +210,16 @@ contract, gate-keepers section 26). The bytecode-guard import blocks
 docs/MAINTENANCE.md's root-owned `__pycache__` class) carry their
 E402 exemption told once per file.
 
+### The price one-home law
+
+Every tier price lives in `COMMERCIAL_LICENSE.md` and nowhere else.
+The README keeps the pointer to the license document - the short
+version names the tiers and who they serve, never a figure - because
+a prose file with a drift disclaimer is where a price goes stale on
+the next move. `scripts/gates/check-readme-prices.sh` (gate-keepers
+section 31) holds the law: a tier figure, current or retired,
+re-echoed into README.md fails the push.
+
 Every Markdown file outside the frozen records (CHANGELOG.md,
 docs/archive/) passes `markdownlint-cli2` against the repo's
 `.markdownlint.json` (gate-keepers section 27). The frozen records

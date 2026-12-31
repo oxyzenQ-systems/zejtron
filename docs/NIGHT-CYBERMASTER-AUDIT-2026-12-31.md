@@ -215,6 +215,11 @@ one commit each, each proven with planted probes:
   - "the whole protocol" per its own doc - was verified by hand once
   and owned by nothing; the evidence gate now verifies its five
   rows and holds the doc's registry block byte-identical to it.
+- The price one-home law (night-cybermaster-23, the reference's
+  night-master-hardening-1 gate ported): the README echoed the tier
+  matrix in four seats and the retired Individual price beside it;
+  the figures were cut, the pointer kept, and
+  `check-readme-prices.sh` holds the cut.
 
 ## 4. Findings reported, not silently fixed
 

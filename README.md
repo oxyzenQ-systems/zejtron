@@ -131,7 +131,7 @@ Five tools, five dialects, one investigation. zejtron answers the same questions
 
 Pre-built binaries ship for **x86_64 (amd64)** only. The verifier-first doctrine is the reason: we ship exactly what we can test end-to-end on our hardware through the Supermassive E2E suite.
 
-If your infrastructure runs on ARM64, ppc64le, or RISC-V, the source is pure Rust (AGPL-3.0) — build from source. Enterprise Internal license holders ($49,999/year) can request an officially verified build for their architecture: we compile, run the full test suite, and provide the verified artifact.
+If your infrastructure runs on ARM64, ppc64le, or RISC-V, the source is pure Rust (AGPL-3.0) — build from source. Enterprise Internal license holders can request an officially verified build for their architecture: we compile, run the full test suite, and provide the verified artifact.
 
 ### Install on my machine
 
@@ -387,7 +387,7 @@ General maintenance, CI runners, and LTS updates ride the [Open Collective](http
 
 ### 2. Buy a commercial license (direct with the owner)
 
-Closed-source or enterprise use goes through [Commercial Licensing](#commercial-licensing): a direct transaction with the Architect, no intermediary. Pricing is USD-pegged from **$1,899/year** (the Professional tier); settlement is **crypto-only**, arranged privately by email per transaction. Contact [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) for the license agreement. This lane works today.
+Closed-source or enterprise use goes through [Commercial Licensing](#commercial-licensing): a direct transaction with the Architect, no intermediary. Pricing is USD-pegged from the Professional tier (the figure lives in the license document, the one home); settlement is **crypto-only**, arranged privately by email per transaction. Contact [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) for the license agreement. This lane works today.
 
 ### Public policy
 
@@ -408,19 +408,26 @@ Closed-source or enterprise use goes through [Commercial Licensing](#commercial-
 
 ## Commercial Licensing
 
-Companies using zejtron in production need a commercial license. zejtron is dual-licensed: AGPL-3.0-only for open-source, and a Commercial License for proprietary use.
+Companies using zejtron in production need a commercial license.
 
-| Tier                 | Price          | Target                                                     |
-| -------------------- | -------------- | ---------------------------------------------------------- |
-| Personal             | Free (AGPL-3.0) | Hobby, personal, non-commercial, open-source contributions |
-| Professional         | $1,899/year    | Solo devs, freelancers, revenue under $100K/year           |
-| Business             | $9,999/year    | Startups, SMBs, revenue $100K to $10M/year                 |
-| Enterprise Internal  | $49,999/year   | Enterprise revenue over $10M/year, internal use only, NO redistribution |
-| OEM / Redistribution | $99,999/year OR $169,999 one-time + $34,000/year maintenance | Embedding or reselling in a shipped product; redistribution rights |
+zejtron is dual-licensed: **AGPL-3.0-only** for open-source use, and a
+**Commercial License** for proprietary and commercial use. Full
+details, payment instructions, and the verification process live in
+[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md); the short version:
+Personal is free (AGPL-3.0) for hobby, personal use, and
+open-source contributions; Professional covers solo devs and
+freelancers; Business covers startups and SMBs by revenue; Enterprise
+Internal covers internal use for enterprises; OEM / Redistribution
+carries the embedding and reselling rights a shipped product needs.
+The authoritative tier matrix — every price and term in one table —
+lives in the license document and nowhere else: one home, never a
+drifted copy.
 
-The paid rungs follow the value upward. Revenue anchors are self-declared in good faith. The canonical pricing table, the OEM pricing note, and the tier grants live in [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md); this table mirrors it.
+The paid rungs follow the value upward. Revenue anchors are
+self-declared in good faith. The OEM pricing note and the tier grants
+live in the same document.
 
-zejtron's entry paid tier is Professional at $1,899/year — the serious-tool standard, matching zelynic. This is a serious LTS project with audits, formal declarations, and verifiable claims; the commercial buyer is a professional whose infrastructure value pays off the license in one shift. The $99 Individual tier was retired in this revision; any Individual-tier customer who bought before this revision is grandfathered at $99 for the term they bought. The market calibration and full reasoning live in [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md#why-zejtron-starts-at-1899-not-99).
+zejtron's entry paid tier is Professional — the serious-tool standard, matching zelynic. This is a serious LTS project with audits, formal declarations, and verifiable claims; the commercial buyer is a professional whose infrastructure value pays off the license in one shift. The Individual tier was retired in this revision; any Individual-tier customer who bought before this revision is grandfathered at the price they paid, for the term they bought. The market calibration and full reasoning live in [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md#why-zejtron-starts-at-1899-not-99).
 
 The Personal tier (Free, AGPL-3.0) still covers hobby, learning, and open-source contributions — the honest path for anyone who does not need commercial rights.
 
