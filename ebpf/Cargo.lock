@@ -249,7 +249,7 @@ dependencies = [
 
 [[package]]
 name = "zejtron-ebpf"
-version = "80.10.0"
+version = "80.10.1"
 dependencies = [
  "aya-ebpf",
 ]
