@@ -405,9 +405,15 @@ jobs:
             exit 1
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email \
-            "41898282+github-actions[bot]@users.noreply.github.com"
+          # The lane's commit identity (the estate's bot law): oQs-BW1,
+          # oxyzenQ-systems Bot Work 1 - the author identity the REBASE
+          # auto-merge preserves onto main, so the merged commit renders
+          # the owner as the author and the merge's own actor
+          # (github-actions[bot]) as the committer. The Signed-off-by
+          # line carries the same identity - the DCO certificate the
+          # CLA/DCO gate reads when it judges the commit's own author.
+          git config user.name "oQs-BW1"
+          git config user.email "130107241+oxyzenQ@users.noreply.github.com"
           # The exact lockfile paths from the manifest walk plus the
           # prebuilt lane plus the address catalog - the set the
           # validate job proved, nothing else can match.
@@ -419,7 +425,17 @@ jobs:
           # the same way (a refresher pass can tombstone addresses).
           git add -- ebpf-prebuilt
           git add -- repos-for-ci
-          message="chore(deps): maintenance deps weekly"
+          message="chore(deps): the weekly lock refresh
+
+          refresh-cargo-deps.sh refreshed every tracked Cargo.lock; the
+          parity rider proved the prebuilt lane against the swept
+          ebpf/ tree; build.sh check-all -q ran green on this tree
+          before this branch pushed. The pull_request triggers give
+          every oQs Guard lane the full verdict; the required
+          check green merges this lane automatically, red closes it
+          with one decision left to the owner.
+
+          Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>"
           if [ -s "${RUNNER_TEMP}/oqs-bw1-address-note/oqs-bw1-address-note.txt" ]; then
             message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/oqs-bw1-address-note/oqs-bw1-address-note.txt")"
           fi
@@ -430,12 +446,14 @@ jobs:
         run: |
           note_file="${RUNNER_TEMP}/oqs-bw1-address-note/oqs-bw1-address-note.txt"
           {
-            echo "Weekly dependency sweep - the validated lane (auto-merge armed)."
+            echo "The weekly dependency refresh - the validated lane (auto-merge armed)."
             echo
             echo "- validation run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- refresh-cargo-deps.sh refreshed every tracked lock; the parity rider proved the prebuilt lane"
+            echo "- build.sh check-all -q green on this tree before the branch pushed"
             echo "- the sweep froze the serde family at its committed versions (night-independent-5)"
             echo "- green required check merges the lane automatically"
-            echo "- red required check closes and deletes the lane automatically"
+            echo "- red required check closes and deletes the lane automatically (CALL OWNER)"
             echo "- the merged branch is deleted by the post-ship witness or the daily lane janitor"
             echo "- an open lane unresolved after one day expires: closed and swept by the daily lane hygiene pass"
             if [ -s "$note_file" ]; then
@@ -460,7 +478,7 @@ jobs:
           ./scripts/ci/ship-dependency-lane.sh \
             --head "chore/deps-weekly-$(date -u +%Y-%m-%d)" \
             --base "${DEFAULT_BRANCH}" \
-            --title "chore(deps): maintenance deps weekly ($(date -u +%Y-%m-%d))" \
+            --title "chore(deps): the weekly lock refresh ($(date -u +%Y-%m-%d))" \
             --body-file "${RUNNER_TEMP}/lane-pr-body.md"
 
   # night-master-infra-1 (the zylaxium alignment): the lane's own

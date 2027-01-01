@@ -177,10 +177,12 @@ their siblings).
 
 The `zejtron - Dependency Maintenance` workflow runs every Sunday at 10:00 WIB (03:00 UTC, the estate's one clock) and can also be run manually. It checks out the default branch, runs `cargo update` in every workspace (the refresh script `scripts/ci/refresh-cargo-deps.sh` auto-detects each committed `Cargo.toml` - root, `ebpf/`, `fuzz/`, and any future subfolder workspace), then re-probes the `repos-for-ci/` address catalog through the oQs-BW1 (oxyzenQ-systems Bot Work 1) refresher (`scripts/ci/oqsbw1_refresh.py`, night-learning-into-darkness-1 - the tested address pool, see [oQs-BW1.md](../oQs-BW1.md)), then proves the prebuilt lane through the ONE WRITER (the parity rider: the read-only verdict first, a rebuild only when the manifest pin lags the swept tree - see the sweep-staled prebuilt lane class in `MAINTENANCE.md`), executes `./scripts/build.sh`, and ships the validated dependency lane - every workspace `Cargo.lock`, `ebpf-prebuilt/`, and the re-probed `repos-for-ci/` catalog - through a lane pull request with auto-merge armed (night-independent-4): merged automatically when the required check concludes green, closed with the branch deleted automatically when it goes red, closed with an explanatory comment by the lane expiry pass when it outlives its one-day TTL (night-independent-8, riding the daily lane janitor run), never a direct commit to the default branch (this sentence described the retired MAINTENANCE_PAT era's direct push until 2026-12-11).
 
-Maintenance workflow commits use:
-
-- `github-actions[bot]`
-- `41898282+github-actions[bot]@users.noreply.github.com`
+Maintenance workflow commits carry the lane's own identity (the
+estate's bot law): the author is `oQs-BW1`
+(`130107241+oxyzenQ@users.noreply.github.com`) with a matching
+`Signed-off-by:` DCO line, and the REBASE auto-merge preserves that
+author onto main while the merge's own actor (`github-actions[bot]`)
+stays the committer.
 
 ## Lane Janitor
 
