@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -93,7 +93,7 @@ docs/            — the docs tree (BRANDING, RULES, VERIFY_RELEASE, ...)
 3. **Copyright + SPDX**: every source, config, and doc file must have:
 
    ```
-   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+   SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
    SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
    ```
 

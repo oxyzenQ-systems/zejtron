@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zejtron is a Linux introspection tool; no other OS is supported.
 #
@@ -14,7 +14,7 @@
 #   plus a copyright line carrying the year range and the author - the
 #   owner's masterclass SPDX form (night-ux-orion-2, the ecosystem
 #   standardization):
-#     SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+#     SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 #   The legacy house forms (Copyright (C) ...) without the holder
 #   suffix were normalized to the SPDX-FileCopyrightText form in the
 #   same change; the gate now accepts only the canonical form.
@@ -63,7 +63,7 @@ MISSING=0
 WRONG=0
 CHECKED=0
 
-EXPECTED_COPYRIGHT="2025-2026 rezky_nightky (oxyzenQ)"
+EXPECTED_COPYRIGHT="2025-2027 rezky_nightky (oxyzenQ)"
 EXPECTED_LICENSE_NAME="AGPL-3.0-only OR LicenseRef-Commercial"
 
 while IFS= read -r -d '' file; do

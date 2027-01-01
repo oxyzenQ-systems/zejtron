@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ) -->
+<!-- SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ) -->
 <!-- SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial -->
 <!-- NON_LATIN_FIXTURE: the multibyte --since unit probes are the test vectors themselves (the parser must refuse them cleanly, no panic, night-dragon-lts-1); the CJK characters are the fixture, not prose. -->
 

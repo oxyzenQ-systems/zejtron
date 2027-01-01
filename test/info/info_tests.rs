@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! info unit pins. Lives under the single test/ tree
@@ -29,7 +29,7 @@ fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
 /// identity probe enforces on both musl legs): a pristine build
 /// materializes the D0 identity core and the body renders the
 /// masterclass form - no colon after the Copyright word (the Linux
-/// kernel / Rust compiler convention), the year range 2025-2026, the
+/// kernel / Rust compiler convention), the year range 2025-2027, the
 /// holder the manifest names. Pinned on the RENDERED bytes so a drift
 /// (a reintroduced colon, a year drop, a split format! capture, or
 /// the plaintext-const regression the v80.5.0-night.1 v4 probe caught)
@@ -48,7 +48,7 @@ fn copyright_line_is_the_masterclass_form() {
         .expect("the Copyright line present");
     assert_eq!(
         rendered,
-        format!("Copyright (c) 2025-2026 {}", view.identity),
+        format!("Copyright (c) 2025-2027 {}", view.identity),
         "the holder materializes at render time, never rides a const"
     );
     assert!(
@@ -65,7 +65,7 @@ fn version_report_carries_build_time_line() {
     let body = version_body();
     for line in [
         "Build-time: ",
-        "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
+        "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
         "License: AGPL-3.0-only OR LicenseRef-Commercial",
         "Source: https://github.com/oxyzenQ-systems/zejtron",
     ] {

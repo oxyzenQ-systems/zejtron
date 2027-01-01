@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! zejtron package information constants and the version report
@@ -226,9 +226,9 @@ fn version_body() -> String {
     // core (the manifest lost the marker shape - tampering) renders
     // the holder absent: the fact is never guessed.
     let copyright = if view.identity.is_empty() {
-        "Copyright (c) 2025-2026".to_owned()
+        "Copyright (c) 2025-2027".to_owned()
     } else {
-        format!("Copyright (c) 2025-2026 {}", view.identity)
+        format!("Copyright (c) 2025-2027 {}", view.identity)
     };
     [
         format!("Build: {} ({})", build_label(), build_hash()),
@@ -285,7 +285,7 @@ pub(crate) mod commit_sig;
 /// Build-time: 2026-10-17 09:15Z
 /// Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
 /// Depth-matrix: fp=<16 lowercase hex> status=verified anchor=b3:<64 lowercase hex> layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride zejtron sig)
-/// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
+/// Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)
 /// License: AGPL-3.0-only OR LicenseRef-Commercial
 /// Source: `<https://github.com/oxyzenQ-systems/zejtron>`
 /// ```

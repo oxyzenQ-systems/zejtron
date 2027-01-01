@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only - the manual lane runs on a real kernel, root.
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 #
 # The owner-verify runner (night-witness-pids, the manual lane): the
 # owner-side counterpart of the CI lanes. Every step runs the
