@@ -11,6 +11,10 @@ an afterthought. This file is the security foundation: how to report,
 what we support, what counts as a vulnerability, and where the audit
 trail lives.
 
+This file owns the security reporting routes; every other contact
+channel — licensing, conduct, trademark, business — is mapped in
+[PUBLICATION_POLICY.md](PUBLICATION_POLICY.md).
+
 ## Supported versions
 
 | Version | Branch | Status |
